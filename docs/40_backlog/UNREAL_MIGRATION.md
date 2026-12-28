@@ -24,6 +24,11 @@ where the move stands. **A row is done when its proof has run**, not when its co
 
 Godot skips `unreal/` because of its `.gdignore`.
 
+**The content is a private repository of its own**, `sottovoce-content`, cloned into `unreal/Content/`, which
+this one ignores: MetaHuman files must not become public. `.ci/check_asset_inventory.sh` refuses an Unreal
+content file here. A clone without it has the code and no models, so **nothing in the code may need a
+content file to start**: it stands a plain shape in for what is missing.
+
 ## 2. How a rule is carried over
 
 1. Write it in the core. Metres, y up, ticks as integers, chance only from `sv::Rng`.
@@ -40,7 +45,7 @@ The enums keep the Godot order: it is the order on the wire and in the recorded 
 | # | Step | Proof | State |
 |---|---|---|---|
 | 0 | Decision, the core's shape, the comparison | its cases agree; every planted fault found | **done 2026-12-28** |
-| 1 | An Unreal build at all: MSVC 14.50, both modules, an empty level | the editor target builds and opens | **waits on the owner**: the compiler is a download |
+| 1 | An Unreal build at all: MSVC 14.50, both modules, an empty level | the editor target builds and opens | **the game target builds since 2026-12-28**, with the core linked in. The editor target asks for the .NET Framework 4.8 SDK, a download that waits on the owner |
 | 2 | The rest of the core | §2, rule by rule | **the match's rules are over**: compass and its lock, prey warning, kill, stun, contest, lockouts, rewind, contract ring, chase, suspicion, score, match clock, spawn, camera arm, and 261 of the 306 tunables. 5 241 cases, 35 planted faults. Left: the abilities and their 45 tunables, the tuning invariants, blend, suspicion impulses, the crowd roster and persona deal, launch options |
 | 3 | The pawn: 17 states, traversal, camera, input, on the dressed district | the same recorded inputs walk the same path; **the owner's hands** | — |
 | 4 | The network: authority, prediction, snapshots, rewind | the four latency profiles of US-0036 | — |
@@ -48,7 +53,7 @@ The enums keep the Godot order: it is the order on the wire and in the recorded 
 | 6 | The match: phases, contracts, kill, stun, blend, Cinderfall, the Lunge, score | a whole match by bots, its score log folded in both builds | — |
 | 7 | HUD, results, strings | the HUD probe's pictures side by side | — |
 | 8 | Figures and district as final art, MetaHuman heads, sound | the owner's eye | the models exist (US-0110); sound exists in neither build |
-| 9 | A dedicated server | a match over two machines | needs an engine built from source |
+| 9 | A dedicated server | a match over two machines | needs an engine built from source: measured, *Server targets are not currently supported from this engine distribution* |
 
 Steps 2 and 8 need nothing from each other and may run beside the rest.
 
@@ -72,6 +77,5 @@ the recorded answers stay as plain regression tests.
 
 | Question | Why it matters | Recommendation |
 |---|---|---|
-| Install MSVC 14.50 | no Unreal C++ builds without it: step 1 and everything after | yes |
-| Where MetaHuman and other Unreal content lives | this repository is public | a second, private repository for content |
+| Install the .NET Framework 4.8 SDK (`Microsoft.Net.Component.4.8.SDK`) | the editor target does not build without it, and nothing can be placed, cooked or played before it does | yes |
 | An Epic-linked GitHub account for the engine source | step 9 only | later |

@@ -9,3 +9,5 @@ Saved/
 Tests/build/
 # Recorded afresh from the Godot build by tools/parity_export.tscn, so it cannot go stale.
 Tests/golden/
+# The content is a repository of its own, private: MetaHuman files may not be public.
+/Content/
