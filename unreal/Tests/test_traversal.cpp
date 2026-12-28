@@ -31,7 +31,7 @@ sv::Pawn asked_for(const Case& c) {
 Answers feel(const Case& c) {
 	sv::Pawn pawn = asked_for(c);
 	pawn.probe = sv::traversal::look(pawn, world(), kTuning.movement);
-	pawn.ledge_magnet = 1;
+	sv::traversal::tick(pawn, {}, kTuning);
 	const sv::Probe& p = pawn.probe;
 	return {double(sv::traversal::classify(pawn, kTuning.movement)), double(p.chest_hit), double(p.waist_hit),
 		double(p.foot_clear), double(p.climbable), double(p.clear_beyond), double(p.ground_ahead), double(p.ledge_found),

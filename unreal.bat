@@ -7,7 +7,8 @@ REM    unreal.bat            build what changed, then play in a window
 REM    unreal.bat editor     build what changed, then open the editor
 REM
 REM  WASD walk, mouse look, Shift run (tap, then hold: sprint), Ctrl blend-walk,
-REM  Space hop, middle mouse scan the crowd. Esc lets the mouse go, a click takes it back.
+REM  middle mouse scan the crowd. Space vaults, takes hold of a wall and catches in a fall; on a
+REM  wall WASD climbs, letting go of them hangs, and S with Space lets go. Esc lets the mouse go, a click takes it back.
 REM  There is no match in it yet: docs/40_backlog/UNREAL_MIGRATION.md says what is.
 REM
 REM  Set UE_ROOT if the engine is somewhere else.
@@ -30,6 +31,9 @@ REM works, so a refusal here is not the end.
 if not exist "%CONTENT%\Maps" (
     echo   Fetching the district and the figures, about 500 MB, once...
     git clone https://github.com/filipstanicak/sottovoce-content.git "%CONTENT%"
+) else (
+    REM The code and the art move together. Without a network, what is here still plays.
+    git -C "%CONTENT%" pull --ff-only --quiet
 )
 
 echo   Building what changed...

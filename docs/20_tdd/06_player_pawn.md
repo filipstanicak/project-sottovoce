@@ -371,9 +371,8 @@ static func resolve(ctx: PawnContext) -> StringName:
 
     # 1. LEDGE GRAB — forgiveness goes first, always.
     #    Catching a ledge you are falling past must beat everything else.
-    if not ctx.grounded and p.ledge_within(TUN-TRAVERSE-MAGNET-RADIUS 0.6):
-        if ctx.ledge_magnet_ticks > 0:        # TUN-TRAVERSE-MAGNET-WINDOW 0.25 s = 8 ticks
-            return "Climb"                    # enters at the grabbed ledge
+    if not ctx.grounded and ctx.ledge_magnet_ticks > 0:   # TUN-TRAVERSE-MAGNET-WINDOW 0.25 s
+        return "Climb"                        # to ctx.ledge_at, seen within TUN-TRAVERSE-MAGNET-RADIUS
 
     # 2. GAP JUMP — ground exists across a crossable gap.
     if p.foot_clear and not p.ground_ahead:
@@ -427,11 +426,11 @@ player's press; only `resolve()` spends it.
 | Lateral | `TUN-TRAVERSE-MAGNET-RADIUS` 0.6 m | — | Not being aligned with the ledge |
 | Gap facing | `TUN-TRAVERSE-GAP-ALIGN-ARC` ±20° | — | Not facing exactly across the gap |
 
-**THE LATE HALF HAS NEVER WORKED, FOUND 2026-12-28.** A grab needs the ledge in reach on the very
-step of the press, and a ledge in reach fills the window again on that same step: the counter can
-never be what refuses, and nothing remembers a ledge that is gone. Found by a fault planted in the
-Unreal core that no case could tell from the rule. What forgives lateness today is the radius alone.
-Owner decision 21.
+**The late half did nothing until 2026-12-28** (owner decision 21). A grab needed the ledge in reach on
+the very step of the press, and a ledge in reach filled the window again on that step, so the counter
+never refused anything. Now `ctx.ledge_at` keeps the ledge last seen, `classify()` asks only whether the
+window is open, and `plan()` goes to that ledge, not to where the probes now look.
+`test_late_ledge_grab.gd`.
 
 **Combined ~0.45 s, as designed.** Enormous by action-game standards, and correct: a missed ledge must be a
 *decision* error, never a *timing* error.

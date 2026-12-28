@@ -113,6 +113,10 @@ and kicking makes that diagnosis harder.
 | `TUN-TRAVERSE-GAP-MAX` | 3.2 | m | 2.5–4.0 | The furthest jumpable gap. The metrics bible builds all rooftop gaps at 2.0 m (easy), 2.8 m (committed) or 3.6 m (impossible) so a player never has to guess. |
 | `TUN-TRAVERSE-MAGNET-WINDOW` | 0.25 | s | 0.15–0.40 | Ledge-grab forgiveness. The player may press traverse up to 0.25 s late and still catch. Forgiveness is mandatory: parkour here is assisted, not simulated, and a missed grab must be a *decision* error, not an *timing* error. |
 | `TUN-TRAVERSE-MAGNET-RADIUS` | 0.6 | m | 0.4–0.9 | Lateral snap distance to a ledge. Same reasoning. |
+| `TUN-TRAVERSE-HOLD-FIRST` | 2.9 | m | 2.5–3.2 | The highest hold a standing or walking player takes from the ground: arm's reach and a short jump (ADR-0029). The top bar of a ground-floor grille and most door heads are inside it, the first string course is not. |
+| `TUN-TRAVERSE-HOLD-FIRST-RUNNING` | 3.7 | m | 3.2–4.2 | The same at a run or a sprint: one step up the wall. The first string course, 3.6 m up, is inside it, so **a wall without a low hold is open only to somebody who has already spent the anonymity of running** (law 1). |
+| `TUN-TRAVERSE-HOLD-REACH-UP` | 1.6 | m | 1.2–1.9 | From one hold up or down to the next. A long pull and a lunge. Measured on the district's fronts: at 1.3 m most of them end under the first floor's windows. |
+| `TUN-TRAVERSE-HOLD-REACH-ASIDE` | 1.2 | m | 0.8–1.5 | From one hold sideways to the next, hand over hand. Two windows stand further apart than this, so between them something has to run along the wall. |
 | `TUN-TRAVERSE-PROBE-COUNT` | 3 | count | 3–3 | Chest, waist, foot. Fixed at three; the resolution priority list in [`../10_gdd/02_player_controller.md`](../10_gdd/02_player_controller.md) §7 assumes exactly these. |
 | `TUN-TRAVERSE-PROBE-HEIGHT-CHEST` | 1.35 | m | — | Probe origin heights, measured from pawn origin. |
 | `TUN-TRAVERSE-PROBE-HEIGHT-WAIST` | 0.85 | m | — | " |

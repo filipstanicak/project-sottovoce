@@ -13,7 +13,7 @@ import unreal
 
 LEVEL = "/Game/Maps/Vetraio"
 PLACE = unreal.Paths.project_content_dir() + "World/place.json"
-PARTS = ("ground", "water", "life", "market", "street", "buildings", "horizon")
+PARTS = ("ground", "water", "life", "market", "street", "buildings", "hangings", "horizon")
 TAG = "SvDressing"
 SUN = (-37.0, -36.0)  # Yaw and pitch, as the reference build has it.
 CLIPS = {"": "Work", "talk": "Talk", "sit": "Sit", "point": "Talk", "cheer": "Work"}

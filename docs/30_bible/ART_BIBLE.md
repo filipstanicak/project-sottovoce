@@ -295,6 +295,10 @@ generator wrote; the server never loads it.
 | `MAT-BLEND` | A stone bench; a hay cart, crates or a well | The prop is its own mark |
 | The drops between floors | **Canals, and a lagoon round the district**: quays, three arched bridges, moorings, boats, islands across the water | A drop is still a drop: the water is a picture of it, not a floor in it |
 
+**In the Unreal build the climbing language is the thing itself** (ADR-0029): a wall is climbed by its
+sills, courses, grilles, pipes, creepers, hanging cloths and eaves, of stone or of plaster. Whoever
+builds such a thing writes its hold beside it, and nothing may look like a hold and not be one.
+
 **Every colour is in `WorldPalette`** and is held to §3. **Nothing is solid**: decoration stands
 where a pawn cannot reach or hangs above head height, and §7.1 is held by adding no collider and
 moving no box. **Nothing rises above a roof a pawn can stand on** (§4, *silhouette-clean*): the

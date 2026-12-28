@@ -159,4 +159,18 @@ Probe look(const Pawn& pawn, Solids solids, const MovementTuning& m) {
 	return p;
 }
 
+Probe look(const Pawn& pawn, Solids solids, Holds all, const MovementTuning& m) {
+	if (pawn.state == PawnState::Climb && pawn.grip.found) {
+		Probe p;
+		holds::around(pawn, solids, all, m, p);
+		p.valid = true;
+		p.by_holds = true;
+		return p;
+	}
+	Probe p = look(pawn, solids, m);
+	p.by_holds = true;
+	p.first = holds::first(pawn, solids, all, m);
+	return p;
+}
+
 }  // namespace sv::traversal

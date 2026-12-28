@@ -61,7 +61,7 @@ func write(machine: PawnStateMachine, probes: TraversalProbes, map: Node) -> voi
 		ctx = _somewhere(i % 2 == 0)
 		var asked := _asked(ctx)
 		probes.refresh(ctx)
-		ctx.ledge_magnet_ticks = 1
+		TraversalResolver.tick_magnet(ctx)
 		_say.call("feel", asked, _found(ctx))
 	for i: int in WAYS:
 		_way(machine, probes, _somewhere(i % 2 == 0))

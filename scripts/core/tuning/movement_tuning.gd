@@ -154,6 +154,28 @@ extends Resource
 ## TUN-TRAVERSE-MAGNET-RADIUS
 @export_range(0.4, 0.9, 0.1) var traverse_magnet_radius: float = 0.6
 
+## The highest hold a standing or walking player takes from the ground: arm's reach and a short
+## jump (ADR-0029). The top bar of a ground-floor grille and most door heads are inside it, the
+## first string course is not.
+## TUN-TRAVERSE-HOLD-FIRST
+@export_range(2.5, 3.2, 0.1) var hold_first: float = 2.9
+
+## The same at a run or a sprint: one step up the wall. The first string course, 3.6 m up, is
+## inside it, so a wall without a low hold is open only to somebody who has already spent the
+## anonymity of running (law 1).
+## TUN-TRAVERSE-HOLD-FIRST-RUNNING
+@export_range(3.2, 4.2, 0.1) var hold_first_running: float = 3.7
+
+## From one hold up or down to the next. A long pull and a lunge. Measured on the district's
+## fronts: at 1.3 m most of them end under the first floor's windows.
+## TUN-TRAVERSE-HOLD-REACH-UP
+@export_range(1.2, 1.9, 0.1) var hold_reach_up: float = 1.6
+
+## From one hold sideways to the next, hand over hand. Two windows stand further apart than this,
+## so between them something has to run along the wall.
+## TUN-TRAVERSE-HOLD-REACH-ASIDE
+@export_range(0.8, 1.5, 0.1) var hold_reach_aside: float = 1.2
+
 ## Chest, waist, foot. Fixed at three; the resolution priority list in
 ## ../10_gdd/02_player_controller.md §7 assumes exactly these.
 ## TUN-TRAVERSE-PROBE-COUNT

@@ -7,6 +7,7 @@
 #include "SvPawn.generated.h"
 
 class UCameraComponent;
+class UMaterialParameterCollection;
 class USvFigure;
 
 /// The local player's body and camera. The core decides speed and state at a FIXED 60 Hz step,
@@ -28,6 +29,9 @@ public:
 	const sv::Command& LastCommand() const { return Last; }
 	double StepSeconds() const;
 
+	/// Walls as the reference build climbs them, by their bare face. Only to be compared with it.
+	bool bBareWalls = false;
+
 	/// While set, the hands are ignored and this is asked instead. For measuring.
 	TFunction<sv::Command()> Script;
 
@@ -40,6 +44,9 @@ private:
 	TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY()
 	TObjectPtr<USvFigure> Figure;
+	/// What the content repository's cloth reads: tools/unreal/see_through.py.
+	UPROPERTY()
+	TObjectPtr<UMaterialParameterCollection> SeeThrough;
 
 	sv::Tuning Tuning;
 	sv::Pawn Now;

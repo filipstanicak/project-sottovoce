@@ -54,6 +54,16 @@ struct Pawn {
 	int traverse_buffer = 0;
 	/// How long ago a ledge was in reach: a hand that closes late still catches it.
 	int ledge_magnet = 0;
+	/// Where that ledge was, which is where a late hand goes.
+	Vec3 ledge_at;
+	/// The same for the last hold that went by.
+	int hold_magnet = 0;
+	Grip hold_seen;
+
+	/// The hold the hands are on or on their way to, the one they come from, and which goes first.
+	Grip grip;
+	Grip grip_before;
+	bool right_leads = false;
 
 	/// What the feelers found before this step, and the way planned from it.
 	Probe probe;

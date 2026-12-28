@@ -27,4 +27,7 @@ struct RayHit {
 /// The first face met on the way. A box the ray starts inside is not met at all.
 SV_API std::optional<RayHit> cast_ray(Solids solids, Vec3 from, Vec3 to);
 
+/// Whether the point lies in one of them.
+SV_API bool covered(Solids solids, Vec3 at);
+
 }  // namespace sv
