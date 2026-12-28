@@ -77,6 +77,29 @@ fi
 
 echo "run_gut: $LABEL ran all $expected script(s)"
 
+# THE INTEGRATION SUITE HAS A TIME BUDGET, and until 2026-12-28 three documents
+# stated it and nothing checked it. A slow suite is one people stop waiting for.
+# Only a CI run fails: a developer's machine running three suites at once says
+# nothing about the suite, so there it is a warning.
+budget=0
+[ "$DIR" = "test/integration" ] && budget=220
+if [ "$budget" -gt 0 ]; then
+	seconds=$(sed 's/\x1b\[[0-9;]*m//g' "$out_file" \
+		| grep -E '^Time +[0-9.]+s' | tail -1 | grep -oE '[0-9]+' | head -1 || true)
+	if [ -z "$seconds" ]; then
+		echo "run_gut: FAILED — could not find the suite's time in GUT's summary"
+		exit 1
+	fi
+	echo "run_gut: $LABEL took ${seconds}s of its ${budget}s"
+	if [ "$seconds" -ge "$budget" ]; then
+		echo "run_gut: $LABEL is over its budget. Make it faster, or raise the budget" \
+			"in docs/20_tdd/12_build_and_ci.md §12 with a reason." >&2
+		if [ -n "${CI:-}" ]; then
+			exit 1
+		fi
+	fi
+fi
+
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
 	printf -- '- **%s:** %s/%s test scripts ran\n' "$LABEL" "$actual" "$expected" \
 		>> "$GITHUB_STEP_SUMMARY"

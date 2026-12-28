@@ -4,7 +4,7 @@ title: Roadmap — M0 to M6
 version: 0.2.0
 status: draft
 owner: Technical Director
-last_updated: 2026-09-30
+last_updated: 2026-12-28
 depends_on: [DOC-SCOPE-FENCE, BIBLE-DOD, BIBLE-RISK-REGISTER]
 ---
 
@@ -123,7 +123,7 @@ It is tempting to hardcode values now and externalise later. That inverts the co
 269 constants across 40 files is a multi-day refactor with a long tail of missed values, and
 every day before it happens is a day someone writes another literal.
 
-More importantly, `test_tuning_docs_sync.gd` is the primary defence against `RISK-AGENT-DRIFT`,
+More importantly, `test_tunables_match_the_document.gd` is the primary defence against `RISK-AGENT-DRIFT`,
 and it only works if the resources exist.
 
 ### 2.2 Explicitly not in M0
@@ -334,12 +334,12 @@ join/leave stable.
 | `Predictor`, `Reconciler`, `SnapshotInterpolator` | **All three done, US-0032 to US-0034.** Remote entities render 100 ms in the past between stamped samples; the local pawn predicts and **the simulation snaps while the visual blends**, converging at four latency profiles |
 | `LagCompHistory` (recording only — no consumers until M4) | **Done, US-0037's sibling, US-0035.** 15 frames at 30 Hz, recorded from `tick_completed`; the ring is pure and the recorder walks the world. **Building it found the snapshot on the wrong signal** — both were on `net_ticked`, which fires *before* the stage loop, so a snapshot stamped tick N carried the world from N−1 while two comments said otherwise. Two criteria unticked: NPCs need M3, and memory measured 28.1 KB against §8.3's 23 |
 | Join / leave stability under churn | **Done, US-0037.** 120 joins and 120 departures return five counters to baseline; two criteria unticked — a real timeout needs two processes, and match-end below minimum players is `SYS-MATCH`'s in M4 |
-| The integration harness + four-profile latency matrix | **Done, US-0036.** Three real clients and a real server in one process, at LAN/GOOD/TYPICAL/POOR; 87.7 s against a 180 s budget. Only the wire is synthetic. `test_frame_rate_independence.gd` cannot exist headless and is recorded rather than rounded up |
+| The integration harness + four-profile latency matrix | **Done, US-0036.** Three real clients and a real server in one process, at LAN/GOOD/TYPICAL/POOR; 87.7 s against a 180 s budget. Only the wire is synthetic. `test_frame_rate_independence.gd` *(no such file)* cannot exist headless and is recorded rather than rounded up |
 
 ### 4.1 The M2 gate
 
 - `test_prediction_reconciliation.gd` passes at **all four** latency profiles. **Met.**
-- ~~`test_frame_rate_independence.gd` passes at 30 / 60 / 144 fps.~~ **THIS LINE CANNOT PASS AS
+- ~~`test_frame_rate_independence.gd` *(no such file)* passes at 30 / 60 / 144 fps.~~ **THIS LINE CANNOT PASS AS
   WRITTEN.** A headless process has no display rate to vary, so the test as specified cannot
   exist here. The property it was to prove — that gameplay does not ride the render clock — is
   guarded structurally by `test_no_gameplay_in_process.gd`, which forbids `_process` anywhere
@@ -565,7 +565,7 @@ No gameplay rules replicated — there are none yet. No NPCs. Movement only.
 ### 5.1 The M3 gate — the project's hardest
 
 - **`test_crowd_perf.gd` passes with 90 NPCs.** The 0.10 ms margin is the tightest in the corpus.
-- `test_clone_animation_parity.gd` and `test_footstep_parity.gd` pass for all four personas.
+- `test_clone_animation_parity.gd` and `test_footstep_parity.gd` *(no such file)* pass for all four personas.
 - `test_clone_local_min.gd`: over a 3-minute clustered match, every player always had ≥ 2
   same-persona clones within 25 m. **THIS LINE IS NOT ACHIEVABLE AS WRITTEN AND THE GATE MUST NOT
   TICK IT.** A fetched clone crosses 25 m in ~18 s, so a player who loses one is short for that
@@ -820,14 +820,3 @@ likely to be argued for mid-project:
 | Matchmaking | A multiplier on a population that does not exist yet |
 | Cosmetics | **Design-blocked**, not deferred — they are an anonymity leak by construction |
 | Team modes | The contract graph stops being a Hamiltonian cycle, and a teammate is a free information channel. A second game's worth of balance work |
-
----
-
-## 11. Acceptance criteria for this roadmap
-
-- [ ] Every milestone's exit criterion is demonstrable by someone who did not write it.
-- [ ] Every story in `stories/` names exactly one milestone.
-- [ ] No story implements anything on the OUT list.
-- [ ] Every milestone has at least one gate that is not an automated test.
-- [ ] Risk-register triggers map to the milestone where they first become measurable.
-- [ ] M4 is reachable without any M5 or M6 work.

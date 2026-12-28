@@ -4,7 +4,7 @@ title: Signal and Event Bus Catalogue
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [ADR-0006, TDD-11-UI]
 ---
 
@@ -179,17 +179,6 @@ func _subscribe() -> void:
 5. Run `test_eventbus_signals_documented.gd` (arity must match this document).
 
 ---
-
-## 7. Acceptance criteria
-
-- [ ] `event_bus.gd` contains only `signal` declarations, comments and blank lines.
-- [ ] Every signal in `event_bus.gd` has a row in §3 with a matching arity.
-- [ ] Every row in §3 exists in `event_bus.gd`.
-- [ ] `prey_warning_triggered` has exactly `(bearing, bucket)` and nothing that names anybody (ADR-0013; it had zero parameters until then).
-- [ ] No file under `scripts/systems/` references `EventBus`.
-- [ ] No bus handler emits another bus signal.
-- [ ] Every view model holding a derived tuning value handles `tuning_reloaded`.
-
 
 ## Results time forwarding (US-0077, 2026-09-09)
 

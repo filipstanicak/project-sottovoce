@@ -4,7 +4,7 @@ title: UI/UX Specification
 version: 0.2.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-09-06
+last_updated: 2026-12-28
 depends_on: [GDD-06-UI-AUDIO, TDD-11-UI, BIBLE-ART, ADR-0006]
 ---
 
@@ -292,7 +292,7 @@ Fed by server-computed `kill_ready` / `stun_ready` flags in the snapshot — **n
 client-side range check, which would disagree with lag-compensated validation.
 
 Part 2's failure mode 7 is "kill feels unresponsive". A lying crosshair is worse than no
-crosshair, and `test_crosshair_truth.gd` asserts agreement across 500 randomised poses.
+crosshair, and `test_crosshair_truth.gd` *(no such file)* asserts agreement across 500 randomised poses.
 
 ---
 
@@ -402,7 +402,7 @@ The chapter's gate. Run at every UI milestone.
 
 ### 9.3 Automation boundary
 
-`test_hud_readability.gd` renders and **archives** every state for the manual test. It does not
+`test_hud_readability.gd` *(no such file)* renders and **archives** every state for the manual test. It does not
 score legibility — automated legibility scoring is a research problem, and the manual test with
 real people is the actual measure. The automation exists so no state is forgotten.
 
@@ -434,29 +434,6 @@ Loadouts are locked for 8 minutes across every respawn. A player choosing blind 
 with a bad pick for the whole match, and the mitigation is not to unlock loadouts — it is to make
 the choice informed. **Every ability's tell is stated in one sentence in the lobby**, so a player
 can choose without having used it.
-
----
-
-## 11. Acceptance criteria
-
-- [ ] Every element sits on the 8 px grid within the 5 % safe area.
-- [ ] No element occupies the centre 60 % of the screen except the 3 px crosshair.
-- [ ] All text ≥ 15 px at reference, ≥ 7:1 contrast, on a plate or outlined.
-- [ ] All numerals tabular.
-- [ ] The Compass renders a **cone**, never a needle, and shows no numeric distance.
-- [ ] `CompassVm` holds no world position and applies no wobble.
-- [ ] Pulse period matches the TUNABLES §4.2 table at every listed distance within 1 ms.
-- [ ] The tier indicator encodes shape **and** colour **and** word.
-- [ ] The active-source list appears whenever any source contributes.
-- [ ] The Exposed vignette is the only full-screen effect.
-- [ ] Score-feed bonuses arrive staggered; penalties visually distinct.
-- [ ] The crosshair ring agrees with server kill validity across 500 poses.
-- [ ] All four palettes exist; no widget names a colour literal.
-- [ ] All three tiers distinguishable in `MONOCHROME`.
-- [ ] Motion-reduction adds the compensating speed indicator.
-- [ ] Every HUD state passes the §9 test at ≥ 90 % across ≥ 5 testers, in every palette.
-- [ ] The lobby states every ability's cooldown, suspicion cost and tell.
-- [ ] No user-facing string literal in any widget.
 
 ---
 

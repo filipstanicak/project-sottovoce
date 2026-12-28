@@ -4,7 +4,7 @@ title: "TDD Chapter 7 — Suspicion, Blend and Detection"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-03-TICK, TDD-04-NET, GDD-03-SOCIAL-STEALTH, ADR-0002]
 ---
 
@@ -654,7 +654,7 @@ the portrait's reset is the contract's own event.
 *The original note follows, because a section that vanishes invites somebody to re-open the
 question.* It read: the two messages can be joined to read the contract's persona with no
 lock, which defeats ASM-0030, contradicts GDD-03 §8.5, §5's own "not sent" table and
-NETWORK_PROTOCOL §9's checklist line; neither message is implemented, so nothing leaked; the
+a checklist line in NETWORK_PROTOCOL; neither message is implemented, so nothing leaked; the
 candidate fixes were (1) `NET-S2C-PLAYER-JOINED` carries no persona and the client reads the
 mesh, or (2) personas are sent for everyone except the recipient's contract.
 
@@ -733,9 +733,9 @@ trap 14's whole cost is that the claim stops anybody checking.
 | Test | Asserts | State |
 |---|---|---|
 | `test_suspicion_math.gd` | ~~Reproduces the GDD-03 §3.5 worked 45 s timeline~~ — **the timeline is stale** (§2.1.1). Asserts §3.3's eight properties instead | **Built**, US-0051 |
-| `test_suspicion_exclusive.gd` | Gain and decay never both apply in one tick | **Never written.** It is `test_suspicion_math.gd`'s first two tests |
+| `test_suspicion_exclusive.gd` *(no such file)* | Gain and decay never both apply in one tick | **Never written.** It is `test_suspicion_math.gd`'s first two tests |
 | `test_suspicion_tapsprint.gd` | 4 Hz sprint/stroll alternation yields **higher** suspicion per metre than continuous running | **Built** and `pending`: 4.3 % cheaper, not higher (§2.1) |
-| `test_suspicion_additive.gd` | Sprint + roof + open = 49/s → Exposed in 1.4 s | **Never written.** It is `test_suspicion_math.gd`'s `test_sources_sum_additively` |
+| `test_suspicion_additive.gd` *(no such file)* | Sprint + roof + open = 49/s → Exposed in 1.4 s | **Never written.** It is `test_suspicion_math.gd`'s `test_sources_sum_additively` |
 | `test_suspicion_sources.gd` | `gain_rate()` equals the sum of the bits `of()` sets, over every combination | **Built**, US-0052 |
 | `test_roof_toll.gd` | The 18/s toll applies regardless of speed, is added rather than swapped, and blocks decay | **Built** US-0020, re-authored against `SuspicionMath` 2026-08-25 |
 | `test_pawn_holds_no_suspicion_rule.gd` | `scripts/pawn/` declares no rate, writes no mirrored field and reads no threshold | **Built**, arch guard, 2026-08-25 |
@@ -748,15 +748,15 @@ trap 14's whole cost is that the claim stops anybody checking.
 | `test_blend_grace.gd` | A kill initiated 0.9 s after blend exit earns `SCORE-BLENDED`; at 1.1 s it does not | **Built**, US-0053 |
 | `test_blend_prop_capacity.gd` | A second player's request on an occupied prop is refused with feedback | US-0054 |
 | `test_blend_group_slot.gd` | The reserved fifth slot is claimable once; drifting past 0.8 m breaks it; nothing moves the pawn | **Built**, US-0053 |
-| `test_blend_not_cover.gd` | A blended pawn can be killed and stunned normally | **Never written as such.** Its live half is `test_blend_revalidated.gd`'s damage and stun cases: the blend *breaks* rather than absorbing. The rest needs `SYS-KILL` |
+| `test_blend_not_cover.gd` *(no such file)* | A blended pawn can be killed and stunned normally | **Never written as such.** Its live half is `test_blend_revalidated.gd`'s damage and stun cases: the blend *breaks* rather than absorbing. The rest needs `SYS-KILL` |
 | `test_render_state_per_observer.gd` | One player at suspicion 100: bystanders get `PLAIN`, hunter gets `HARD`, prey gets `HARD` | **Built**, US-0055 |
 | `test_detection_system.gd` | The pass reaches every ordered pair, reads the *announced* contract, and spends no raycast | **Built**, US-0055 |
 | `test_los_ignores_npcs.gd` | A wall of 10 NPCs between two players does not block LOS | **Built**, US-0056 |
 | `test_los_single_query.gd` | **Source scan:** nothing under `systems/`, `net/` or `server/` raycasts but `DetectionSystem` | **Built**, US-0056. The *consumers* half waits for US-0058 and US-0064 |
 | `test_warning_tier_gate.gd` | An Anonymous pursuer warns nobody at **any** of five ranges; a Noticed pursuer at 14 m warns the prey and not the pursuer; the bearing is inside the wobble; the distance is a bucket | **Built**, US-0059. **Its ring is four players**, because a three-player cycle has no strangers — the first version read one warning where it expected none, which is `test_detection_system.gd`'s US-0055 finding in a second place |
-| ~~`test_warning_payload_empty.gd`~~ | The payload is empty | **Superseded by ADR-0013.** The payload is a bearing and a bucket now; what needed asserting was that neither *names* anybody, so it was written as `test/arch/test_warning_names_nobody.gd` instead — across the RPC signature, the field count, the catalogue row and `rpc_id` versus `rpc` |
+| ~~`test_warning_payload_empty.gd`~~ *(no such file)* | The payload is empty | **Superseded by ADR-0013.** The payload is a bearing and a bucket now; what needed asserting was that neither *names* anybody, so it was written as `test/arch/test_warning_names_nobody.gd` instead — across the RPC signature, the field count, the catalogue row and `rpc_id` versus `rpc` |
 | `test_warning_cooldown.gd` | Five seconds of a held chase produce the tuned number of stings rather than 150; a **new pursuer** defeats the cooldown; a refused warning arms nothing; a departed peer leaves nothing behind | **Built**, US-0059 |
-| `test_warning_thresholds_match.gd` | `TUN-STUN-MIN-TIER <= TUN-COMPASS-WARN-MIN-TIER` (invariant §17.7; was `==` until ADR-0022 A, 2026-10-01) | **Never written under this name.** It is `test_prey_warning_signal_arity.gd`'s `test_the_tier_gate_is_still_what_makes_a_good_hunter_invisible`, which asserts the two thresholds and that the warn floor is above Anonymous |
+| `test_warning_thresholds_match.gd` *(no such file)* | `TUN-STUN-MIN-TIER <= TUN-COMPASS-WARN-MIN-TIER` (invariant §17.7; was `==` until ADR-0022 A, 2026-10-01) | **Never written under this name.** It is `test_prey_warning_signal_arity.gd`'s `test_the_tier_gate_is_still_what_makes_a_good_hunter_invisible`, which asserts the two thresholds and that the warn floor is above Anonymous |
 | `test_compass_curve.gd` | Every row of TUNABLES §4.2 within 1 ms - measured worst case 0.40 ms | **Built**, US-0057 |
 | `test_compass_cone.gd` | The wobble is deterministic, bounded by its amplitude, and out of step between contracts | **Built**, US-0057 |
 | `test_compass_readings.gd` | One reading per hunter with an *announced* contract, bucketed, no raycast | **Built**, US-0057 |

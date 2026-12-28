@@ -4,7 +4,7 @@ title: Risk Register
 version: 0.2.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-27
+last_updated: 2026-12-28
 depends_on: [ADR-0001, ADR-0002, ADR-0007, BIBLE-PERF-BUDGET, BIBLE-DOD, GDD-08-FUTURE]
 ---
 
@@ -168,14 +168,14 @@ already identified, not a redesign.
 and trust it. **Drifted documentation is worse than absent documentation, because it is
 confidently wrong** — and it misleads precisely the reader most dependent on it.
 
-**Trigger.** `test_tuning_docs_sync.gd` or `test_protocol_docs_sync.gd` failing; a document
+**Trigger.** `test_tunables_match_the_document.gd` or `test_protocol_docs_sync.gd` failing; a document
 describing behaviour the code does not have; an agent implementing from a stale doc.
 
 **Mitigations.**
 
 | Mechanism | Catches |
 |---|---|
-| `test_tuning_docs_sync.gd` | Bidirectional `TUN-` ID drift — **the primary defence** |
+| `test_tunables_match_the_document.gd` | Bidirectional `TUN-` ID drift — **the primary defence** |
 | `test_protocol_docs_sync.gd` | The two message catalogues diverging |
 | `test_ids_match_glossary.gd` | ID drift |
 | `test_claude_md_synced.gd` | The root brief drifting from its seed |
@@ -280,8 +280,8 @@ Anonymous — that is `RISK-ANONYMITY-LEAK`.
 | **Impact** | Low — the game still ships |
 | **Exposure** | Medium |
 
-**Why.** The balance model predicts patience beats aggression ~2.5×, above the ~60 % design
-target. Three external playtests (the M6 exit criterion) is ~18 player-matches — enough for hunt
+**Why.** The balance model predicts patience beats aggression ~2.5×, and no target exists to hold that
+against until several humans have played. Three external playtests (the M6 exit criterion) is ~18 player-matches — enough for hunt
 duration and life length, **almost certainly not enough** for the 1.5–3.5× band on the key
 prediction.
 
@@ -313,8 +313,8 @@ and a colour-language law constraining every environment texture.
 
 **Mitigations.** The art gate — **no art begins until the greybox map has been playtested and the
 loop is fun on it**. Greybox primitives pass the silhouette test, so art is polish rather than
-rescue. Shared atlases and a shared material per persona. `SCOPE_FENCE` §5 explicitly permits
-shipping at "legible placeholder" fidelity.
+rescue. Shared atlases and a shared material per persona. *The gate was crossed on 2026-11-16 by owner
+decision 18; what carries the risk now is that the generated greybox still plays without the art.*
 
 **Response.** Ship greybox. The MVP's question is *is the loop fun with six humans*, and greybox
 answers it. An unpolished game that answers the question beats a polished one that never gets
@@ -361,7 +361,7 @@ variation on the player rig; nothing breaks, no test fails, crowd count is uncha
 later skilled testers pick humans out reliably and cannot say why. The design looks broken; the
 balance model looks wrong; the cause is one 40-frame clip.
 
-**Trigger.** `test_clone_animation_parity.gd` or `test_footstep_parity.gd` failing; playtesters
+**Trigger.** `test_clone_animation_parity.gd` or `test_footstep_parity.gd` *(no such file)* failing; playtesters
 identifying players "somehow"; `TEL-FIRST-CONTACT-OUTCOME` above 40 % correct identification.
 
 **Mitigations — four independent layers**, because a single check gets deleted eventually:
@@ -373,7 +373,7 @@ identifying players "somehow"; `TEL-FIRST-CONTACT-OUTCOME` above 40 % correct id
 | 3 | Debug runtime assert on entering an Anonymous-reachable state | A state playing an off-list clip |
 | 4 | `TUN-CROWD-CLONE-LOCAL-MIN` | **Local depletion** — global sufficiency with a local hole. Built, US-0047 (`CloneBalance`, the 2 s director pass) and US-0096 (the opening arrangement) |
 
-Plus `test_footstep_parity.gd` for the audio equivalent, and the no-per-instance-variation rule.
+Plus `test_footstep_parity.gd` *(no such file)* for the audio equivalent, and the no-per-instance-variation rule.
 
 > **A LIVE INSTANCE OF THIS RISK IS OPEN, AND IT IS THE LEVEL'S.** US-0096 measured how many NPC
 > seats each spawn point can see within `TUN-CROWD-CLONE-LOCAL-RADIUS`: four personas at the
@@ -526,14 +526,3 @@ exchanged.
 | M3 | `RISK-CROWD-PERF`, `RISK-ANONYMITY-LEAK`, `RISK-ANIM-SCOPE` first measurable |
 | M4 | `RISK-NOT-FUN-SOLO` first measurable |
 | M6 | `RISK-POPULATION`, `RISK-BALANCE-UNFALSIFIABLE` first measurable |
-
----
-
-## 15. Acceptance criteria
-
-- [ ] Every risk has a trigger that is **observable**, not a judgement.
-- [ ] Every trigger maps to a named test, telemetry event, or playtest question.
-- [ ] Every response is specific enough to execute without re-deriving it under pressure.
-- [ ] Re-scored at every milestone exit.
-- [ ] `RISK-AGENT-DRIFT`'s mitigation appears in the Definition of Done.
-- [ ] No risk in this register lacks a mitigation already in the design.

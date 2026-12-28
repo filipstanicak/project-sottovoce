@@ -4,7 +4,7 @@ title: Performance Budget
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TUN-INDEX, TDD-08-CROWD, TDD-04-NET, ADR-0001, ADR-0007]
 ---
 
@@ -103,7 +103,7 @@ generous headroom means the server is never the variable.
 
 | Item | Budget | Notes |
 |---|---|---|
-| Persona meshes + textures (4 × ~8 000 tris, 1024²) | 180 MB | Shared between players and clones — **the clone rule pays for itself here** |
+| Persona meshes + textures (4 figures, three meshes each — ADR-0027) | 180 MB | Shared between players and clones — **the clone rule pays for itself here** |
 | Filler archetypes (5, shared atlas) | 60 MB | |
 | Map geometry + textures | 220 MB | |
 | Audio (all events + stems) | 90 MB | |
@@ -172,11 +172,15 @@ deliberately.
 | Component | Spec |
 |---|---|
 | CPU | 6-core desktop, ~2020 mid-range |
-| GPU | Discrete, ~2020 mid-range |
+| GPU | **NVIDIA RTX 2060** (6 GB) — named 2026-12-28; the row said "discrete, ~2020 mid-range" |
 | RAM | 16 GB |
 | Storage | SSD |
 | Display | 1920 × 1080 @ 60 Hz |
 | OS | Windows 11 and Ubuntu 22.04 — **both**, because the server ships on Linux |
+
+**No number in this project has been measured on that card.** Every client frame time so far comes from an
+RTX 3080, which is roughly twice as fast: a render time measured there has to stay under about half of
+`TUN-PERF-RENDER-BUDGET` before it says anything about the reference machine.
 
 ### 5.2 The standard profiling scenario
 
@@ -264,12 +268,12 @@ nobody defends.**
 |---|---|---|
 | Render | Art | Manual profiling |
 | Crowd | Tech | `test_crowd_perf.gd` |
-| Gameplay | Tech | `test_gameplay_perf.gd` |
-| Net | Tech | `test_net_perf.gd`, `test_crowd_bandwidth.gd` |
-| UI | UI | `test_ui_perf.gd` |
-| Server tick | Tech | `test_server_tick_perf.gd` |
+| Gameplay | Tech | `test_gameplay_perf.gd` *(no such file)* |
+| Net | Tech | `test_net_perf.gd` *(no such file)*, `test_crowd_bandwidth.gd` |
+| UI | UI | `test_ui_perf.gd` *(no such file)* |
+| Server tick | Tech | `test_server_tick_budget.gd` |
 | Memory | Tech | Manual |
-| Build time | Tech | `test_import_time.gd`, `test_suite_time.gd` |
+| Build time | Tech | `test_import_time.gd` *(no such file)*, `test_suite_time.gd` *(no such file)* |
 
 ---
 
@@ -281,24 +285,8 @@ Not runtime, but they decide whether the loop is used.
 |---|---|---|
 | Cold headless import | 90 s | Runs on every push; above ~2 min it stops being a fast gate |
 | Unit + arch suites | 45 s | Must be runnable before every commit, or it will not be |
-| Integration suite | 180 s | PR only |
+| Integration suite | 220 s, enforced by `.ci/run_gut.sh` | Reads 178 s in CI. A slow suite is a suite people stop waiting for |
 | Full CI, cached | 6 min | **Above ~10 min people stop waiting and start merging optimistically** |
-
----
-
-## 9. Acceptance criteria
-
-- [ ] The reference machine is pinned and recorded.
-- [ ] `show budget` reports per-system frame time matching §1's rows.
-- [ ] p99 client frame time ≤ 16.6 ms in the standard scenario.
-- [ ] p99 server tick ≤ 8.0 ms.
-- [ ] `test_crowd_perf.gd` passes with 90 NPCs — **an M3 exit criterion**.
-- [ ] Zero allocations in `NpcBrain.step()` and `PawnState.step()` after warm-up.
-- [ ] Downstream bandwidth ≤ 96 kbit/s per client.
-- [ ] Upstream miss tracked with a **failing** test until coalescing lands.
-- [ ] Peak memory ≤ 1.5 GB.
-- [ ] Every budget row has a named owner and an automated test where possible.
-- [ ] Profiling runs on Windows **and** Linux.
 
 ---
 
@@ -308,6 +296,6 @@ Not runtime, but they decide whether the loop is used.
 |---|---|---|---|
 | 1 | Crowd margin is 0.10 ms of 2.0. Is that survivable on real hardware? | Unknown until 90 NPCs exist. `test_crowd_perf.gd` is an M3 exit criterion and §6 is the response | M3 |
 | 2 | Crowd worst-case and reconciliation worst-case leave 0.20 ms combined. Both spike under different conditions — do they ever spike together? | Packet loss drives reconciliation; crowd cost is loss-independent. They *can* coincide. Test explicitly at the Poor latency profile with peak density | M3 |
-| 3 | Render is 9.0 ms — 54 % of the frame — and is the least-specified row. | Art has not started. Revisit when the first art pass exists; the number is a placeholder informed by nothing | M6 |
+| 3 | Render is 9.0 ms — 54 % of the frame — and is the least-specified row. | The art pass exists since 2026-11-16 and the number has not been re-derived. Measure it on §5.1's card before changing either | M6 |
 | 4 | Is one reference machine enough, given Windows and Linux both ship? | Profile on both from M2. If they diverge more than ~10 %, two budgets are needed | M2 |
 | 5 | Godot 4.7.1's GDScript performance on 90 agents is the project's largest unvalidated assumption. | ADR-0001 accepted this risk explicitly with a fallback ladder. **First real measurement is M3** | M3 |

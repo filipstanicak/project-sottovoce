@@ -4,7 +4,7 @@ title: Epics
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [BACKLOG-ROADMAP, DOC-SCOPE-FENCE]
 ---
 
@@ -71,7 +71,7 @@ CI jobs required on `main`.
 `Ids`, the eight autoloads, the string table, and every `TuningProfile` sub-resource.
 
 **Why here:** retrofitting 269 constants across 40 files is a multi-day refactor with a long
-tail of misses, and `test_tuning_docs_sync.gd` — the primary defence against `RISK-AGENT-DRIFT` —
+tail of misses, and `test_tunables_match_the_document.gd` — the primary defence against `RISK-AGENT-DRIFT` —
 cannot exist until the resources do.
 
 **Done when:** every `TUN-` ID resolves to exactly one `@export`, the 20 cross-field invariants
@@ -185,7 +185,7 @@ US-0035's ring records and nothing reads it until M4, which is ADR-0010's design
 found that the snapshot was stamped a tick ahead of the world it described — see ROADMAP §4.
 
 The frame-rate clause is the one to watch: **a headless process has no display rate to vary.**
-`test_frame_rate_independence.gd` is not written and cannot be, and the property is guarded
+`test_frame_rate_independence.gd` *(no such file)* is not written and cannot be, and the property is guarded
 structurally by `test_no_gameplay_in_process.gd` instead. See ROADMAP §4.1, where the same clause
 appears as a gate line and is flagged there too. **It did not fail — it was never runnable**, and
 that distinction is the whole reason this note exists.
@@ -393,14 +393,3 @@ flowchart LR
 ```
 
 `EPIC-COMBAT` is highlighted: it is the point at which the game exists.
-
----
-
-## 28. Acceptance criteria
-
-- [ ] Every story belongs to exactly one epic.
-- [ ] No epic spans milestones.
-- [ ] Every epic has a demonstrable done-condition that is not "the code is written".
-- [ ] Every `SYS-` ID appears in at least one epic (verified by `COVERAGE_MATRIX.md`).
-- [ ] The dependency graph is acyclic.
-- [ ] `EPIC-COMBAT` is reachable without any M5 or M6 epic.

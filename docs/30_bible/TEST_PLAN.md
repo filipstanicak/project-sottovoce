@@ -4,7 +4,7 @@ title: Test Plan
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-12-BUILD, BIBLE-DOD]
 ---
 
@@ -31,7 +31,7 @@ flowchart TB
         M2["Playtest script (§6)<br/>4-6 humans, per milestone"]
     end
     subgraph INT["INTEGRATION — headless, 3 clients"]
-        I1["~40 tests · ~180 s · per PR"]
+        I1["~250 tests · ~180 s · per PR"]
     end
     subgraph ARCH["ARCHITECTURE — source scans"]
         A1["~25 tests · ~5 s · every push"]
@@ -46,7 +46,7 @@ flowchart TB
 |---|---|---|---|---|
 | **Unit** | ~200 | ≤ 40 s | Every push, and before every commit | Logic errors in Core |
 | **Architecture** | ~25 | ≤ 5 s | Every push | Structural erosion |
-| **Integration** | ~40 | ≤ 180 s — **measured 183.5 s on 2026-08-27, and this budget is ENFORCED NOWHERE** | Every PR | Netcode, ordering, multi-peer agreement |
+| **Integration** | ~250 | ≤ 220 s, enforced in CI by `.ci/run_gut.sh` | Every PR | Netcode, ordering, multi-peer agreement |
 | **Manual** | 2 protocols | ~45 min | Every milestone | Everything that matters and cannot be automated |
 
 ---
@@ -69,7 +69,7 @@ milliseconds.
 ### 2.2 Coverage requirement
 
 **Every file in `scripts/core/` and `scripts/systems/` has a corresponding test file**
-(`test_test_mirrors_source.gd`). Not a coverage percentage — a *file-for-file* requirement, which
+(`test_test_mirrors_source.gd` *(no such file)*). Not a coverage percentage — a *file-for-file* requirement, which
 is checkable and un-gameable.
 
 ---
@@ -85,12 +85,12 @@ does not understand them.**
 | `test_layer_dependencies.gd` | A system referencing presentation — would break the headless server |
 | `test_core_is_pure.gd` | Core acquiring a `Node` or an autoload — would end unit-testability |
 | `test_eventbus_is_stateless.gd` | The bus becoming a global variable |
-| `test_no_gameplay_literals.gd` | A hardcoded constant two code paths disagree about |
+| `test_no_gameplay_literals.gd` *(no such file)* | A hardcoded constant two code paths disagree about |
 | `test_pawn_determinism_grep.gd` | Nondeterminism in predicted code — the hardest bug class to diagnose from a report |
 | `test_randf_confined.gd` | Gameplay randomness outside the seeded server RNG |
 | `test_no_client_authority.gd` | An RPC letting a client assert an outcome |
-| `test_ui_no_gameplay_refs.gd` | A widget reading a gameplay node |
-| `test_tuning_docs_sync.gd` | **Documentation drifting from code** — the primary defence against `RISK-AGENT-DRIFT` |
+| `test_ui_no_gameplay_refs.gd` *(no such file)* | A widget reading a gameplay node |
+| `test_tunables_match_the_document.gd` | **Documentation drifting from code** — the primary defence against `RISK-AGENT-DRIFT` |
 | `test_autoload_inventory.gd` | A ninth autoload appearing without an ADR |
 | `test_id_grammar.gd` · `test_ids_match_glossary.gd` | ID drift |
 | `test_protocol_docs_sync.gd` | The two copies of the message catalogue diverging |
@@ -123,14 +123,14 @@ func assert_all_peers_agree(field: StringName) -> void
 | Test | Catches |
 |---|---|
 | `test_prediction_reconciliation.gd` | Client and server diverging under latency |
-| `test_reconcile_snaps_sim_blends_visual.gd` | The reconciliation that compounds error instead of converging |
-| `test_frame_rate_independence.gd` | Gameplay differing at 30 / 60 / 144 fps. **The direct proof that ASM-0020 holds** |
+| `test_reconcile_snaps_sim_blends_visual.gd` *(no such file)* | The reconciliation that compounds error instead of converging |
+| `test_frame_rate_independence.gd` *(no such file)* | Gameplay differing at 30 / 60 / 144 fps. **The direct proof that ASM-0020 holds** |
 | `test_render_state_per_observer.gd` | Anonymity leaking — one player at suspicion 100 must be `PLAIN` to four observers and `HARD` to one |
-| `test_clone_roster_parity.gd` | Three peers deriving different clone rosters from one seed |
+| `test_crowd_roster.gd` | Three peers deriving different clone rosters from one seed |
 | `test_join_leave_stable.gd` | Cycle corruption across 5 minutes of churn |
 | `test_lagcomp_rewind.gd` | Kills validating against the wrong world state |
 | `test_crowd_bandwidth.gd` | Exceeding the 96 kbit/s budget |
-| `test_channel_separation.gd` | Reliable floods stalling the snapshot stream |
+| `test_channel_separation.gd` *(no such file)* | Reliable floods stalling the snapshot stream |
 
 ### 4.2 Latency matrix
 
@@ -155,8 +155,8 @@ not change gameplay ([`../10_gdd/05_level_design.md`](../10_gdd/05_level_design.
 | `test_map_metrics.gd` | No traversable surface in a boundary band — geometry at 1.10 m would resolve as vault or mantle by sub-centimetre position, which reads as the game being broken |
 | `test_map_dead_ends.gd` | No dead end > 8 m |
 | `test_map_widths.gd` | Alleys ≥ 2.6 m |
-| `test_map_density.gd` | Every zone samples inside its NPC band at ≥ 5 points |
-| `test_map_sightlines.gd` | Named sightlines within ± 2 m |
+| `test_map_density.gd` *(no such file)* | Every zone samples inside its NPC band at ≥ 5 points |
+| `test_map_sightlines.gd` *(no such file)* | Named sightlines within ± 2 m |
 | `test_circuit_separation.gd` | No two circuits within 8 m simultaneously |
 | `test_spawn_anticamp.gd` | ≥ 3 valid spawns remain from any camping position |
 | `test_navmesh_coverage.gd` | Every street-level playable point navigable; no roof or balcony is |
@@ -296,28 +296,6 @@ godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test/unit -ginclude_subd
 hold — boundary bands, dead ends, widths, density, circuit separation — were written into
 `test/unit/core/map/` instead and have run in CI all along; the directory held a `.gdkeep`
 and nothing else, so this command pointed at an empty folder on top of missing the flag.
-
----
-
-## 10. Acceptance criteria
-
-- [ ] Every file in `scripts/core/` and `scripts/systems/` has a test file.
-- [ ] Unit + arch suites complete in ≤ 45 s.
-- [ ] Integration suite completes in ≤ 180 s and runs at all four latency profiles.
-      **BOTH HALVES ARE FALSE AS OF 2026-08-27 AND NEITHER IS ENFORCED.** The suite is at
-      **183.5 s** — `test_the_m4_loop_resolves.gd` cost 13.1 s and is the first test ever to run
-      M4's systems together, so the overrun bought something. **No job checks the number**: it is
-      asserted here, in §3's diagram and in TDD-12 §17, and measured by nothing, which the M4 gate
-      found as its fourth drift instance. Either enforce it or raise it. The four-profile half was
-      already known false (US-0036: only the harness's own agreement test has a wire to give a
-      latency to).
-- [ ] `test/arch/README.md` exists and explains why those tests must not be deleted.
-- [ ] The four §2.1 Core suites pass and reproduce their documented reference values exactly.
-- [ ] Metrics tests run against both greybox and art geometry.
-- [ ] The playtest script is run at every milestone from M4, logged to `docs/40_backlog/playtests/`.
-- [ ] All twelve questions asked every session, individually and in writing.
-- [ ] The feel-regression checklist is run at every milestone by one named person.
-- [ ] No test is skipped or weakened without an ADR.
 
 ---
 

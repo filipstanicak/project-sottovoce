@@ -4,7 +4,7 @@ title: IP Guardrails — Original Naming and Asset Rules
 version: 0.1.0
 status: draft
 owner: Documentation Architect
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY]
 ---
 
@@ -167,13 +167,15 @@ invented by another company.
 
 ## 4. Art and audio asset rules
 
-1. **Placeholder art must be primitives or procedural.** Capsules, boxes, cylinders,
-   procedurally-generated buildings. Silhouette differentiation is achieved with scale and
-   attached primitives, not with downloaded models. See
-   [`../30_bible/ART_BIBLE.md`](../30_bible/ART_BIBLE.md) §6.
-2. **Third-party assets must be CC0**, or a licence with equivalent freedom, and must be
-   recorded in [`ASSET_LICENSES.md`](ASSET_LICENSES.md) **in the same commit that adds the
-   asset**. An asset without a licence row is a build-breaking condition.
+1. **Art is built by code, made in this project, or a file under a free licence.** The third kind is
+   raw material: the figure or building made from it is ours in shape, height and colour, and
+   resembles nobody else's character. See [`../30_bible/ART_BIBLE.md`](../30_bible/ART_BIBLE.md) §6
+   and [ADR-0027](adr/ADR-0027-licensed-files-and-three-distances.md). *Until 2026-12-28 this rule
+   allowed primitives and procedural geometry only.*
+2. **Third-party assets must be CC0 or CC BY 4.0**, and must be recorded in
+   [`ASSET_LICENSES.md`](ASSET_LICENSES.md) **in the same commit that adds the asset**. This
+   repository is public, so *free to use in a game* is not enough: the licence has to let us pass the
+   file itself on. An asset without a licence row is a build-breaking condition.
 3. **No asset ripped, extracted, or derived from a commercial game.** Ever. Including
    "just for reference", including in a scratch folder, including in a branch.
 4. **Reference images are not assets.** Looking at photographs of Renaissance Italian
@@ -271,15 +273,6 @@ Recorded so the team does not have to re-derive these judgements.
 | Using a period-accurate Florentine building photographed by a team member | **Allowed**, record it | Original photography of a public building; record in [`ASSET_LICENSES.md`](ASSET_LICENSES.md). |
 
 ---
-
-## 8. Acceptance criteria for this document
-
-- [ ] `.ci/banned_terms.txt` exists and contains every term from §2.1–§2.3.
-- [ ] The `ip-guard` CI job exists and is a required check on `main`.
-- [ ] Every original name in §3.3 appears in [`GLOSSARY.md`](GLOSSARY.md) with an ID.
-- [ ] The §5 review question appears in [`../30_bible/DEFINITION_OF_DONE.md`](../30_bible/DEFINITION_OF_DONE.md).
-- [ ] [`ASSET_LICENSES.md`](ASSET_LICENSES.md) has a row for every file under `assets/`
-      that the team did not author, verified by a CI asset-inventory check.
 
 ## 9. Open questions
 

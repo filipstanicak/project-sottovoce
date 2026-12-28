@@ -4,7 +4,7 @@ title: Trunk-based development
 version: 1.0.0
 status: accepted
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-SCOPE-FENCE]
 supersedes: none
 ---
@@ -51,6 +51,9 @@ regardless of which named workflow we adopt.
 | **Rebase, don't merge, before opening a PR** | Keeps the branch's diff minimal and the eventual squash clean. |
 | **No direct pushes to `main`** | Including by agents. Including for "trivial" fixes. |
 
+> **CLOSED 2026-08-21**: the repository is public and `main` is protected by the server, with seven
+> required checks. What follows is the record of the gap.
+>
 > **Enforcement gap, recorded 2026-08-04.** The two rows above are policy, not
 > yet mechanism. Branch protection and rulesets both require GitHub Pro on a
 > private repository, and the API returns 403 on the current plan. Squash-only

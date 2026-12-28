@@ -4,7 +4,7 @@ title: Definition of Done
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [BIBLE-CODING-STANDARDS, BIBLE-TEST-PLAN, BIBLE-AGENT-PLAYBOOK, DOC-IP-GUARDRAILS]
 ---
 
@@ -35,7 +35,7 @@ Copy into the PR description and tick as you go.
 ### Tests
 
 - [ ] Tests written that **would have caught the bug this story was about**.
-- [ ] New Core or Systems files have a matching test file (`test_test_mirrors_source.gd`).
+- [ ] New Core or Systems files have a matching test file (`test_test_mirrors_source.gd` *(no such file)*).
 - [ ] `.ci/run_gut.sh test/unit unit` passes.
 - [ ] `... -gdir=res://test/arch -gexit` passes.
 - [ ] Integration suite passes if the change touches net, pawn, crowd or scoring.
@@ -48,7 +48,7 @@ Copy into the PR description and tick as you go.
       `TUN-` ID.
 - [ ] New tunables have a TUNABLES.md row: value, unit, range, **one-line rationale**.
 - [ ] `@export_range` matches the documented Range; the docstring's last token is the `TUN-` ID.
-- [ ] `test_tuning_docs_sync.gd` passes bidirectionally.
+- [ ] `test_tunables_match_the_document.gd` passes bidirectionally.
 - [ ] If a value changed, a `TEL-` measurement justifies it — recorded in `DECISION_LOG.md`.
       **Opinions are not sufficient grounds to change a tuning value.**
 
@@ -67,7 +67,7 @@ Copy into the PR description and tick as you go.
 
 ### Multiplayer
 
-- [ ] **Tested with 3 clients** via `tools/local_playtest.gd`.
+- [ ] **Tested with 3 clients**: `play.bat 2` starts a server, two bots and you.
 - [ ] No client-authoritative outcome introduced. No new message expresses "I did X".
 - [ ] Any new C2S message has a **non-empty authority check**, called first in the handler.
 - [ ] No gameplay state newly predicted beyond the local pawn's movement.
@@ -93,7 +93,7 @@ Copy into the PR description and tick as you go.
 
 - [ ] No user-facing string literal; all keys resolve in `data/strings/en.csv`.
 - [ ] Any new asset has an `ASSET_LICENSES.md` row **in this commit**.
-- [ ] Licence is on the accepted list.
+- [ ] Licence is on the accepted list, and a CC BY asset's credit is on the credits screen.
 
 ### IP
 
@@ -160,7 +160,7 @@ fail to help; it actively misleads the reader most dependent on it.
 
 Not "it compiled and one client connected".
 
-1. `tools/local_playtest.gd` — one headless server, three tiled clients.
+1. One headless server and three clients: `play.bat 2`, or by hand with the commands in `CLAUDE.md`.
 2. All three connect, ready up, and enter a match.
 3. **Exercise the changed feature on all three**, not just the host's.
 4. Verify the feature behaves identically from each client's view.
@@ -204,10 +204,7 @@ Stated so nobody gates on the wrong thing, and so `SCOPE_FENCE` §5 is honoured 
 
 | Not required | Until |
 |---|---|
-| Final art | M6 |
-| Final audio | M6 |
-| Polished animation blends | M6 — **clone parity is required from the start** |
-| Menu presentation | M6 |
+| Final art, audio, animation blends and menus | Wanted now (owner decision 18), but no story waits for them unless it is about them — **clone parity is required from the start** |
 | Optimisation beyond the stated budgets | Never — the budgets *are* the target |
 | Support for player counts outside 4–6 | Never |
 | Localisation | Post-MVP — the string table is required, translation is not |
@@ -225,14 +222,3 @@ Stated so nobody gates on the wrong thing, and so `SCOPE_FENCE` §5 is honoured 
 The third row is the weak one, and it is weak by necessity — no CI job can run three clients and
 judge whether a stun *felt* decisive. The mitigation is that those items are few, specific, and
 named, rather than a vague instruction to "test it properly".
-
----
-
-## 8. Acceptance criteria for this document
-
-- [ ] Every CI-enforceable item has a named job or test.
-- [ ] Every item is objective — a reviewer can tell whether it passed without judgement, except
-      the three explicitly marked human.
-- [ ] The checklist is copied into every PR description.
-- [ ] No item duplicates another; each catches something distinct.
-- [ ] The milestone checklist (§5) matches the ROADMAP exit criteria.

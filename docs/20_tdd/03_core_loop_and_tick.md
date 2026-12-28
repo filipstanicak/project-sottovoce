@@ -4,7 +4,7 @@ title: "TDD Chapter 3 — Core Loop and Tick Model"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TUN-INDEX, ADR-0002, ADR-0008]
 ---
 
@@ -361,18 +361,18 @@ the error would compound rather than converge.
 
 | Test | Asserts |
 |---|---|
-| `test_net_tick_rate.gd` | Exactly 30 net ticks occur per 60 physics frames, with no drift over 10 000 frames |
-| `test_pawn_determinism.gd` | The same `InputCommand` sequence from the same `PawnContext` produces bit-identical results across two runs |
+| `test_net_tick_rate.gd` *(no such file)* | Exactly 30 net ticks occur per 60 physics frames, with no drift over 10 000 frames |
+| `test_pawn_determinism.gd` *(no such file)* | The same `InputCommand` sequence from the same `PawnContext` produces bit-identical results across two runs |
 | `test_pawn_determinism_grep.gd` | No file under `scripts/pawn/` contains `randf`, `randi`, `Time.`, `get_node`, `get_tree`, or an autoload other than `Tuning` |
 | `test_no_gameplay_in_process.gd` | No file under `scripts/systems/` defines `_process` |
 | `test_randf_confined.gd` | `randf`/`randi` appear only under `scripts/presentation/` |
 | `test_durations_are_ticks.gd` | Every `TUN-` duration exposed to systems is an `int` tick count, not a float |
-| `test_tick_conversion.gd` | `seconds_to_ticks` round-trips every `TUN-` duration within one tick |
+| `test_tick_conversion.gd` *(no such file)* | `seconds_to_ticks` round-trips every `TUN-` duration within one tick |
 | `test_substep_matches_server.gd` | A client predicting two 1/60 substeps lands within `TUN-NET-RECONCILE-THRESHOLD` of a server that applied the same two commands |
-| `test_reconcile_converges.gd` | Given a synthetic 150 ms RTT and a forced 0.5 m divergence, the client converges within `TUN-NET-RECONCILE-SMOOTH-TIME` with no visual discontinuity |
-| `test_frame_rate_independence.gd` | A match simulated at 30, 60 and 144 fps client display rates produces identical suspicion, score and contract state |
+| `test_reconcile_converges.gd` *(no such file)* | Given a synthetic 150 ms RTT and a forced 0.5 m divergence, the client converges within `TUN-NET-RECONCILE-SMOOTH-TIME` with no visual discontinuity |
+| `test_frame_rate_independence.gd` *(no such file)* | A match simulated at 30, 60 and 144 fps client display rates produces identical suspicion, score and contract state |
 
-`test_frame_rate_independence.gd` is the chapter's most valuable test: it is the direct proof
+`test_frame_rate_independence.gd` *(no such file)* is the chapter's most valuable test: it is the direct proof
 that ASM-0020's decision — putting all gameplay on the net tick — actually holds.
 
 ---

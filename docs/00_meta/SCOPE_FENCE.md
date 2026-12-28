@@ -4,7 +4,7 @@ title: MVP Scope Fence
 version: 0.3.0
 status: draft
 owner: Documentation Architect
-last_updated: 2026-08-27
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, ADR-0014]
 ---
 
@@ -37,7 +37,7 @@ scored, and want to play again.
 | 7 | **8-minute match** | Lobby → 5 s countdown → 8:00 play → 30 s Final Contract → results. Score decides the winner. | M6 |
 | 8 | **Lobby** | Direct-IP join, ready-up, persona and loadout selection, player list. | M6 |
 | 9 | **Scoreboard & results** | Live score feed during play; a results screen with a per-player bonus breakdown. | M5 |
-| 10 | **Placeholder art & audio** | Primitives/procedural or CC0-with-attribution only. Every third-party asset recorded in [`ASSET_LICENSES.md`](ASSET_LICENSES.md). | throughout |
+| 10 | **Art & audio** | Built by code, made in this project, or a file under CC0 or CC BY 4.0 ([ADR-0027](adr/ADR-0027-licensed-files-and-three-distances.md)). Every third-party asset recorded in [`ASSET_LICENSES.md`](ASSET_LICENSES.md). | throughout |
 | 11 | **Dedicated headless server** | `--server` CLI flag, server-authoritative, 3+ clients stable across joins and leaves. | M2 |
 | 12 | **Windows + Linux desktop** | 1080p / 60 fps minimum on the reference machine. | M6 |
 | 13 | **CI** | GitHub Actions: headless import, `gdlint`, GUT unit tests, export templates. Green on `main` at all times. | M0 |
@@ -61,9 +61,10 @@ that this one was actually collected.
 
 ### 1.2 What "IN" does not mean
 
-Being in scope does not license polish. Every item above ships at the fidelity required to
-answer one question: *is the loop fun with six humans?* Art, audio and UI are held at
-"legible placeholder" until M6 explicitly.
+Being in scope does not license a new feature under the name of polish. The question the MVP answers
+is still *is the loop fun with six humans?* — **but the look, the sound and the interface are worked
+on now, as far as they will go** (owner decision 18, 2026-11-16). *Until 2026-12-28 this paragraph
+held all three at "legible placeholder" until M6.*
 
 ---
 
@@ -84,7 +85,7 @@ it from memory. "Because it is not MVP" is not a reason and does not appear belo
 | 8 | **Story / narrative campaign** | The game's fiction is entirely environmental. Story is a post-product-market-fit investment. |
 | 9 | **Anti-cheat beyond server authority** | Server authority over kills, stuns, suspicion and score already removes the exploits that matter (teleport-kill, score injection, suspicion spoofing). Anything further (attestation, heuristics, bans) requires accounts and a population to be worth its cost. Documented in [`../20_tdd/04_networking.md`](../20_tdd/04_networking.md) §9. |
 | 10 | **Mobile** | Input model is incompatible with the traversal and blend verbs. Not a port, a redesign. |
-| 11 | **Kill-cam / death replay** | Genuinely tempting, genuinely out. A kill-cam reveals the killer's identity and position, which permanently changes the paranoia economy — you would always know who killed you. Deferred to a design investigation, not an engineering task. See [`../10_gdd/06_ui_audio.md`](../10_gdd/06_ui_audio.md) §2.3. |
+| 11 | **Kill-cam / death replay** | Genuinely tempting, genuinely out. **The reason written here until 2026-12-28 no longer holds**: a kill-cam was refused because it tells you who killed you, and since ADR-0024 the feed and the death card tell you that anyway. What it would add is *where they stood and how they came*. It stays out until the first playtest with several humans, and is decided then (owner, 2026-12-28). See [`../10_gdd/06_ui_audio.md`](../10_gdd/06_ui_audio.md) §2.3. |
 | 12 | **Minimap** | Deliberately absent, permanently. A minimap replaces the Compass with certainty and deletes the core tension. This is a design law, not a scope cut. |
 | 13 | **Additional maps** | One map, iterated ten times, teaches more about social-stealth level design than three maps built once. Map two begins after M6 playtests. |
 | 14 | **Bots to fill lobbies** | Acknowledged as the most likely post-MVP necessity (see the population problem). Out of MVP because a bot that can play social stealth convincingly is a research problem, and a bad bot teaches players the wrong game. |
@@ -133,21 +134,10 @@ observe one, stop and write an ADR.
 
 Stated explicitly so nobody "fixes" these before M6:
 
-- **Visual fidelity.** Greybox and primitives are correct until M6.
-- **Audio richness.** One sound per event, no variation layers, no reverb zones.
-- **Animation polish.** Blends may pop. Clone parity matters; smoothness does not, yet.
-- **Menu presentation.** A functional list of players and a ready button is complete.
+- ~~Visual fidelity, audio richness, animation polish, menu presentation.~~ **Struck 2026-12-28**: the
+  owner asked for every one of them to be finished (owner decision 18). Clone parity comes before
+  smoothness, as it always did.
 - **Onboarding.** MVP playtests are facilitated in person. The onboarding problem is
   analysed in [`../10_gdd/08_liveops_and_future.md`](../10_gdd/08_liveops_and_future.md) §3
   but not solved in MVP.
 - **Population.** MVP requires arranging six humans by hand. That is expected and fine.
-
----
-
-## 6. Acceptance criteria for this document
-
-- [ ] Every item in the IN table maps to at least one milestone in [`../40_backlog/ROADMAP.md`](../40_backlog/ROADMAP.md).
-- [ ] Every item in the OUT table has a reason that is specific to *this* game, not generic.
-- [ ] Every OUT item that is a design law rather than a schedule cut (minimap, cosmetics,
-      kill-cam) is also stated as a law in the relevant GDD chapter.
-- [ ] No story exists in `40_backlog/stories/` that implements an OUT item.

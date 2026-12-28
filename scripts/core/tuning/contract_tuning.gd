@@ -1,7 +1,7 @@
 ## The contract cycle, respawn and spawn points. TUNABLES §7.
 ##
 ## GENERATED FROM TUNABLES.md. Every field's docstring ends with its TUN- ID,
-## which is what test_tuning_docs_sync greps for. Never reorder these: the order
+## so a reader can go from the field to its row. Never reorder these: the order
 ## is the .tres property order, and reordering rewrites every file unreviewably.
 class_name ContractTuning
 extends Resource

@@ -4,7 +4,7 @@ title: Network Protocol — Message Reference
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-04-NET, ADR-0002, ADR-0007, ADR-0010]
 ---
 
@@ -401,16 +401,3 @@ reach, putting the cost of a bad connection on the player who has one.
 4. C2S: write the authority check **first**, before the handler.
 5. Choose the channel by the §1.1 table.
 6. Add a payload-schema test.
-
----
-
-## 9. Acceptance criteria
-
-- [ ] Every C2S message has a non-empty authority check, and the handler calls `_authorise` first.
-- [ ] No C2S message contains an outcome field.
-- [ ] `NET-S2C-PREY-WARNING` has exactly two fields, and neither names a player.
-- [ ] No payload contains the contract's exact position, elevation or tier. *Elevation left this line with US-0105 (`PROTOCOL_VERSION` 6): an up-or-down reading, never a height.* **The persona was on this line until 2026-09-22 and is not (ADR-0021)**: the hunter is told what their target looks like from assignment, and the persona rides `NET-S2C-CONTRACT-ASSIGNED` as of US-0100.
-- [ ] `render_state` is computed per observer.
-- [ ] `KillSystem` / `StunSystem` never read `client_tick`.
-- [ ] This document and TDD-04 §6 agree (`test_protocol_docs_sync.gd`).
-- [ ] Downstream within budget; upstream miss tracked and failing loudly.

@@ -4,7 +4,7 @@ title: Project Structure — Quick Reference
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-02-STRUCTURE, TDD-01-ARCHITECTURE]
 ---
 
@@ -127,7 +127,7 @@ Each of these is a mistake someone will make.
 
 **The proof:** the headless server export excludes `scripts/presentation/`, `scripts/mirrors/`,
 `scenes/ui/` and `assets/` entirely and still runs a full match. If it cannot, a dependency has
-leaked upward. Asserted by `test_headless_server_runs_without_presentation.gd`.
+leaked upward. Asserted by `test_server_root_has_no_presentation.gd`.
 
 ---
 
@@ -140,5 +140,5 @@ leaked upward. Asserted by `test_headless_server_runs_without_presentation.gd`.
 | `test_layer_dependencies.gd` | No upward reference |
 | `test_core_is_pure.gd` | Core has no `Node`, no lookups, no autoloads |
 | `test_no_utils_files.gd` | No `utils`/`helpers`/`common`/`misc`/`shared` |
-| `test_test_mirrors_source.gd` | Every Core and Systems file has a test |
+| `test_test_mirrors_source.gd` *(no such file)* | Every Core and Systems file has a test |
 | `test_export_excludes.gd` | Export presets exclude what §6 requires |

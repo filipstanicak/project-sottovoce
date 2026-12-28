@@ -4,7 +4,7 @@ title: "TDD Chapter 4 — Networking"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-03-TICK, TUN-INDEX, ADR-0002, ADR-0007, ADR-0010]
 ---
 
@@ -1075,8 +1075,8 @@ func sample(entity_id: int, render_time_ms: float) -> EntityState
 | `test_sequence_gate.gd` | Stale, replayed and reordered input dropped — **including across the `u16` wrap**, which arrives 18 minutes into a match |
 | `test_client_cannot_assert_outcome.gd` | **BUILT US-0026.** No C2S row in NETWORK_PROTOCOL §2 carries an outcome field, and none of the five forbidden messages has acquired a row. Parsed from the **catalogue**, not from code — a field caught there has not been implemented yet |
 | `test_prediction_reconciliation.gd` | At synthetic 150 ms RTT with a forced divergence, the client converges within `TUN-NET-RECONCILE-SMOOTH-TIME` with no visual discontinuity |
-| `test_reconcile_snaps_sim_blends_visual.gd` | After reconciliation the simulation position equals the server's exactly, while the visual is offset and decaying |
-| `test_input_buffer_overflow.gd` | At 600 ms RTT the buffer force-accepts rather than accumulating unbounded error |
+| `test_reconcile_snaps_sim_blends_visual.gd` *(no such file)* | After reconciliation the simulation position equals the server's exactly, while the visual is offset and decaying |
+| `test_input_buffer_overflow.gd` *(no such file)* | At 600 ms RTT the buffer force-accepts rather than accumulating unbounded error |
 | `test_interpolation_timestamps.gd` | Mixed 30 Hz and 10 Hz entity streams both interpolate correctly with no stutter at the LOD boundary |
 | `test_snapshot_size.gd` | Worst-case snapshot (6 players, 90 NPCs, all moving) is within `TUN-NET-BANDWIDTH-BUDGET-DOWN` |
 | `test_crowd_bandwidth.gd` | **BUILT, US-0048.** §7.1's arithmetic recomputed on **measured** crowd counts rather than assumed ones — `test/unit/net/protocol/`. Reports **112 %** and goes `pending`, because nothing in that file can fix it. The two change fractions were the wrong inputs, not the record size |
@@ -1086,13 +1086,13 @@ func sample(entity_id: int, render_time_ms: float) -> EntityState
 | `test_cull_jitter.gd` | **BUILT, US-0030/US-0045.** An NPC parked on the cull radius and one walking straight out through it are each sent a bounded number of times. **Both cases are server-side, and both stayed quiet through the churn 7.1.3 describes** — recorded in the file itself, because a test that was green over a live defect should say which half of the system it cannot see |
 | `test_npc_delta.gd` | **BUILT, US-0031.** A standing NPC is dropped and a walking one is not, in the same tick; **an unacknowledged record is re-sent**; a peer that left leaves no baseline behind |
 | `test_upstream_bandwidth.gd` | Upstream within `TUN-NET-BANDWIDTH-BUDGET-UP` — **currently expected to FAIL without input coalescing (§7.3)** |
-| `test_npc_cull_radius.gd` | `TUN-NET-NPC-CULL-RADIUS >= TUN-COMPASS-RANGE-MAX` (invariant §17.17) |
-| ~~`test_payload_omissions.gd`~~ | **Never written as its own file: US-0029 folded it into `test_snapshot.gd`**, whose `test_the_snapshot_carries_no_persona_and_no_exact_contract_position` asserts the snapshot has no persona, exact position, elevation or tier field for the contract. Two halves of the old row are no longer the rule: **`NET-S2C-CONTRACT-ASSIGNED` carries the persona** since ADR-0021 / US-0100, and **`NET-S2C-PREY-WARNING` carries `bearing` and `bucket`** since ADR-0013, held to naming nobody by `test_warning_names_nobody.gd`. *Was: "… contain **no** persona …; `NET-S2C-PREY-WARNING` has exactly one field".* |
+| `test_npc_cull_radius.gd` *(no such file)* | `TUN-NET-NPC-CULL-RADIUS >= TUN-COMPASS-RANGE-MAX` (invariant §17.17) |
+| ~~`test_payload_omissions.gd`~~ *(no such file)* | **Never written as its own file: US-0029 folded it into `test_snapshot.gd`**, whose `test_the_snapshot_carries_no_persona_and_no_exact_contract_position` asserts the snapshot has no persona, exact position, elevation or tier field for the contract. Two halves of the old row are no longer the rule: **`NET-S2C-CONTRACT-ASSIGNED` carries the persona** since ADR-0021 / US-0100, and **`NET-S2C-PREY-WARNING` carries `bearing` and `bucket`** since ADR-0013, held to naming nobody by `test_warning_names_nobody.gd`. *Was: "… contain **no** persona …; `NET-S2C-PREY-WARNING` has exactly one field".* |
 | `test_render_state_per_observer.gd` | With one player at suspicion 100, five observers receive `PLAIN` and only their hunter/prey receives `HARD` |
 | `test_lagcomp_rewind.gd` | **BUILT, US-0060** — `test/unit/core/combat/`. Kill valid at 150 ms rewind, invalid at 0, invalid at 250 ms **and the counterfactual beside it**: the same unclamped request finds the victim, so the fixture can tell a clamped rewind from an unclamped one. **The two crowd clauses are not built and will not be as written**: NPCs are not recorded (see §8.2's amendment) and kill validation performs no line-of-sight query at all, so there is no past line for an NPC to be clear of. The Cinderfall clause **is** honoured, in `test_kill_system.gd` and `test_los_ignores_npcs.gd` |
-| `test_lagcomp_no_exploit.gd` | **ABSORBED into `test_lagcomp_rewind.gd`, US-0060.** The property is structural rather than behavioural: `RewoundWorld` carries ids, positions, yaws and a tick, and the test asserts that field list **exactly** — so there is nowhere for a tier, a contract or a cooldown to come back from the past. A second file would have had to invent a way to put one there in order to prove it could not |
+| `test_lagcomp_no_exploit.gd` *(no such file)* | **ABSORBED into `test_lagcomp_rewind.gd`, US-0060.** The property is structural rather than behavioural: `RewoundWorld` carries ids, positions, yaws and a tick, and the test asserts that field list **exactly** — so there is nowhere for a tier, a contract or a cooldown to come back from the past. A second file would have had to invent a way to put one there in order to prove it could not |
 | `test_no_client_time_in_kill.gd` | **BUILT, US-0060** — `test/arch/`. `KillSystem` and `StunSystem` never read `InputCommand.acked_tick`; the rewind is called only from those two files **by name** rather than by a count of two; the clamp is read from `RewindClamp` and nowhere else; and `received_ordinal` has exactly one writer, in `MatchDirector.enqueue_input`, and never reaches the wire. Falsified against three planted defects |
-| `test_channel_separation.gd` | Reliable event floods do not delay snapshot delivery |
+| `test_channel_separation.gd` *(no such file)* | Reliable event floods do not delay snapshot delivery |
 | `test_join_leave_stable.gd` | 3 clients joining and leaving repeatedly for 5 minutes leaves the cycle valid and no orphaned entities |
 
 ---

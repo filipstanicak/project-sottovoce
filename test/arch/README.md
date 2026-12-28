@@ -24,10 +24,11 @@ That is a stop-and-ask condition in
 | `test_signal_naming` | `on_x` / `do_x` / `x_signal` | An imperative name invites a listener to do the emitter's work |
 | `test_prey_warning_signal_arity` | A parameter on the prey warning | One token, compiles, and deletes the best moment in the game |
 | `test_no_literal_strings` | A user-facing literal in code **or a scene** | It is correct, readable, and invisible to the string table |
-| `test_no_gameplay_literals` | A hardcoded constant two paths disagree about | Both values look reasonable in isolation |
+| `test_no_gameplay_literals` *(no such file)* | A hardcoded constant two paths disagree about | Both values look reasonable in isolation |
 | `test_pawn_determinism_grep` | Nondeterminism in predicted code | Surfaces only under load, intermittently |
 | `test_no_client_authority` | An RPC letting a client assert an outcome | The handler reads like ordinary code |
-| `test_tuning_docs_sync` | Documentation drifting from code | Both files are individually plausible |
+| `test_randf_confined` | A global dice roll in gameplay | It looks like a seeded one on the screen; only the same seed played twice shows it |
+| `test_documented_tests_exist` | A document claiming a test nobody wrote | The claim is what stops anybody checking; 105 of 295 were ghosts when it was first counted |
 | `test_autoload_inventory` | A ninth autoload | Each addition is individually defensible |
 | `test_project_settings_pinned` | The editor silently deleting a pinned setting | It only deletes keys matching a default, so nothing breaks — until a default changes |
 | `test_game_state_single_writer` | A second writer to the shared mirror | The assignment reads as ordinary code and works |

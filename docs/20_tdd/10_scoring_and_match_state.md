@@ -4,7 +4,7 @@ title: "TDD Chapter 10 — Scoring and Match State"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-03-TICK, TDD-07-SUSPICION, GDD-03-SOCIAL-STEALTH, GDD-07-BALANCE, ADR-0004, ADR-0010]
 ---
 
@@ -720,8 +720,8 @@ func is_staggered(peer: int, now: int) -> bool
 |---|---|
 | `test_score_fold.gd` | Every bonus in isolation; the maximal stack; the final-phase multiplier; Variety across a death boundary; a Reckless kill netting **100** (Reckless 0 since ADR-0013; was 50); an empty log folding to zeroes. **Reproduces every reference value in GDD-07 §3.2 exactly** |
 | `test_score_no_direct_mutation.gd` | **Source scan:** no assignment to a player's score outside `ScoreLog.fold()` |
-| `test_score_event_immutable.gd` | `ScoreEvent` has no setter and no mutating method |
-| `test_score_fold_pure.gd` | `fold()` references no autoload, scene or clock |
+| `test_score_event_immutable.gd` *(no such file)* | `ScoreEvent` has no setter and no mutating method |
+| `test_score_fold.gd` | `fold()` references no autoload, scene or clock |
 | `test_multiplier_frozen.gd` | A kill initiated pre-boundary and landing post-boundary scores at 1.0× |
 | `test_results_matches_scoreboard.gd` | `breakdown()` totals equal `fold()` totals for 100 random logs |
 | `test_patient_window.gd` | One tick above `TUN-SCORE-PATIENT-SPEED` anywhere in the 10 s window denies the bonus |
@@ -729,9 +729,9 @@ func is_staggered(peer: int, now: int) -> bool
 | `test_kill_contract_only.gd` | A kill on a non-contract player is rejected with +30 suspicion and a whiff — **never silence** |
 | `test_kill_facing_cone.gd` | The victim's facing is irrelevant; killing a target facing away succeeds |
 | `test_kill_contest.gd` | Earlier server tick wins; loser staggers with no points and no lockout |
-| ~~`test_kill_blocked_by_cinderfall.gd`~~ | **Never written as its own file**: `test_cinderfall_self_block.gd` holds it, including the caster's own cloud, **with `TUN-CINDERFALL-BLOCKS-KILL` back on** — the switch is off since ADR-0023, and the same file asserts the shipped cloud forbids nothing |
+| ~~`test_kill_blocked_by_cinderfall.gd`~~ *(no such file)* | **Never written as its own file**: `test_cinderfall_self_block.gd` holds it, including the caster's own cloud, **with `TUN-CINDERFALL-BLOCKS-KILL` back on** — the switch is off since ADR-0023, and the same file asserts the shipped cloud forbids nothing |
 | `test_stun_range_exceeds_kill.gd` | **Not the two tunables** — `TuningInvariants` already compares those, and would pass over a `StunRules` reading the wrong field. It sweeps the two *rules* in centimetres and asserts no killable distance is outside stun reach. **Built**, US-0061, and it found that the band a player experiences is 2.85–3.35 m rather than §10.1's 2.5–3.0 once the shared grace is added — same width, and only because the grace *is* shared |
-| ~~`test_stun_tier_gate.gd`~~ | An Anonymous pursuer is unstunnable at any range. *Inverted 2026-10-01 by ADR-0022 A: an Anonymous pursuer is stunned at every range, and the restored floor still refuses one* | **Written as `test_stun_system.gd`**, swept over five ranges: one sample cannot tell a tier gate from a range gate that is tighter than the sample |
+| ~~`test_stun_tier_gate.gd`~~ *(no such file)* | An Anonymous pursuer is unstunnable at any range. *Inverted 2026-10-01 by ADR-0022 A: an Anonymous pursuer is stunned at every range, and the restored floor still refuses one* | **Written as `test_stun_system.gd`**, swept over five ranges: one sample cannot tell a tier gate from a range gate that is tighter than the sample |
 | `test_stun_invalid.gd` | 0 points, stagger, +20 suspicion, target unaffected — **and that a careful pursuer and a stranger are indistinguishable**, which is the assertion that stops the stun button being an identity probe. **Built**, US-0061 |
 | `test_combat_lockouts.gd` | The exile binds one pair and no other hunt; both timers extend rather than shorten; a departing peer leaves nothing behind **in either direction**. **Built**, US-0061 |
 | `test_secondwind_freeze_unchanged.gd` | `PASV-SECONDWIND` shortens the exile to exactly §10.4's 8 s floor and cannot reach the freeze. **Built**, US-0061 |
@@ -742,8 +742,8 @@ func is_staggered(peer: int, now: int) -> bool
 | `test_contract_degenerate.gd` | n = 2 raises `TEL-DEGENERATE-CYCLE`; n = 1 issues no contract without erroring |
 | `test_spawn_constraints.gd` | 40 m from killer, 12 m from any player, fallback never fails **and is deterministic**, and the pick is seeded. **Built**, US-0062 |
 | `test_spawn_anticamp.gd` | From any camping position ≥ 3 spawns remain valid (GDD-05 §2.7). **Built**, US-0062, swept over **3 721 positions on a 2 m grid** rather than §2.7's four hand-picked ones: the answer is the same, 3, and the worst position is (0, 58), which is none of them. **It opens with a counterfactual** — measured, a `clear_of_killer` that always returns true leaves the whole file green |
-| `test_death_zero_points.gd` | Dying appends a `SCORE-DEATH` marker worth 0 |
-| `test_refold_historical.gd` | An archived log re-folds under alternative `ScoringTuning`, enabling the BALANCE_MODEL §8 procedure |
+| `test_death_zero_points.gd` *(no such file)* | Dying appends a `SCORE-DEATH` marker worth 0 |
+| `test_refold_historical.gd` *(no such file)* | An archived log re-folds under alternative `ScoringTuning`, enabling the BALANCE_MODEL §8 procedure |
 
 ---
 

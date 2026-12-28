@@ -4,7 +4,7 @@ title: "TDD Chapter 6 — Player Pawn"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-03-TICK, TDD-04-NET, GDD-02-PLAYER, ADR-0008]
 ---
 
@@ -520,15 +520,15 @@ func PawnContext.apply_authoritative(state: PredictedState) -> void
 | Test | Asserts |
 |---|---|
 | `test_pawn_transitions.gd` | `TRANSITIONS` matches the GDD-02 §3 Mermaid diagram edge for edge |
-| `test_pawn_states_exist.gd` | Exactly 14 `PawnState` subclasses; each is referenced by `TRANSITIONS` |
+| `test_pawn_states_exist.gd` *(no such file)* | Exactly 14 `PawnState` subclasses; each is referenced by `TRANSITIONS` |
 | `test_pawn_state_enter_resets_timer.gd` | Every state's `enter()` sets `state_timer_ticks = 0` |
 | `test_pawn_states_stateless.gd` | No `PawnState` subclass declares a `var` holding per-pawn data |
-| `test_pawn_determinism.gd` | The same command sequence from the same context produces bit-identical results twice |
+| `test_pawn_determinism.gd` *(no such file)* | The same command sequence from the same context produces bit-identical results twice |
 | `test_pawn_determinism_grep.gd` | No file under `scripts/pawn/` contains `randf`, `randi`, `Time.`, `get_node`, `get_tree`, or an autoload other than `Tuning` |
 | `test_slow_always_available.gd` | `→ BlendWalk` succeeds within one tick from **every** locomotion state at **every** speed |
-| `test_kill_interrupt_window.gd` | `KillAnim` is stun-interruptible before tick 27 and not after |
-| `test_stunned_uninterruptible.gd` | `Stunned` rejects everything below `PRIORITY_FATAL` for its full 120 ticks |
-| `test_blended_yields.gd` | A blended pawn can be killed and stunned normally |
+| `test_kill_interrupt_window.gd` *(no such file)* | `KillAnim` is stun-interruptible before tick 27 and not after |
+| `test_stunned_uninterruptible.gd` *(no such file)* | `Stunned` rejects everything below `PRIORITY_FATAL` for its full 120 ticks |
+| `test_blended_yields.gd` *(no such file)* | A blended pawn can be killed and stunned normally |
 | `test_traversal_resolution.gd` | All seven §4.2 cases in priority order, **including case 7's silence** |
 | `test_traversal_forgiveness.gd` | A traverse 0.20 s early or 0.25 s late still resolves |
 | `test_vault_state.gd` | Durations, costs, interrupt rules, and a trajectory that goes OVER the wall |
@@ -549,9 +549,9 @@ func PawnContext.apply_authoritative(state: PredictedState) -> void
 | `test_probe_layout.gd` | Origins, reach, facing and the gap march are the tunables |
 | `test_probe_result.gd` | A cleared result reads as *unknown*, never as a vaultable kerb |
 | `test_traversal_probes_geometry.gd` | The casts see real bodies at 0.9 m, 1.8 m, 4 m and across a 2 m gap |
-| `test_pawn_context_size.gd` | `PawnContext` has ≤ 25 fields (TDD-01 open question 2) |
-| `test_pawn_no_literals.gd` | No bare numeric literal under `scripts/pawn/` except 0, 1, −1 |
-| `test_pawn_file_lengths.gd` | No file under `scripts/pawn/` exceeds 400 lines; no function exceeds 40 |
+| `test_pawn_context_size.gd` *(no such file)* | `PawnContext` has ≤ 25 fields (TDD-01 open question 2) |
+| `test_pawn_no_literals.gd` *(no such file)* | No bare numeric literal under `scripts/pawn/` except 0, 1, −1 |
+| `test_pawn_file_lengths.gd` *(no such file)* | No file under `scripts/pawn/` exceeds 400 lines; no function exceeds 40 |
 | `test_local_server_pawn_parity.gd` | `pawn_local.tscn` and `pawn_server.tscn` have identical collision shape, layers and state-machine script |
 
 `test_local_server_pawn_parity.gd` is the chapter's highest-value test: it catches the failure

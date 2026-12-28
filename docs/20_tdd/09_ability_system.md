@@ -4,7 +4,7 @@ title: "TDD Chapter 9 — Ability System"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-04-NET, TDD-05-DATA, TDD-07-SUSPICION, GDD-04-ABILITIES]
 ---
 
@@ -205,7 +205,7 @@ func _pick_persona(ctx: MatchContext, caster: PawnServer) -> StringName:
 **Second Face never affects the Compass.** A hunter's bearing points at their contract whether or
 not they recognise them. Second Face fools **people**, never **systems** — and every fooled
 person had a chance to see the 0.8 s morph. Asserted by
-`test_secondface_compass_unaffected.gd`.
+`test_secondface_compass_unaffected.gd` *(no such file)*.
 
 ---
 
@@ -355,28 +355,28 @@ func on_death(peer: int) -> void
 | `test_ability_validation.gd` | All five §1.1 checks reject correctly, each with the right `DenyReason` |
 | `test_ability_aim_clamped.gd` | An out-of-range aim is clamped, not denied |
 | `test_cooldown_authority.gd` | A client spoofing a ready cooldown is denied; the server clock governs |
-| `test_cooldown_reset_on_death.gd` | Both slots and the GCD reset |
-| `test_global_cooldown.gd` | Two abilities cannot resolve within `TUN-ABILITY-GLOBAL-COOLDOWN` |
+| `test_cooldown_reset_on_death.gd` *(no such file)* | Both slots and the GCD reset |
+| `test_global_cooldown.gd` *(no such file)* | Two abilities cannot resolve within `TUN-ABILITY-GLOBAL-COOLDOWN` |
 | `test_cinderfall_self_block.gd` | The shipped cloud forbids no kill; **with `TUN-CINDERFALL-BLOCKS-KILL` back on**, the caster cannot initiate a kill inside their own cloud (ADR-0023) |
 | `test_cinderfall_blocks_los.gd` | The shipped cloud blocks no line; **with `TUN-CINDERFALL-BLOCKS-LOS` back on**, the volume blocks `DetectionSystem.has_los`, lock progression and `SCORE-FOCUS` |
 | `test_cinderfall_catch.gd` | Everyone inside but the caster is `Choking` until no cloud holds them, late entrants included; the caster's pursuer is stunned by the cloud; the caster kills inside; NPCs are held (US-0104) |
 | `test_cinderfall_startle.gd` | NPCs within 9 m startle |
-| `test_whisperbolt_exposed.gd` | Forced Exposed for wind-up + tail, **on hit and on miss** |
-| `test_whisperbolt_min_range.gd` | Release below `TUN-WHISPERBOLT-RANGE-MIN` is refused (invariant §17.11) |
-| `test_whisperbolt_stunnable.gd` | A caster at 3.0 m can be stunned mid-wind-up |
-| `test_whisperbolt_lagcomp.gd` | Impact validates against the rewound world (ADR-0010) |
-| `test_secondface_nearest_clone.gd` | Persona comes from the nearest visible clone; falls back to random when none is visible |
-| `test_secondface_compass_unaffected.gd` | A hunter's bearing to a disguised contract is unchanged |
-| `test_secondface_breaks.gd` | Breaks on sprint, on damage; ends **after** kill resolution so `SCORE-MASKED` applies |
-| `test_lunge_stunnable.gd` | Stunnable through the full wind-up and dash |
-| `test_lunge_unsteerable.gd` | Direction locks at wind-up |
-| `test_lunge_contract_only.gd` | Auto-kill triggers only against the caster's contract |
+| `test_whisperbolt_exposed.gd` *(no such file)* | Forced Exposed for wind-up + tail, **on hit and on miss** |
+| `test_whisperbolt_min_range.gd` *(no such file)* | Release below `TUN-WHISPERBOLT-RANGE-MIN` is refused (invariant §17.11) |
+| `test_whisperbolt_stunnable.gd` *(no such file)* | A caster at 3.0 m can be stunned mid-wind-up |
+| `test_whisperbolt_lagcomp.gd` *(no such file)* | Impact validates against the rewound world (ADR-0010) |
+| `test_secondface_nearest_clone.gd` *(no such file)* | Persona comes from the nearest visible clone; falls back to random when none is visible |
+| `test_secondface_compass_unaffected.gd` *(no such file)* | A hunter's bearing to a disguised contract is unchanged |
+| `test_secondface_breaks.gd` *(no such file)* | Breaks on sprint, on damage; ends **after** kill resolution so `SCORE-MASKED` applies |
+| `test_lunge_stunnable.gd` *(no such file)* | Stunnable through the full wind-up and dash |
+| `test_lunge_unsteerable.gd` *(no such file)* | Direction locks at wind-up |
+| `test_lunge_contract_only.gd` *(no such file)* | Auto-kill triggers only against the caster's contract |
 | `test_ability_has_tell.gd` | Every `AbilityData` fills ≥ 2 tell channels with ≥ 1 environmental/audio |
 | `test_ability_started_broadcast.gd` | `NET-S2C-ABILITY-STARTED` reaches every client within tell radius on the reliable channel |
 | `test_secondwind_freeze_unchanged.gd` | `TUN-STUN-FREEZE` is identical with and without the passive |
-| `test_loadout_lock.gd` | A death does not reopen selection; `_lobby_selection` is empty after lock |
-| `test_no_other_cooldowns_sent.gd` | The snapshot contains no other player's cooldown data |
-| `test_add_ability_file_count.gd` | A synthetic fifth ability is fully functional with exactly three files changed |
+| `test_loadout_lock.gd` *(no such file)* | A death does not reopen selection; `_lobby_selection` is empty after lock |
+| `test_no_other_cooldowns_sent.gd` *(no such file)* | The snapshot contains no other player's cooldown data |
+| `test_add_ability_file_count.gd` *(no such file)* | A synthetic fifth ability is fully functional with exactly three files changed |
 
 ---
 
