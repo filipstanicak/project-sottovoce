@@ -220,6 +220,21 @@ func test_auto_align_is_bounded_by_the_arc() -> void:
 	)
 
 
+func test_a_leap_lands_where_the_assist_turned_it() -> void:
+	# Until 2026-12-28 the arc was computed, tested and used by nothing: the leap went
+	# where the pawn looked, over the distance of the crossing beside it.
+	_ctx.grounded = true
+	_ctx.state_id = PawnStateId.RUN
+	_ctx.probe_result.ground_ahead = false
+	_ctx.probe_result.gap_distance = 3.0
+	_ctx.probe_result.drop_height = 0.0
+	_ctx.probe_result.gap_yaw_offset = deg_to_rad(15.0)
+	_ctx.traverse_buffer_ticks = 1
+	assert_eq(TraversalResolver.resolve(_ctx), PawnStateId.DROP)
+	var across := _ctx.traverse_target - _ctx.position
+	assert_almost_eq(atan2(across.x, across.z), deg_to_rad(15.0), 0.0001)
+
+
 func test_the_align_arc_is_the_documented_twenty_degrees() -> void:
 	assert_almost_eq(Tuning.movement.gap_align_arc, 20.0, 0.001)
 
