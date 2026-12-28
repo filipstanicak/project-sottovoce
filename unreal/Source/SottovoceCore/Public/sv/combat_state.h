@@ -5,13 +5,14 @@
 #include <map>
 #include <utility>
 
+#include "sv/api.h"
 #include "sv/combat_rules.h"
 #include "sv/tuning.gen.h"
 
 namespace sv {
 
 /// Two killers, one victim: the earlier press wins, and `ordinal` settles one tick.
-class KillContest {
+class SV_API KillContest {
 public:
 	bool claim(int victim, int killer, int tick, int ordinal, const Tuning& t);
 	int holder_of(int victim) const;
@@ -25,7 +26,7 @@ private:
 };
 
 /// Deadlines in ticks. A second one never shortens the first.
-class CombatLockouts {
+class SV_API CombatLockouts {
 public:
 	void stagger(int peer, int until_tick) { extend(stagger_[peer], until_tick); }
 	void exile(int hunter, int target, int until_tick) { extend(exile_[{hunter, target}], until_tick); }
@@ -54,9 +55,9 @@ namespace rewind {
 
 /// Half the round trip and what the client draws behind, inside fixed limits: a bad line may be
 /// helped, and may not reach into a past its victim has long left.
-double milliseconds_for(double rtt_ms, const NetTuning& t);
-int ticks_for(double rtt_ms, const NetTuning& t);
-int tick_for(int now, double rtt_ms, const NetTuning& t);
+SV_API double milliseconds_for(double rtt_ms, const NetTuning& t);
+SV_API int ticks_for(double rtt_ms, const NetTuning& t);
+SV_API int tick_for(int now, double rtt_ms, const NetTuning& t);
 
 }  // namespace rewind
 }  // namespace sv

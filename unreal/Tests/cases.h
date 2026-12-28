@@ -28,5 +28,7 @@ struct Case {
 
 /// What a match remembers: test_match.cpp. Empty for a kind it does not know.
 Answers answer_match(const std::string& what, const Case& c);
+/// A pawn's feet: test_gait.cpp.
+Answers answer_gait(const std::string& what, const Case& c);
 
 }  // namespace sv_test

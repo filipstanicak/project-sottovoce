@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+#include "sv/api.h"
 #include "sv/combat_rules.h"
 #include "sv/tuning.gen.h"
 
@@ -14,7 +15,7 @@ namespace sv {
 ///
 /// A CHASE LIVES ONLY WHILE ITS PREY IS THE ANNOUNCED CONTRACT. Whoever owns the contracts must
 /// `close` it when that ends: left alone it drains, and pays the prey for an escape never made.
-class PursuitBoard {
+class SV_API PursuitBoard {
 public:
 	void refresh(int hunter, int prey, int ticks);
 	/// One tick off each named chase. Returns those now empty; they stay until told how they ended.
@@ -47,7 +48,7 @@ private:
 };
 
 /// The Compass lock: an arc that fills while the contract is in it, then shows the true body.
-class CompassLock {
+class SV_API CompassLock {
 public:
 	/// True on the tick a reveal is granted.
 	bool advance(int peer, int contract, bool can_lock, double dt, bool cold_read, const Tuning& t);
@@ -66,7 +67,7 @@ private:
 };
 
 /// Tells the prey once, and again only after a while or for somebody new.
-class PreyWarning {
+class SV_API PreyWarning {
 public:
 	bool consider(int prey, int pursuer, bool within, bool revealed, int tick, const Tuning& t);
 	void forget(int peer) { last_.erase(peer); }

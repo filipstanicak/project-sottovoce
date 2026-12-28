@@ -10,7 +10,7 @@ Vec3 forward(double yaw) { return {float(std::sin(yaw)), 0.0f, float(std::cos(ya
 
 Vec3 right(double yaw) {
 	const Vec3 ahead = forward(yaw);
-	return {-ahead.z, 0.0f, ahead.x};
+	return Vec3{-ahead.z, 0.0f, ahead.x}.normalized();
 }
 
 Vec3 position_at(Vec3 feet, double yaw, double pitch, double distance, const CameraTuning& t) {

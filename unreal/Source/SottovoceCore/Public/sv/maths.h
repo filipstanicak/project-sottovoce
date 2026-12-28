@@ -1,6 +1,6 @@
 // The small mathematics the rules need. METRES, Y UP, YAW 0 LOOKING ALONG +Z: the same
 // space the tunables, the map tables and the wire are written in. Unreal's centimetres
-// with z up begin at the boundary (sv_unreal.h), and nowhere in here (ADR-0028).
+// with z up begin at the boundary (SvSpace.h), and nowhere in here (ADR-0028).
 #pragma once
 
 #include <cmath>
@@ -23,9 +23,14 @@ struct Vec3 {
 	friend Vec3 operator+(Vec3 a, Vec3 b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
 	friend Vec3 operator-(Vec3 a, Vec3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
 	friend Vec3 operator*(Vec3 a, float k) { return {a.x * k, a.y * k, a.z * k}; }
+	friend Vec3 operator/(Vec3 a, float k) { return {a.x / k, a.y / k, a.z / k}; }
 
 	float dot(Vec3 b) const { return x * b.x + y * b.y + z * b.z; }
-	float distance_to(Vec3 b) const { return std::sqrt((b - *this).dot(b - *this)); }
+	float length() const { return std::sqrt(dot(*this)); }
+	float distance_to(Vec3 b) const { return (b - *this).length(); }
+	/// Divides rather than multiplying by the inverse: the last bit decides whether a pawn that
+	/// turns at full speed brakes or accelerates, and both builds must decide alike.
+	Vec3 normalized() const { const float l = length(); return l == 0.0f ? Vec3{} : *this / l; }
 };
 
 inline double clamp(double v, double low, double high) { return v < low ? low : (v > high ? high : v); }
