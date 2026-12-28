@@ -34,6 +34,8 @@ struct MovementTuning {
 	double hold_first_running = 3.7;  // TUN-TRAVERSE-HOLD-FIRST-RUNNING
 	double hold_reach_up = 1.6;  // TUN-TRAVERSE-HOLD-REACH-UP
 	double hold_reach_aside = 1.2;  // TUN-TRAVERSE-HOLD-REACH-ASIDE
+	double leap_up = 2.4;  // TUN-TRAVERSE-LEAP-UP
+	double leap_aside = 2.8;  // TUN-TRAVERSE-LEAP-ASIDE
 	int probe_count = 3;  // TUN-TRAVERSE-PROBE-COUNT
 	double probe_height_chest = 1.35;  // TUN-TRAVERSE-PROBE-HEIGHT-CHEST
 	double probe_height_waist = 0.85;  // TUN-TRAVERSE-PROBE-HEIGHT-WAIST
@@ -352,6 +354,8 @@ void for_each_tunable(const Tuning& t, Visit visit) {
 	visit("TUN-TRAVERSE-HOLD-FIRST-RUNNING", static_cast<double>(t.movement.hold_first_running));
 	visit("TUN-TRAVERSE-HOLD-REACH-UP", static_cast<double>(t.movement.hold_reach_up));
 	visit("TUN-TRAVERSE-HOLD-REACH-ASIDE", static_cast<double>(t.movement.hold_reach_aside));
+	visit("TUN-TRAVERSE-LEAP-UP", static_cast<double>(t.movement.leap_up));
+	visit("TUN-TRAVERSE-LEAP-ASIDE", static_cast<double>(t.movement.leap_aside));
 	visit("TUN-TRAVERSE-PROBE-COUNT", static_cast<double>(t.movement.probe_count));
 	visit("TUN-TRAVERSE-PROBE-HEIGHT-CHEST", static_cast<double>(t.movement.probe_height_chest));
 	visit("TUN-TRAVERSE-PROBE-HEIGHT-WAIST", static_cast<double>(t.movement.probe_height_waist));

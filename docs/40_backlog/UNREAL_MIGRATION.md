@@ -47,7 +47,7 @@ The enums keep the Godot order: it is the order on the wire and in the recorded 
 | 0 | Decision, the core's shape, the comparison | its cases agree; every planted fault found | **done 2026-12-28** |
 | 1 | An Unreal build at all: MSVC 14.50, both modules, an empty level | the editor target builds and opens | **done 2026-12-28**: game and editor targets build, and `unreal.bat` starts it |
 | 2 | The rest of the core | §2, rule by rule | **the match's rules are over**: compass and its lock, prey warning, kill, stun, contest, lockouts, rewind, contract ring, chase, suspicion, score, match clock, spawn, camera arm, and 265 of the 310 tunables. 5 241 cases, 35 planted faults. Left: the abilities and their 45 tunables, the tuning invariants, blend, suspicion impulses, the crowd roster and persona deal, launch options |
-| 3 | The pawn: 17 states, traversal, camera, input, on the dressed district | the same recorded inputs walk the same path; **the owner's hands** | **begun 2026-12-28**: the walking states, the hop, vault, mantle, climb, drop, ledge grab and gap jump, the camera and the hands, on the dressed district, with a clip for each. **Walls are climbed hold by hold** (ADR-0029), which Godot does not do: 24 planted faults, all found. The rules agree on 7 801 cases. `.ci/compare_unreal_walk.sh`: 104 walks of 180 steps, 94 of them within 5 mm; **two end elsewhere**, a landing on a roof's rim and a way that ends inside the slab at the map's edge. The comparison climbs bare walls, as Godot does. Left: the other states; the owner has not tried it, nor anybody a real gamepad |
+| 3 | The pawn: 17 states, traversal, camera, input, on the dressed district | the same recorded inputs walk the same path; **the owner's hands** | **begun 2026-12-28**: the walking states, the hop, vault, mantle, climb, drop, ledge grab and gap jump, the camera and the hands, on the dressed district, with a clip for each. **Walls are climbed hold by hold** (ADR-0029), with a jump at the wall and leaps from hold to hold (ADR-0030), which Godot does not do: 54 planted faults, all found. The rules agree on 7 803 cases. `.ci/compare_unreal_walk.sh`: 104 walks of 180 steps, 94 of them within 5 mm; **two end elsewhere**, a landing on a roof's rim and a way that ends inside the slab at the map's edge. The comparison climbs bare walls, as Godot does. Left: the other states; the owner has not tried it, nor anybody a real gamepad |
 | 4 | The network: authority, prediction, snapshots, rewind | the four latency profiles of US-0036 | — |
 | 5 | The crowd: 78 civilians, clones, groups, benches, startle | the census of US-0103, and the frame time | — |
 | 6 | The match: phases, contracts, kill, stun, blend, Cinderfall, the Lunge, score | a whole match by bots, its score log folded in both builds | — |
@@ -57,7 +57,7 @@ The enums keep the Godot order: it is the order on the wire and in the recorded 
 
 Steps 2 and 8 need nothing from each other and may run beside the rest.
 
-**What is built new rather than carried over:** climbing by holds, scenes, shaders, HUD widgets, the procedural figures and
+**What is built new rather than carried over:** climbing by holds and leaping between them, scenes, shaders, HUD widgets, the procedural figures and
 the integration harness. Their *behaviour* is specified by the GDD and the bibles, which stand.
 
 ## 4. The gate: when Godot goes

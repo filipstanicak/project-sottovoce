@@ -424,6 +424,12 @@ the reach from one hold to the next, and `sv::figure::hands` says where each han
 arms are bent to it afterwards by two-bone IK. The clip is made to the lengths in `sv/holds.h`, so the
 bend is small. The feet push against the wall and are not placed: a foot may stand on nothing.
 
+**Through the air (ADR-0030)** there are `LeapUp`, `LeapLeft`, `LeapRight` and `WallRun`, sampled by how
+much of the flight is over. Each begins and ends in the hanging pose. Both hands let go in the first
+eighth of it and close one after the other in its last third. A foot set on the wall in `WallRun` goes
+down as the body goes up, so it stays where it was set. Off the wall the figure turns at 12 rad/s: the
+rule turns it at once, which is drawn as a turn and not as a jump.
+
 ---
 
 ## 10. Retired clips

@@ -176,6 +176,18 @@ extends Resource
 ## TUN-TRAVERSE-HOLD-REACH-ASIDE
 @export_range(0.8, 1.5, 0.1) var hold_reach_aside: float = 1.2
 
+## How far up a leap from one hold carries to another: pressed for, with the stick up (ADR-0030).
+## A flight and not a pull, so it is over in the 0.7 s gravity takes for it. It must be longer
+## than TUN-TRAVERSE-HOLD-REACH-UP, or pressing buys nothing.
+## TUN-TRAVERSE-LEAP-UP
+@export_range(1.8, 2.8, 0.1) var leap_up: float = 2.4
+
+## The same to either side: from one window to the next. Measured on the district, the bare wall
+## between two of them is mostly 1.0 to 2.5 m wide. It must be longer than TUN-TRAVERSE-HOLD-
+## REACH-ASIDE.
+## TUN-TRAVERSE-LEAP-ASIDE
+@export_range(2.0, 3.4, 0.1) var leap_aside: float = 2.8
+
 ## Chest, waist, foot. Fixed at three; the resolution priority list in
 ## ../10_gdd/02_player_controller.md §7 assumes exactly these.
 ## TUN-TRAVERSE-PROBE-COUNT

@@ -11,8 +11,8 @@ supersedes: none
 
 # ADR-0029 — A wall is climbed by what is on it, hold by hold
 
-- **Status:** accepted, and built in the Unreal core and pawn. **The owner has not climbed with it yet**,
-  and the four numbers below are measured on the district, not felt.
+- **Status:** accepted, and built in the Unreal core and pawn. The owner climbed with it on 2026-12-29:
+  *"für den Anfang ist es ok"*. What was missing is ADR-0030.
 - **Date:** 2026-12-28
 - **Deciders:** owner, decision 22: *"Wichtig, der Char soll nicht an der Wand einfach wie Spiderman
   hochklettern, sondern er muss schon an einem Vorhang, Fensterbank, usw... sich greifen können."*

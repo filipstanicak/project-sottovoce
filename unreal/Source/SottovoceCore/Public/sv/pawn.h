@@ -52,6 +52,10 @@ struct Pawn {
 	int state_timer = 0;
 	/// A press of the traversal button waits this long for something to do.
 	int traverse_buffer = 0;
+	/// For how long the button has been down. Kept down, the hands are out for whatever goes by.
+	int traverse_held = 0;
+	/// Off the ground by a jump of its own, until it stands again.
+	bool hopped = false;
 	/// How long ago a ledge was in reach: a hand that closes late still catches it.
 	int ledge_magnet = 0;
 	/// Where that ledge was, which is where a late hand goes.

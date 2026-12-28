@@ -42,6 +42,8 @@ const FIELD := {
 	&"TUN-TRAVERSE-HOLD-FIRST-RUNNING": ["movement", "hold_first_running", "m"],
 	&"TUN-TRAVERSE-HOLD-REACH-UP": ["movement", "hold_reach_up", "m"],
 	&"TUN-TRAVERSE-HOLD-REACH-ASIDE": ["movement", "hold_reach_aside", "m"],
+	&"TUN-TRAVERSE-LEAP-UP": ["movement", "leap_up", "m"],
+	&"TUN-TRAVERSE-LEAP-ASIDE": ["movement", "leap_aside", "m"],
 	&"TUN-TRAVERSE-PROBE-COUNT": ["movement", "probe_count", "count"],
 	&"TUN-TRAVERSE-PROBE-HEIGHT-CHEST": ["movement", "probe_height_chest", "m"],
 	&"TUN-TRAVERSE-PROBE-HEIGHT-WAIST": ["movement", "probe_height_waist", "m"],

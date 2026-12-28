@@ -5,7 +5,7 @@
 
 namespace sv {
 
-enum class Manoeuvre { None, LedgeGrab, GapJump, Drop, Vault, Mantle, Climb, Hold };
+enum class Manoeuvre { None, LedgeGrab, GapJump, Drop, Vault, Mantle, Climb, Hold, Leap };
 
 /// Two hands on something.
 struct Grip {
@@ -19,6 +19,12 @@ struct Grip {
 	/// Where one stands having climbed over it, if there is anything to stand on.
 	bool rim = false;
 	Vec3 onto;
+};
+
+/// Where a way down ends, if it does.
+struct Landing {
+	bool found = false;
+	Vec3 at;
 };
 
 /// Distances along the ground from the feet, heights above them, infinite for "nothing found".
@@ -58,6 +64,13 @@ struct Probe {
 	Grip down;
 	Grip left;
 	Grip right;
+	/// The same for somebody who leaps, and where one comes down who only pushes off.
+	Grip leap_up;
+	Grip leap_left;
+	Grip leap_right;
+	Landing off_left;
+	Landing off_right;
+	Landing off_back;
 	double below = kInf;
 
 	bool at_edge() const { return valid && foot_clear && !ground_ahead; }

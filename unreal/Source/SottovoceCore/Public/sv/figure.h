@@ -19,7 +19,7 @@ inline constexpr double kFeetReach = 0.35;
 /// The share of the last pull-up that still goes up; the rest goes in over the edge.
 inline constexpr double kPullShare = 0.60;
 
-enum class Act { None, Climb, TopOut, Vault, Air, Land, Hang };
+enum class Act { None, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun };
 
 struct Acting {
 	Act act = Act::None;

@@ -30,6 +30,7 @@ static func check(p: TuningProfile) -> Array[String]:
 	e.append_array(TuningInvariantsTech.check(p))
 	e.append_array(TuningInvariantsScore.check(p))
 	e.append_array(_traversal_reach(p))
+	e.append_array(_climbing_reach(p))
 	e.append_array(TuningInvariantsPursuit.check(p))
 	return e
 
@@ -380,5 +381,13 @@ static func _traversal_reach(p: TuningProfile) -> Array[String]:
 			)
 		)
 	return e
+
+
+## 39. A leap that reaches no further than an arm buys nothing (ADR-0030).
+static func _climbing_reach(p: TuningProfile) -> Array[String]:
+	var m := p.movement
+	if m.leap_up > m.hold_reach_up and m.leap_aside > m.hold_reach_aside:
+		return []
+	return ["39. movement.leap_up and leap_aside must be > hold_reach_up and hold_reach_aside"]
 
 ## 20. The client frame budget must actually add up.

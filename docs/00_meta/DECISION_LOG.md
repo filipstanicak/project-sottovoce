@@ -146,6 +146,7 @@ Otherwise a log line is sufficient.
 | 2026-12-28 | — | **The late ledge grab works — owner decision 21.** The pawn remembers the ledge it last had in reach, in both builds, for `TUN-TRAVERSE-MAGNET-WINDOW`, and a press within it goes back up to that ledge. |
 | 2026-12-28 | ADR-0029 | **Accepted: a wall is climbed by what is on it, hold by hold — owner decision 22.** *"…er muss schon an einem Vorhang, Fensterbank, usw... sich greifen können."* The district's builder writes each hold as it builds the thing one holds. Unreal only. Four new tunables, `TUN-TRAVERSE-HOLD-*`. Rejected: posing the hands over the old rule, and probing the collision, which knows no sill. |
 | 2026-12-28 | — | **Cloth and leaves open before the camera rather than push it (Unreal).** Pulled in under an awning the camera stood in the figure's neck. A soft round opens in the cloth between the eye and the figure; its shadow stays. |
+| 2026-12-29 | ADR-0030 | **Accepted: a jump at a wall takes hold of it, and a leap goes from hold to hold — owner decision 23.** *"…das ich nicht gegen eine Wand springen kann und er an eine Kante greift … Auch das zwischen Fenstern z.B. die Figur weiter an der Wand klettert, statt rüber zu springen."* As the reference: up, aside and backwards off the wall by one button and the stick, and hands kept out catch. Unreal only. Two new tunables, `TUN-TRAVERSE-LEAP-*`, and invariant 39. |
 
 ---
 
@@ -182,6 +183,7 @@ Otherwise a log line is sufficient.
 | [ADR-0027](adr/ADR-0027-licensed-files-and-three-distances.md) | Figures may be modelled files, under a free licence, at three distances | Accepted | — | 2026-12-28 |
 | [ADR-0028](adr/ADR-0028-the-game-moves-to-unreal.md) | The game moves to Unreal Engine 5.9, rule by rule, held to the Godot build — owner decision 20 | Accepted | ADR-0011 | 2026-12-28 |
 | [ADR-0029](adr/ADR-0029-a-wall-is-climbed-by-what-is-on-it.md) | A wall is climbed by what is on it, hold by hold — owner decision 22 | Accepted | — | 2026-12-28 |
+| [ADR-0030](adr/ADR-0030-a-leap-goes-from-hold-to-hold.md) | A jump at a wall takes hold of it, and a leap goes from hold to hold — owner decision 23 | Accepted | — | 2026-12-29 |
 
 **Three rows were missing from this table until 2026-08-26** — ADR-0012, ADR-0013 and ADR-0014
 existed as files and as §1 log lines while this index stopped at ADR-0011. Nothing was wrong

@@ -21,6 +21,8 @@ namespace
 	constexpr int32 MostStepsAFrame = 8;
 	/// With the camera pushed into its back, a figure would be all there is to see.
 	constexpr double ShowFrom = 0.8;
+	/// Radians a second. Off a wall and onto it the rule turns a body round at once; a body cannot.
+	constexpr double TurnsAt = 12.0;
 	const double PitchLimit = sv::deg_to_rad(70.0);
 
 	sv::Vec3 Between(sv::Vec3 A, sv::Vec3 B, double Part) { return A + (B - A) * float(Part); }
@@ -119,7 +121,9 @@ void ASvPawn::Draw(double Part, double DeltaSeconds)
 	const sv::figure::Acting Was = sv::figure::acting(Before, Tuning);
 	const sv::figure::Acting Is = sv::figure::acting(Now, Tuning);
 	const double Turn = Was.yaw + FMath::FindDeltaAngleRadians(Was.yaw, Is.yaw) * Part;
-	SetActorLocationAndRotation(SvSpace::ToUnreal(Feet), SvSpace::FigureTurn(Turn));
+	const double Most = TurnsAt * DeltaSeconds;
+	Facing += FMath::Clamp(FMath::FindDeltaAngleRadians(Facing, Turn), -Most, Most);
+	SetActorLocationAndRotation(SvSpace::ToUnreal(Feet), SvSpace::FigureTurn(Facing));
 	Figure->SetPace(FMath::Sqrt(FMath::Square(double(Now.velocity.x)) + FMath::Square(double(Now.velocity.z))));
 	Figure->SetAct(Is.act, Is.part);
 	sv::figure::Hands Reach = sv::figure::hands(Now, Tuning);

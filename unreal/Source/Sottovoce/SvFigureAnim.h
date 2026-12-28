@@ -15,8 +15,9 @@ class USvFigureAnim : public UAnimInstance
 	GENERATED_BODY()
 
 public:
-	/// By the clip's own name: Idle, Walk, Run, Sprint, Climb, TopOut, Vault, Air, Land, Hang. One that
-	/// is missing is never asked for, and the figure stands or walks instead.
+	/// By the clip's own name: Idle, Walk, Run, Sprint, Climb, TopOut, Vault, Air, Land, Hang,
+	/// LeapUp, LeapLeft, LeapRight, WallRun. One that is missing is never asked for, and the figure
+	/// stands or walks instead.
 	void Wear(const TMap<FString, UAnimSequence*>& InClips);
 	/// Metres a second along the ground.
 	void SetPace(double InPace) { Pace = InPace; }
@@ -24,7 +25,7 @@ public:
 
 	void SetHands(const sv::figure::Hands& InHands) { Hands = InHands; }
 
-	static constexpr int32 ClipCount = 10;
+	static constexpr int32 ClipCount = 14;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UAnimSequence>> Clips;
 	double Pace = 0.0;
