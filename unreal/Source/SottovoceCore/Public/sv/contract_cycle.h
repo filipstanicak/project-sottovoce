@@ -6,13 +6,14 @@
 #include <string>
 #include <vector>
 
+#include "sv/api.h"
 #include "sv/combat_rules.h"
 #include "sv/rng.h"
 #include "sv/tuning.gen.h"
 
 namespace sv {
 
-class ContractCycle {
+class SV_API ContractCycle {
 public:
 	/// Without an `rng` the deal is in order: what a test wants, and never a match.
 	explicit ContractCycle(const ContractTuning& rules, Rng* rng = nullptr) : rules_(rules), rng_(rng) {}

@@ -113,6 +113,7 @@ Answers answer(const std::string& what, const Case& c) {
 	if (what == "suspicion") return answer_suspicion(c);
 	if (what == "clock") return answer_clock(c);
 	if (what == "deal" || what == "leave" || what == "enter") return answer_ring(what, c);
+	if (what == "walk" || what == "gate" || what == "wire") return answer_gait(what, c);
 	return answer_match(what, c);
 }
 
@@ -166,7 +167,7 @@ int main(int argc, char** argv) {
 	sv::for_each_tunable(kTuning, [&](const char*, double) { ++held; });
 	const char* kinds[] = {"compass", "press", "deal", "leave", "enter", "suspicion", "clock",
 		"chase", "lock", "warning", "claims", "lockouts", "windows", "bonuses", "spawn", "camera",
-		"rewind", "log"};
+		"rewind", "log", "walk", "gate", "wire"};
 	for (const char* kind : kinds) {
 		if (judged[kind] == 0) { std::cout << "NOT JUDGED  " << kind << '\n'; ++wrong; }
 	}

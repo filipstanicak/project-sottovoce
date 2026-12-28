@@ -8,6 +8,7 @@
 #include <functional>
 #include <vector>
 
+#include "sv/api.h"
 #include "sv/maths.h"
 #include "sv/tuning.gen.h"
 
@@ -16,7 +17,7 @@ namespace sv {
 inline constexpr int kNobody = 0;
 
 /// Everybody as they stood at the tick the presser saw.
-struct RewoundWorld {
+struct SV_API RewoundWorld {
 	struct Figure { int id; Vec3 at; float yaw; };
 	std::vector<Figure> figures;
 
@@ -36,20 +37,20 @@ enum class Verdict {
 struct Ruling { Verdict verdict; int target; };
 
 /// The range is the straight line and the cone is horizontal: they are different questions.
-double reach(const CombatTuning& t);
-bool within_cone(Vec3 from, double yaw, Vec3 at, const CombatTuning& t);
-bool in_reach(Vec3 from, Vec3 at, const CombatTuning& t);
+SV_API double reach(const CombatTuning& t);
+SV_API bool within_cone(Vec3 from, double yaw, Vec3 at, const CombatTuning& t);
+SV_API bool in_reach(Vec3 from, Vec3 at, const CombatTuning& t);
 
 /// `contract` is the ANNOUNCED contract; `others` is every other living player.
-Ruling resolve(const RewoundWorld& world, int killer, int contract, const std::vector<int>& others,
+SV_API Ruling resolve(const RewoundWorld& world, int killer, int contract, const std::vector<int>& others,
 	const CombatTuning& t, const ClearLine& sees = {});
 
 /// A Lunge arrives along a corridor, not in a cone: judged over the whole dash from `from`.
-Ruling resolve_swept(const RewoundWorld& world, int killer, Vec3 from, int contract,
+SV_API Ruling resolve_swept(const RewoundWorld& world, int killer, Vec3 from, int contract,
 	const CombatTuning& t, const ClearLine& sees = {});
 
 /// A press the game was never going to hear is not charged for.
-bool costs_suspicion(Verdict v);
+SV_API bool costs_suspicion(Verdict v);
 
 }  // namespace kill
 
@@ -63,14 +64,14 @@ enum class Verdict {
 struct Ruling { Verdict verdict; int target; };
 
 /// Longer than the kill's, and that is a design law: never weaken it (never-do 13).
-double reach(const CombatTuning& t);
-bool within_cone(Vec3 from, double yaw, Vec3 at, const CombatTuning& t);
+SV_API double reach(const CombatTuning& t);
+SV_API bool within_cone(Vec3 from, double yaw, Vec3 at, const CombatTuning& t);
 
 /// No sight gate, deliberately (ADR-0015).
-Ruling resolve(const RewoundWorld& world, int stunner, int pursuer, const std::vector<int>& others,
+SV_API Ruling resolve(const RewoundWorld& world, int stunner, int pursuer, const std::vector<int>& others,
 	const CombatTuning& t);
 
-bool costs_the_stunner(Verdict v);
+SV_API bool costs_the_stunner(Verdict v);
 
 }  // namespace stun
 }  // namespace sv

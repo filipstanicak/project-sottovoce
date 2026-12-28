@@ -7,5 +7,10 @@ public class SottovoceCore : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.NoPCHs;
 		PrivateDependencyModuleNames.Add("Core");
+		if (Target.LinkType == TargetLinkType.Modular)
+		{
+			PublicDefinitions.Add("SV_SHARED=1");
+			PrivateDefinitions.Add("SV_INSIDE=1");
+		}
 	}
 }

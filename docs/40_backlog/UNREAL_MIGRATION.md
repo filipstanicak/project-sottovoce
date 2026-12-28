@@ -45,9 +45,9 @@ The enums keep the Godot order: it is the order on the wire and in the recorded 
 | # | Step | Proof | State |
 |---|---|---|---|
 | 0 | Decision, the core's shape, the comparison | its cases agree; every planted fault found | **done 2026-12-28** |
-| 1 | An Unreal build at all: MSVC 14.50, both modules, an empty level | the editor target builds and opens | **the game target builds since 2026-12-28**, with the core linked in. The editor target asks for the .NET Framework 4.8 SDK, a download that waits on the owner |
+| 1 | An Unreal build at all: MSVC 14.50, both modules, an empty level | the editor target builds and opens | **done 2026-12-28**: game and editor targets build, and `unreal.bat` starts it |
 | 2 | The rest of the core | §2, rule by rule | **the match's rules are over**: compass and its lock, prey warning, kill, stun, contest, lockouts, rewind, contract ring, chase, suspicion, score, match clock, spawn, camera arm, and 261 of the 306 tunables. 5 241 cases, 35 planted faults. Left: the abilities and their 45 tunables, the tuning invariants, blend, suspicion impulses, the crowd roster and persona deal, launch options |
-| 3 | The pawn: 17 states, traversal, camera, input, on the dressed district | the same recorded inputs walk the same path; **the owner's hands** | — |
+| 3 | The pawn: 17 states, traversal, camera, input, on the dressed district | the same recorded inputs walk the same path; **the owner's hands** | **begun 2026-12-28**: the five walking states, the hop, the camera and the hands, on the dressed district. `.ci/compare_unreal_walk.sh`: 10 800 steps from six spawn points, no step in another state, at most 57 mm apart. Left: vault, mantle, climb, drop, gap jump, the other states, a run clip; the owner has not tried it |
 | 4 | The network: authority, prediction, snapshots, rewind | the four latency profiles of US-0036 | — |
 | 5 | The crowd: 78 civilians, clones, groups, benches, startle | the census of US-0103, and the frame time | — |
 | 6 | The match: phases, contracts, kill, stun, blend, Cinderfall, the Lunge, score | a whole match by bots, its score log folded in both builds | — |
@@ -77,5 +77,4 @@ the recorded answers stay as plain regression tests.
 
 | Question | Why it matters | Recommendation |
 |---|---|---|
-| Install the .NET Framework 4.8 SDK (`Microsoft.Net.Component.4.8.SDK`) | the editor target does not build without it, and nothing can be placed, cooked or played before it does | yes |
 | An Epic-linked GitHub account for the engine source | step 9 only | later |

@@ -294,7 +294,7 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 - **2026-12-28 — the game moves to Unreal 5.9 (owner decision 20, ADR-0028).** Rule by rule into a
   C++ core without a line of Unreal in it, each held to what the Godot build answers: the match's own
   rules are over and agree on 5 241 cases. **Godot stays the playable build and
-  gets repairs only.** The game target builds; the editor target waits for the .NET 4.8 SDK. Models
+  gets repairs only.** `unreal.bat` walks the district in it; no match yet. Models
   live in the private `sottovoce-content`, cloned into `unreal/Content/`: never commit one here.
 - **2026-12-28 — the rules were reviewed whole (owner decision 19, ADR-0027).** Figures may be files
   under CC0 or CC BY 4.0, at three distances; the 60 % balance target is dropped until several humans

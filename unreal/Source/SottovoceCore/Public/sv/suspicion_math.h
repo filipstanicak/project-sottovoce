@@ -1,6 +1,7 @@
 // SPEED IS SPENT ANONYMITY, in numbers. GDD-03 sections 3 and 4.
 #pragma once
 
+#include "sv/api.h"
 #include "sv/maths.h"
 #include "sv/tuning.gen.h"
 
@@ -27,13 +28,13 @@ struct State {
 };
 
 /// A source that pays nothing is not listed (ADR-0020): the HUD must not name it.
-int sources_of(const State& s, const SuspicionTuning& t);
-double rate(int sources, const SuspicionTuning& t);
+SV_API int sources_of(const State& s, const SuspicionTuning& t);
+SV_API double rate(int sources, const SuspicionTuning& t);
 
 /// One step. A blend overrides gain and decay both: a fixed time from anywhere to nothing.
-double integrate(const State& s, const Tuning& t, double dt);
+SV_API double integrate(const State& s, const Tuning& t, double dt);
 
 /// With hysteresis, so a value resting on a border does not flicker.
-Tier evaluate_tier(double value, Tier current, const SuspicionTuning& t);
+SV_API Tier evaluate_tier(double value, Tier current, const SuspicionTuning& t);
 
 }  // namespace sv::suspicion

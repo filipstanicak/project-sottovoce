@@ -1,0 +1,43 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "sv/gait.h"
+#include "SvWalkProbe.generated.h"
+
+/// Walks the pawn by a list instead of by hand, to MEASURE the build against the other one.
+///
+///     -SvWalk=<commands> -SvPath=<answers>     every step at once, then quits
+///     -SvWalk=<commands> -SvShots=<folder>     as played, a picture every two seconds
+///
+///     -SvHands                              presses real keys, turns a real mouse, says what came of it
+///
+/// The commands are tools/walk_export.gd's: one line a step, and `stand x y z` before a walk. Not in a shipping build.
+UCLASS()
+class ASvWalkProbe : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ASvWalkProbe();
+	static bool IsAskedFor();
+	virtual void Tick(float DeltaSeconds) override;
+
+private:
+	void Read();
+	/// The next command, after standing the pawn where the list says a new walk begins.
+	sv::Command Ask(class ASvPawn& Pawn);
+	/// The way from a key to a step, which a scripted walk goes round.
+	void PressKeys(class APlayerController& Player, const class ASvPawn& Pawn);
+	void WalkAtOnce(class ASvPawn& Pawn);
+
+	/// Five numbers a step: right, ahead, yaw, pitch, buttons.
+	TArray<double> Asked;
+	TMap<int32, FVector> Stands;
+	int32 Next = 0;
+	int32 Pictures = 0;
+	double Seconds = 0.0;
+	int32 Frames = 0;
+	double Slowest = 0.0;
+	bool bStarted = false;
+};

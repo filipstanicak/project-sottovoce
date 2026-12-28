@@ -1,0 +1,137 @@
+#include "SvPawn.h"
+
+#include "Camera/CameraComponent.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "SvBody.h"
+#include "SvFigure.h"
+#include "SvSpace.h"
+#include "sv/camera_arm.h"
+#include "sv/vetraio.gen.h"
+
+namespace
+{
+	/// A long frame is caught up with, a stall is not: eight steps is where the reference stops.
+	constexpr int32 MostStepsAFrame = 8;
+	/// With the camera pushed into its back, a figure would be all there is to see.
+	constexpr double ShowFrom = 0.8;
+	const double PitchLimit = sv::deg_to_rad(70.0);
+
+	sv::Vec3 Between(sv::Vec3 A, sv::Vec3 B, double Part) { return A + (B - A) * float(Part); }
+}
+
+ASvPawn::ASvPawn()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	Figure = CreateDefaultSubobject<USvFigure>(TEXT("Figure"));
+	Figure->SetupAttachment(RootComponent);
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetupAttachment(RootComponent);
+	Camera->SetUsingAbsoluteLocation(true);
+	Camera->SetUsingAbsoluteRotation(true);
+	Arm = Tuning.camera.arm_length;
+	Fov = sv::gait::wanted_fov(sv::PawnState::Idle, false, false, Tuning.camera);
+}
+
+double ASvPawn::StepSeconds() const { return 1.0 / Tuning.net.client_input_rate; }
+
+void ASvPawn::BeginPlay()
+{
+	Super::BeginPlay();
+	Figure->Wear(TEXT("vetraio"));
+	StandAt(sv::vetraio::kSpawns[0]);
+}
+
+void ASvPawn::StandAt(sv::Vec3 Feet)
+{
+	Now = sv::Pawn();
+	Now.position = Feet;
+	Before = Now;
+	Owed = 0.0;
+}
+
+void ASvPawn::Step(const sv::Command& Command)
+{
+	Before = Now;
+	sv::gait::step(Now, Command, StepSeconds(), Tuning);
+	Now.yaw = sv::gait::facing(Now, Command);
+	SvBody::Move(*GetWorld(), Now, StepSeconds());
+	Last = Command;
+}
+
+void ASvPawn::HoldTheMouse()
+{
+	APlayerController* Player = GetController<APlayerController>();
+	const bool bLetGo = Player->WasInputKeyJustPressed(EKeys::Escape);
+	const bool bTake = !bMouseHeld && (Player->WasInputKeyJustPressed(EKeys::LeftMouseButton) || !Player->bShowMouseCursor);
+	if (bLetGo)
+	{
+		Player->SetInputMode(FInputModeGameAndUI());
+		Player->bShowMouseCursor = true;
+		bMouseHeld = false;
+	}
+	else if (bTake)
+	{
+		Player->SetInputMode(FInputModeGameOnly());
+		Player->bShowMouseCursor = false;
+		bMouseHeld = true;
+	}
+}
+
+void ASvPawn::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const APlayerController* Player = GetController<APlayerController>();
+	if (Player == nullptr)
+	{
+		return;
+	}
+	HoldTheMouse();
+	if (bMouseHeld)
+	{
+		Hands.Look(*Player);
+	}
+	Owed = FMath::Min(Owed + DeltaSeconds, MostStepsAFrame * StepSeconds());
+	while (Owed >= StepSeconds())
+	{
+		Owed -= StepSeconds();
+		Step(Script ? Script() : Hands.Sample(*Player, StepSeconds(), Tuning));
+	}
+	Draw(Owed / StepSeconds(), DeltaSeconds);
+}
+
+void ASvPawn::Draw(double Part, double DeltaSeconds)
+{
+	const sv::Vec3 Feet = Between(Before.position, Now.position, Part);
+	const double Turn = Before.yaw + FMath::FindDeltaAngleRadians(Before.yaw, Now.yaw) * Part;
+	SetActorLocationAndRotation(SvSpace::ToUnreal(Feet), SvSpace::FigureTurn(Turn));
+	Figure->SetPace(FMath::Sqrt(FMath::Square(double(Now.velocity.x)) + FMath::Square(double(Now.velocity.z))));
+	PlaceCamera(Feet, DeltaSeconds);
+	Figure->SetVisibility(Arm > ShowFrom, true);
+}
+
+void ASvPawn::PlaceCamera(sv::Vec3 Feet, double DeltaSeconds)
+{
+	const sv::CameraTuning& T = Tuning.camera;
+	const double Pitch = sv::camera_arm::view_pitch(Last.look_pitch, PitchLimit, T);
+	const FVector Pivot = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Last.look_yaw, Pitch, 0.0, T));
+	const FVector Ideal = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Last.look_yaw, Pitch, T.arm_length, T));
+	FHitResult Hit;
+	const bool bWall = GetWorld()->LineTraceSingleByChannel(Hit, Pivot, Ideal, SvWorldChannel);
+	const double Wanted = sv::camera_arm::occluded_distance(T.arm_length, bWall ? Hit.Distance / 100.0 : sv::kInf, T);
+	Arm = sv::camera_arm::step_distance(Arm, Wanted, DeltaSeconds, T);
+	const FVector At = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Last.look_yaw, Pitch, Arm, T));
+	Camera->SetWorldLocationAndRotation(At, (Pivot - Ideal).Rotation());
+
+	Fov = sv::gait::step_fov(Fov, sv::gait::wanted_fov(Now.state, Last.has(sv::buttons::kScan), false, T), DeltaSeconds, T);
+	FVector2D Screen(16.0, 9.0);
+	if (const UGameViewportClient* View = GetWorld()->GetGameViewport())
+	{
+		View->GetViewportSize(Screen);
+	}
+	// The tunable is the angle from top to bottom; Unreal is told the one from side to side.
+	const double Wide = Screen.Y > 0.0 ? Screen.X / Screen.Y : 16.0 / 9.0;
+	Camera->SetFieldOfView(float(FMath::RadiansToDegrees(2.0 * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Fov) * 0.5) * Wide))));
+}

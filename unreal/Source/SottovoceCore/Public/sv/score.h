@@ -8,6 +8,7 @@
 #include <map>
 #include <vector>
 
+#include "sv/api.h"
 #include "sv/match_clock.h"
 #include "sv/suspicion_math.h"
 
@@ -63,29 +64,29 @@ using Log = std::vector<ScoreEvent>;
 using Breakdown = std::array<int, std::size_t(ScoreKind::Count)>;
 
 /// The base, exactly one of Silent, Halfseen and Reckless, and whatever else was earned.
-std::vector<ScoreAward> for_kill(const KillFacts& facts, const Tuning& t);
-std::vector<ScoreAward> for_escape(int tick, int prey, int hunter, bool close_call, const ScoringTuning& s);
-double longhunt_points(int hunt_ticks, const Tuning& t);
+SV_API std::vector<ScoreAward> for_kill(const KillFacts& facts, const Tuning& t);
+SV_API std::vector<ScoreAward> for_escape(int tick, int prey, int hunter, bool close_call, const ScoringTuning& s);
+SV_API double longhunt_points(int hunt_ticks, const Tuning& t);
 
-std::map<int, int> totals(const Log& log);
-Breakdown breakdown(const Log& log, int actor);
-int count_of(const Log& log, int actor, ScoreKind kind);
+SV_API std::map<int, int> totals(const Log& log);
+SV_API Breakdown breakdown(const Log& log, int actor);
+SV_API int count_of(const Log& log, int actor, ScoreKind kind);
 
 struct BestKill { int actor; int points; };
 /// A kill is all its bonuses together. The first of equals stands.
-BestKill best_kill(const Log& log);
+SV_API BestKill best_kill(const Log& log);
 
 struct Standing { int slot; int points; int place; };
 /// Equal points share a place, and the next place is skipped.
-std::vector<Standing> standings(const Log& log, const std::vector<int>& slots);
+SV_API std::vector<Standing> standings(const Log& log, const std::vector<int>& slots);
 
 /// Nobody while two share the top, and nobody at zero.
-int sole_leader(const std::map<int, int>& points);
+SV_API int sole_leader(const std::map<int, int>& points);
 
 }  // namespace score
 
 /// What each player has been doing, kept tick by tick because a bonus asks about the past.
-class ScoreWindows {
+class SV_API ScoreWindows {
 public:
 	void sample_tier(int peer, suspicion::Tier tier);
 	void sample_speed(int peer, double horizontal, int window_ticks);

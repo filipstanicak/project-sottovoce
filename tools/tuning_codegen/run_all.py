@@ -24,6 +24,7 @@ STEPS = [
     ("gen_abilities.py", "write ability_tuning/_data/_defaults.gd"),
     ("gen_index.py", "write tuning_index.gd"),
     ("gen_cpp.py", "write the Unreal core's tuning.gen.h"),
+    ("gen_cpp_map.py", "write the Unreal core's vetraio.gen.h"),
 ]
 
 
