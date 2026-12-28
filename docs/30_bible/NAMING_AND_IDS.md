@@ -4,7 +4,7 @@ title: Naming and ID Grammar
 version: 0.1.0
 status: draft
 owner: Documentation Architect
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, DOC-IP-GUARDRAILS]
 ---
 
@@ -115,7 +115,7 @@ TUN-<DOMAIN>-<NAME>
 | `TUN-CINDERFALL-COOLDOWN` | `AbilityData` (cinderfall) | `cooldown` |
 
 **No judgement, no exceptions.** The mapping is a pure string transform in both directions, which
-is what makes `test_tuning_docs_sync.gd` possible: a missing field or an undocumented ID is
+is what makes `test_tunables_match_the_document.gd` possible: a missing field or an undocumented ID is
 mechanically detectable. Every deviation would need a lookup table, and a lookup table is a place
 for the two to silently disagree.
 
@@ -123,7 +123,7 @@ for the two to silently disagree.
 
 Ability-specific domains (`CINDERFALL`, `WHISPERBOLT`, `SECONDFACE`, `LUNGE`) map to fields on
 that ability's `AbilityData` rather than to a `<Domain>Tuning` class. This is the one documented
-exception, and `tuning_docs_sync.gd` knows about it explicitly.
+exception, and the generated `TuningIndex` resolves them.
 
 ---
 
@@ -217,15 +217,3 @@ as `scripts/core/ids.gd`. `test_ids_match_glossary.gd` asserts the two agree in 
 6. For an `EVT-`: add it to `SIGNAL_AND_EVENT_BUS.md` with its payload schema.
 7. For a `SFX-`: add it to `AUDIO_BIBLE.md` with bus, diegetic flag, caption flag and radius.
 8. Run `test_id_grammar.gd` and `test_ids_match_glossary.gd`.
-
----
-
-## 9. Acceptance criteria
-
-- [ ] `test_id_grammar.gd` validates every ID in the corpus and the codebase.
-- [ ] `test_ids_match_glossary.gd` passes bidirectionally.
-- [ ] `test_tuning_docs_sync.gd` passes bidirectionally.
-- [ ] `test_file_naming.gd` asserts file ↔ `class_name` agreement.
-- [ ] `test_signal_naming.gd` asserts past-tense, no `on_` prefix, no `_signal` suffix.
-- [ ] `test_no_utils_files.gd` passes.
-- [ ] No ID present on `main` has ever been renamed; deprecated IDs are retained with a note.

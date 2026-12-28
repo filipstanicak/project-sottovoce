@@ -21,6 +21,7 @@ supersedes: none
   (this is the record that rule asks for).
 - **Related:** US-0098 (the first human playtest, which the gate waited for and which has not
   run), ADR-0016 (the last time a gate was split rather than waited on).
+- **Amended by:** ADR-0027 (2026-12-28) — files under CC0 or CC BY 4.0 are allowed beside the code.
 
 ## Context
 

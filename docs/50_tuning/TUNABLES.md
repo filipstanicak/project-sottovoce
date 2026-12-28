@@ -4,7 +4,7 @@ title: Tunables — Single Source of Truth
 version: 0.1.0
 status: draft
 owner: Documentation Architect
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY]
 ---
 
@@ -551,8 +551,8 @@ failure rates and time costs are modelled. That works out at **2.55 : 1** per ki
 **2.36 : 1** over a full match — derived in [`BALANCE_MODEL.md`](BALANCE_MODEL.md) §3 and
 summarised in [`../10_gdd/07_balance.md`](../10_gdd/07_balance.md) §4. Note this is *stronger*
 than it sounds: carried through to win probability it puts a patient player ahead of an
-equally-skilled aggressive one in ~90 % of matches, against a ~60 % design target. That
-discrepancy is deliberately **not** pre-tuned away before telemetry exists; the reasoning and
+equally-skilled aggressive one in ~90 % of matches. That is deliberately **not** tuned down
+before telemetry exists, and a target is set after the first playtest with several humans; the reasoning and
 the ordered lever list are in [`../10_gdd/07_balance.md`](../10_gdd/07_balance.md) §4.6–§4.8.
 
 ---

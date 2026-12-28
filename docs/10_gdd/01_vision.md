@@ -4,7 +4,7 @@ title: "GDD Part 1 — Foundations: Vision, Laws, Loops and Psychology"
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, DOC-SCOPE-FENCE]
 ---
 
@@ -71,6 +71,12 @@ around. Nothing in the crowd is decorative.
 > does — the Compass pulse (`TUN-AUDIO-COMPASS-DUCK`) and the prey-warning sting
 > (`TUN-AUDIO-STING-DUCK`). In a game where sound is a primary information channel, atmospheric
 > sound is not neutral; it is noise on the wire.
+>
+> **Narrowed 2026-12-28 (owner):** *dialogue* stays rejected. **Wordless** voices are allowed — a
+> hawker's call, a murmur, a laugh, a cough — from filler townsfolk and from places, never from a
+> figure wearing a persona, whether a player or a clone: a voice only some of them have would tell
+> them apart. They live on the atmosphere bus, duck for every piece of information and can be muted
+> ([`../30_bible/AUDIO_BIBLE.md`](../30_bible/AUDIO_BIBLE.md) §1.2).
 
 > **Rejected: NPCs that react to the player's persona.** "The guards nod at the Pesatore"
 > was proposed as flavour. Rejected outright: it would make the player *distinguishable from
@@ -101,9 +107,10 @@ NPCs across 9 m. There are no invisible instant-wins.
 
 This is the law most games in this space fail. `TUN-SCORE-BLENDED` (+200) is the largest
 bonus in the game. A full patient blend kill is worth 650 points against a sprinting tackle's
-50. A player who never exceeds `TUN-SCORE-PATIENT-SPEED` must be able to top the scoreboard, and the
-balance model (`50_tuning/BALANCE_MODEL.md`) targets a patient player winning ~60 % of even
-matches.
+50. A player who never exceeds `TUN-SCORE-PATIENT-SPEED` must be able to top the scoreboard.
+By how much patience should win is not fixed: the balance model (`50_tuning/BALANCE_MODEL.md`)
+predicts ~89 % of even matches, and the figure is set after the first playtest with several humans.
+*A target of ~60 % stood here until 2026-12-28; it was a guess, and the shipped values never aimed at it.*
 
 > **Rejected: a kill streak multiplier.** Proposed to reward strong play. Rejected because
 > streaks reward *rate*, and rate rewards aggression: a streak bonus makes four fast kills
@@ -260,8 +267,8 @@ section is about *failure modes to design around*, not about features to copy.
 |---|---|---|
 | **Population collapse.** The genre's defining death. These modes are attached to larger products and die when the wider population moves on; standalone attempts never reach critical mass. | Matchmaking requires a population to work, and a broken queue is worse than no queue. | Direct IP + private lobbies first, no matchmaking in MVP (`SCOPE_FENCE` OUT #4). 4-player viability (`TUN-LOBBY-MIN-PLAYERS`) so a small group is a *supported* configuration, not a degraded one. The honest analysis is in [`08_liveops_and_future.md`](08_liveops_and_future.md) §4. |
 | **The skill gap is invisible and therefore infuriating.** New players lose to veterans without ever learning why. | Deaths are silent and the information that gave you away is never surfaced. | Every bonus is *named* in the feed at the instant it is earned, so a new player learns the vocabulary by being killed by it. The results screen breaks down every bonus per player (`TUN-MATCH-RESULTS-DURATION` 25 s). |
-| **No kill-cam, so no learning.** Players never see what they did wrong. | Kill-cams are expensive and reveal the killer. | We **also** ship without a kill-cam, and we accept the cost — because a kill-cam reveals the killer's identity, which would permanently change the paranoia economy (`SCOPE_FENCE` OUT #11). Instead the teaching load is carried by the score feed and by **theatre spaces** ([`05_level_design.md`](05_level_design.md) §5), where you learn by *watching other people's chases*. |
-| **Aggression quietly dominates.** The scoring says patience is better; the reality is that a fast player gets more attempts. | Bonus multipliers are not large enough to overcome attempt rate. | The balance model explicitly computes points-per-minute for both archetypes including attempt rate, cooldowns and failure probability, and targets patience winning ~60 % of even matches. This is the number the whole balance pass is aimed at. |
+| **No kill-cam, so no learning.** Players never see what they did wrong. | Kill-cams are expensive and reveal the killer. | We **also** ship without a kill-cam for now; the first playtest with several humans decides (`SCOPE_FENCE` OUT #11). Until then the teaching load is carried by the score feed and by **theatre spaces** ([`05_level_design.md`](05_level_design.md) §5), where you learn by *watching other people's chases*. |
+| **Aggression quietly dominates.** The scoring says patience is better; the reality is that a fast player gets more attempts. | Bonus multipliers are not large enough to overcome attempt rate. | The balance model explicitly computes points-per-minute for both archetypes including attempt rate, cooldowns and failure probability, and predicts patience winning ~89 % of even matches. How far that should come down is decided after the first playtest with several humans. |
 | **The crowd is too small or too static, so blending fails.** | Performance budget. | `TUN-PERF-CROWD-BUDGET` is 2.0 ms and `TUN-CROWD-COUNT-MIN` is a hard floor of 60. Crowd density is treated as a *design requirement*, not a performance variable — the first thing to cut when the budget is missed is fidelity, never count. |
 | **Roofs become the optimal camp.** Elevation gives information and safety. | Nothing costs the player for being up there. | `TUN-SUSPICION-GAIN-ROOF` = 18/s applies for *presence*, not movement — standing on a roof reaches **Noticed** in 1.7 s. And `ABIL-WHISPERBOLT` exists specifically to punish campers (3–12 m range, street-to-balcony). |
 
@@ -517,26 +524,6 @@ playtest does not produce roughly this shape, something is mistuned.
 **The shape to preserve:** quiet → teaching → *the turn* → personal → divergent → release.
 The turn at 2:30–4:00 is the whole product. Everything before it exists to set it up, and
 everything after it exists because of it.
-
----
-
-## 10. Acceptance criteria
-
-Observable and testable. These are the conditions under which Part 1 is satisfied.
-
-- [ ] Every mechanic specified in Parts 2–7 can be traced to at least one of the six design
-      laws, and none contradicts any of them. Verified by a review pass at each milestone exit.
-- [ ] Each of the six laws has at least one recorded rejection in this document or in
-      [`../00_meta/DECISION_LOG.md`](../00_meta/DECISION_LOG.md).
-- [ ] Each of the four pillars has a breakage test that is measurable from telemetry or from
-      the standard playtest questionnaire.
-- [ ] All five USP claims are expressed as falsifiable propositions with a named telemetry
-      event or questionnaire item.
-- [ ] The three loop diagrams (§6) contain no mechanic that is absent from the scope fence's
-      IN list.
-- [ ] The beat map (§9) has a named design lever for every row that could go wrong.
-- [ ] Playtest 1 produces an observable drop in mean player speed between minute 1 and
-      minute 4 (the "turn").
 
 ---
 

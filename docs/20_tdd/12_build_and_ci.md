@@ -4,7 +4,7 @@ title: "TDD Chapter 12 — Build, CI and Tooling"
 version: 0.2.0
 status: draft
 owner: Technical Director
-last_updated: 2026-09-23
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-02-STRUCTURE, TDD-05-DATA, ADR-0001, ADR-0009, DOC-IP-GUARDRAILS]
 ---
 
@@ -128,8 +128,8 @@ never reports is simply "expected" forever.
 #### 1.3.3 A branch must be up to date before it merges — **since 2026-09-08**
 
 `strict_required_status_checks_policy` was **`false`** from the day the ruleset was
-applied until now, and with one agent working the repository that cost nothing. It
-is `true` now, because there is more than one.
+applied until now, and with one branch open at a time that cost nothing. It
+is `true` now, because two are often open at once.
 
 **WHAT `false` LETS THROUGH IS NOT A CONFLICT.** Two branches cut from the same
 `main`, each touching different files, each green: git finds nothing to resolve and
@@ -418,7 +418,7 @@ Two things here are **not** yet true:
 | Owed | Why not yet |
 |---|---|
 | The server preset excluding `assets/` except map collision and navmesh | There are no assets. The exclusion cannot be written meaningfully until the greybox map exists (US-0012 part 2). |
-| `test_headless_server_runs_without_presentation.gd` | The named GUT test does not exist. The required `export` check performs its proof directly: build the filtered server PCK and boot that pack for 30 frames. |
+| `test_server_root_has_no_presentation.gd` | The named GUT test does not exist. The required `export` check performs its proof directly: build the filtered server PCK and boot that pack for 30 frames. |
 
 `test_export_excludes.gd` parses all five presets and asserts every current layer exclusion,
 including `addons/gut/`, the sandbox and `.mcp.json`. The last one was found inside the first real
@@ -496,6 +496,7 @@ classes of bug that are otherwise nearly undiagnosable from a player report.
 The tool with the highest ratio of value to effort in the project.
 
 ```gdscript
+## NEVER BUILT. What exists is play.bat: a server, N bots and one client.
 ## tools/local_playtest.gd — editor tool script, bound to a toolbar button.
 ##
 ## Launches a headless server plus N client instances on localhost, each
@@ -583,11 +584,11 @@ Project-specific rules beyond `gdlint`, implemented as `test/arch/` source scans
 | Rule | Test |
 |---|---|
 | Max function length 40 lines | `test_function_lengths.gd` |
-| No gameplay literals in systems/pawn | `test_no_gameplay_literals.gd` |
+| No gameplay literals in systems/pawn | `test_no_gameplay_literals.gd` *(no such file)* |
 | No `randf` outside presentation | `test_randf_confined.gd` |
 | No autoload except `Tuning` in `scripts/pawn/` | `test_pawn_determinism_grep.gd` |
-| No `get_node` outside a widget's subtree | `test_ui_no_gameplay_refs.gd` |
-| Typed declarations everywhere | `test_typing_coverage.gd` |
+| No `get_node` outside a widget's subtree | `test_ui_no_gameplay_refs.gd` *(no such file)* |
+| Typed declarations everywhere | `test_typing_coverage.gd` *(no such file)* |
 
 ---
 
@@ -626,8 +627,8 @@ func flush_to(path: String) -> void        ## --record
 | `scenes/boot.tscn` + `scripts/server/boot.gd` | `--server` branch. In `server/`, not the `scripts/` root: a script at the root belongs to no layer, and the layer rule is enforced by folder membership |
 | `scripts/server/server_main.gd` | Headless entry |
 | `scripts/debug/debug_console.gd` + `commands/*.gd` | The console |
-| `tools/local_playtest.gd` | One-click 3-client |
-| `tools/tuning_docs_sync.gd` | TUNABLES ↔ `.tres` check |
+| `play.bat` | A server, bots and a client in one command |
+| `test/unit/core/tuning/test_tunables_match_the_document.gd` | TUNABLES ↔ `.tres` check |
 | `test/integration/integration_harness.gd` | The harness |
 | `test/arch/README.md` | Why the architecture guards exist |
 
@@ -643,24 +644,24 @@ func flush_to(path: String) -> void        ## --record
 > diverged in the gap.
 >
 > The near-equivalents that DO exist are noted. `test_launch_config.gd` covers what
-> `test_cli_args` was going to, under a name that says which class it tests — TDD-02's naming
+> `test_cli_args` *(no such file)* was going to, under a name that says which class it tests — TDD-02's naming
 > rule, which this table predates.
 
 | Test | Asserts | Built? |
 |---|---|---|
 | `test_export_excludes.gd` | Every current §3 exclusion is present; `addons/gut/`, sandbox and `.mcp.json` excluded from all presets | **Yes** |
-| `test_headless_server_runs_without_presentation.gd` | A server export with all presentation excluded completes a full match. **The architecture's proof** | No — needs a full match, M4. `test_server_root_has_no_presentation.gd` guards the static half |
-| `test_server_flag.gd` | `--server` produces server topology; its absence produces client topology | No. `test_launch_config.gd` covers the parse; the topology branch is unbooted (trap 4) |
-| `test_cli_args.gd` | Every §4 flag parses, with defaults | **Yes, as `test_launch_config.gd`** |
-| `test_debug_stripped.gd` | A release export contains no `scripts/debug/` symbol | No — needs an export, US-0088 |
+| `test_server_root_has_no_presentation.gd` | A server export with all presentation excluded completes a full match. **The architecture's proof** | No — needs a full match, M4. `test_server_root_has_no_presentation.gd` guards the static half |
+| `test_server_flag.gd` *(no such file)* | `--server` produces server topology; its absence produces client topology | No. `test_launch_config.gd` covers the parse; the topology branch is unbooted (trap 4) |
+| `test_cli_args.gd` *(no such file)* | Every §4 flag parses, with defaults | **Yes, as `test_launch_config.gd`** |
+| `test_debug_stripped.gd` *(no such file)* | A release export contains no `scripts/debug/` symbol | No — needs an export, US-0088 |
 | `test_ci_required_checks.gd` | Workflow and ruleset agree on all seven required names; strict mode, read-only permissions and immutable Action pins survive | **Yes** |
-| `test_banned_terms_sync.gd` | `.ci/banned_terms.txt` matches IP_GUARDRAILS §2.1–2.3 exactly | No |
-| `test_ip_guard_exclusions.gd` | Exactly two files are exempt | No |
+| `test_banned_terms_sync.gd` *(no such file)* | `.ci/banned_terms.txt` matches IP_GUARDRAILS §2.1–2.3 exactly | No |
+| `test_ip_guard_exclusions.gd` *(no such file)* | Exactly two files are exempt | No |
 | `test_ci_guards_refuse_empty_scan.gd` | Only `repo_files.sh` calls `git ls-files`; both guards load through it; both refusals survive (§1.5) | **Yes** — US-0020 |
-| `test_gut_excluded.gd` | No GUT symbol in any release export | No — needs an export |
-| `test_import_time.gd` | Cold headless import ≤ 90 s | No |
-| `test_suite_time.gd` | Unit + arch suites ≤ 45 s combined | No |
-| `test_local_playtest_launches.gd` | The tool script launches 1 server + 3 clients and all connect | No — needs networking, M2 |
+| `test_gut_excluded.gd` *(no such file)* | No GUT symbol in any release export | No — needs an export |
+| `test_import_time.gd` *(no such file)* | Cold headless import ≤ 90 s | No |
+| `test_suite_time.gd` *(no such file)* | Unit + arch suites ≤ 45 s combined | No |
+| `test_local_playtest_launches.gd` *(no such file)* | The tool script launches 1 server + 3 clients and all connect | No — needs networking, M2 |
 
 ---
 
@@ -673,7 +674,7 @@ so they are noticed if they grow:
 |---|---|---|
 | Cold headless import | ≤ 90 s | Runs on every push; above ~2 min it stops being a fast gate |
 | Unit + arch suites | ≤ 45 s | Must be fast enough to run before every commit, or it will not be |
-| Integration suite | ≤ 180 s — **at 183.5 s as of 2026-08-27, and nothing enforces this row** | Runs on PR only |
+| Integration suite | ≤ 220 s — reads 178 s in CI, and **`.ci/run_gut.sh` fails a CI run above it since 2026-12-28** (owner decision 2; it was 180 s and enforced nowhere) | The slowest job |
 | Full CI, cached | ≤ 6 min | Above ~10 min, people stop waiting and start merging optimistically |
 | Debug console overhead (debug builds) | ≤ 0.05 ms/frame | Must not distort the profiling it exists to support |
 
@@ -683,7 +684,7 @@ so they are noticed if they grow:
 
 | # | Question | Position | Needed by |
 |---|---|---|---|
-| 1 | Should the integration suite run on every push, or only on PR? At ~180 s it is the slowest job. | PR only for now. If netcode regressions slip to `main`, promote it to every push and accept the cost | M2 |
+| 1 | Should the integration suite run on every push, or only on PR? At ~180 s it is the slowest job. | **Answered by what was built: it runs on every pull request and on every push to `main`** | M2 |
 | 2 | The banned-terms grep is case-insensitive and substring-based, so short terms could false-positive on legitimate words. | Terms are ≥ 4 characters and reviewed for collisions. If a false positive appears, fix the term list rather than weakening the check | M0 |
 | 3 | Should `data/tuning/local/` overrides be usable in a hosted local playtest (all peers on one machine)? Currently the hash check refuses them. | Refuse. The value of "a playtest never has mixed values" exceeds the convenience, and `tune` broadcasts from the server anyway | M2 |
 | 4 | Godot version upgrades are pinned in `.godot-version`. What is the upgrade process? | A deliberate, tested operation with an ADR — never background drift. Upgrade on a branch, run the full suite plus a 6-player playtest, then merge | Ongoing |

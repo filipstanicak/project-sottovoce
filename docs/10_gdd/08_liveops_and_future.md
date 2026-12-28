@@ -4,7 +4,7 @@ title: "GDD Part 8 — Beyond the MVP"
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, DOC-SCOPE-FENCE, GDD-01-VISION, GDD-07-BALANCE]
 ---
 
@@ -36,7 +36,7 @@ one.
 | A complete, tested, playable 8-minute loop | Any reason to play it a hundred times |
 | Direct-IP lobbies for 4–6 players | Any way to find players you do not already know |
 | A balance model with a falsification plan and ~18 player-matches of data | Enough data to *settle* the balance question ([`07_balance.md`](07_balance.md) open question 7) |
-| Placeholder art and audio that is legible | Anything anyone would screenshot |
+| Finished art, sound and interface (owner decision 18) | A second map or a second mode |
 | A game that is good for one evening | A game that survives the second evening |
 
 **The honest summary: M6 produces a validated prototype, not a product.** Every item in §2 is
@@ -91,7 +91,7 @@ Ordered by **which gap kills the project first**, not by appeal.
 | **9** | **Matchmaking** | L | Low **until** population exists | Matchmaking with no players is worse than direct IP: it fails silently instead of connecting friends. | Only after a measured population |
 | **10** | **Spectator mode** | M | Low-medium | Useful for playtest observation and for the chase-theatre principle at a distance. Genuinely nice; not urgent. | Opportunistic |
 | **11** | **Cosmetics** | L | Low, and **design-blocked** | Cosmetics are an anonymity leak by construction. Needs a design solution (crowd-wide propagation) before it is an art task. §5. | Blocked on design |
-| **12** | **Kill-cam / replays** | M/L | Low, and **design-blocked** | Would reveal the killer's identity and position, permanently changing the paranoia economy. §5. | Blocked on design |
+| **12** | **Kill-cam / replays** | M/L | Low | Out until the first playtest with several humans decides (SCOPE_FENCE OUT #11). §5. | A playtest |
 | **13** | **Console ports** | XL | Very low pre-population | Certification and input work with no revenue hypothesis attached. | Not foreseeable |
 
 ### 2.3 The three things that would change this ordering
@@ -283,7 +283,7 @@ a design solution before they are an engineering task).
 | Item | The block | What would unblock it |
 |---|---|---|
 | **Cosmetics** | **Cosmetics are an anonymity leak by construction.** Any visual customisation makes a player distinguishable from their 8–12 clones, which is the one thing the game cannot allow. | A **crowd-wide propagation** design: a cosmetic you equip also appears on your clones. Solvable, genuinely interesting, and unbuilt. Until then this is not an art task. |
-| **Kill-cam / death replay** | Reveals the killer's **identity and position**. The paranoia economy depends on never knowing where your hunter was. | The death card (§3.3 item 4) is the deliberate 80 % solution: killer's name and their tier, no position, no camera. If more is wanted, someone must argue that knowing position is worth losing the fear. |
+| **Kill-cam / death replay** | It shows **where the killer stood and how they came**. Who they are is no longer the block: the death card and the feed say so since ADR-0024. | The first playtest with several humans (owner, 2026-12-28). If dying still teaches nothing with the death card (§3.3 item 4) in, the kill-cam is the next thing to try. |
 | **Voice chat** | Destroys the information economy. Players narrate positions aloud and the Compass stops being the primary channel. | Proximity-only voice with occlusion, designed as an *information channel* with a row in the §11 master table — including its latency and reliability. That is a design job, not an integration job. |
 | **Minimap** | **Permanent.** Replaces the Compass with certainty and deletes the search. | Nothing. This one does not return. |
 | ~~**Global kill feed**~~ | *Was: tells every player how the contract cycle shifted, for free.* | **Returned 2026-09-25 by ADR-0024**: the reference has one. Built by US-0105. |
@@ -323,18 +323,6 @@ to §4.4 and §4.5.
 
 **If 1 or 4 fails**, the loop is not working and no amount of content or population will fix it.
 That is the outcome this whole documentation corpus exists to detect early and cheaply.
-
----
-
-## 7. Acceptance criteria
-
-- [ ] Every post-MVP item in §2.2 has an effort estimate, an impact claim and an explicit gate.
-- [ ] Every design-blocked item in §5.1 states the specific design problem that blocks it, not just "deferred".
-- [ ] `TEL-LOBBY-FILL-TIME` is added to the telemetry set in [`07_balance.md`](07_balance.md) §8 and implemented at M6.
-- [ ] The onboarding target in §3.4 is measurable from `TEL-BONUS-FIRED` without additional instrumentation.
-- [ ] The six continuation conditions in §6 are each measurable from telemetry or the standard playtest questionnaire ([`../30_bible/TEST_PLAN.md`](../30_bible/TEST_PLAN.md) §6).
-- [ ] No item in §2.2 is scheduled ahead of its stated gate.
-- [ ] No story exists in `40_backlog/stories/` implementing anything in §5 without an ADR.
 
 ---
 

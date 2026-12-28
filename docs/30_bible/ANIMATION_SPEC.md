@@ -4,7 +4,7 @@ title: Animation Specification
 version: 0.2.0
 status: draft
 owner: Technical Director
-last_updated: 2026-11-16
+last_updated: 2026-12-28
 depends_on: [GDD-02-PLAYER, GDD-03-SOCIAL-STEALTH, TDD-06-PAWN, TDD-08-CROWD]
 ---
 
@@ -172,7 +172,7 @@ Beyond the parity set. These are player-only and need no clone equivalent.
 | `ANIM-STARTLE-FLEE` | 0.5 s | | **NPC clip** |
 | `ANIM-GAWK` | 4.0 s | | **NPC clip**, looping |
 
-**Bold durations are driven by a tunable and must match it.** `test_anim_durations_match_tunables.gd`
+**Bold durations are driven by a tunable and must match it.** `test_anim_durations_match_tunables.gd` *(no such file)*
 asserts every one, because an animation that outlasts its tunable produces a window where the
 player is visually committed but mechanically free — which reads as the game being unresponsive.
 
@@ -218,7 +218,7 @@ It says which layer is authoritative when the two disagree, which the table did 
 | `SYS-CROWD` | When the Startle wave and Gawk tokens fire |
 
 **If the animator moves the contact frame, gameplay changes.** The clip's metadata must carry a
-comment saying so, and `test_anim_durations_match_tunables.gd` covers it.
+comment saying so, and `test_anim_durations_match_tunables.gd` *(no such file)* covers it.
 
 ---
 
@@ -344,7 +344,7 @@ against.
 - [ ] Does it need root motion? (Traversal only — §4.)
 - [ ] Does it have a blend time in §6?
 - [ ] Does it change a contact frame any system reads? (§4.1)
-- [ ] Run `test_clone_animation_parity.gd` and `test_anim_durations_match_tunables.gd`.
+- [ ] Run `test_clone_animation_parity.gd` and `test_anim_durations_match_tunables.gd` *(no such file)*.
 
 ---
 
@@ -367,23 +367,6 @@ is worth knowing before anyone proposes a fifth persona: **+14 clips × 2 rigs, 
 
 MVP quality bar (per `SCOPE_FENCE` §5): blends may pop, timing may be rough. **Clone parity may
 not be rough** — it is the one animation property with no acceptable MVP-quality degradation.
-
----
-
-## 9. Acceptance criteria
-
-- [ ] `PersonaData.anonymous_clip_names` lists exactly the §2 clips for all four personas.
-- [ ] `test_clone_animation_parity.gd` passes for all four personas.
-- [ ] `test_anim_durations_match_tunables.gd` passes for every bold duration in §3.
-- [ ] `ANIM-KILL`'s contact frame is at `TUN-KILL-CORPSE-SPAWN-DELAY`, verified in the clip metadata.
-- [x] `ANIM-BLENDWALK-LOOP` stride cycle is identical on player and clone rigs — *one rig and one
-      function of speed (§12); 1.15 s at blend-walk, `test_figure_motion.gd`.*
-- [x] The idle-variation cycler graph and weights are identical on both rigs — *one cycler; each
-      figure's offset into it comes from one sequence, player or civilian (§12).*
-- [ ] Root motion appears only on traversal clips (`test_root_motion_policy.gd`).
-- [ ] `ANIM-KILL-WHIFF` exists — a rejected kill is never silence.
-- [ ] The `AnimationTree` reads `state_id` and never writes it.
-- [ ] Debug builds assert that Anonymous-state clips are in the parity set.
 
 ---
 
@@ -449,5 +432,5 @@ merged ID outlives the thing it named.
 |---|---|---|---|
 | 1 | Should the four blend-action idles be persona-specific, or shared across personas? Shared quarters the cost (4 clips instead of 16) but makes a blending player's *pose* identical regardless of persona — which is fine, since clones would share it too. | **Shared for MVP.** Revisit only if it reads as robotic in a dense pocket | M3 |
 | 2 | `ANIM-BLENDWALK-LOOP`'s 1.15 s stride cycle is a gameplay-relevant number living in an animation, and `TUN-COMPASS-LOCK-FILL-TIME` is tuned against it. Should it be a tunable that the animation is authored to match? | Yes in principle, but Godot has no clean way to retime a clip from a resource. For now: flag it in the clip metadata and cover it with a test | M3 |
-| 3 | Does animation LOD ([`../20_tdd/08_crowd_system.md`](../20_tdd/08_crowd_system.md) §4.2) risk breaking parity at band boundaries — a Mid-band clone using a reduced blend tree while a Near-band player uses the full one? | **Real risk.** The mitigation is that LOD must never change silhouette or gait inside `TUN-COMPASS-RANGE-MAX`, asserted by `test_anim_lod_silhouette.gd`. Worth re-measuring at M3 with real clips | M3 |
+| 3 | Does animation LOD ([`../20_tdd/08_crowd_system.md`](../20_tdd/08_crowd_system.md) §4.2) risk breaking parity at band boundaries — a Mid-band clone using a reduced blend tree while a Near-band player uses the full one? | **Real risk.** The mitigation is that LOD must never change silhouette or gait inside `TUN-COMPASS-RANGE-MAX`, asserted by `test_anim_lod_silhouette.gd` *(no such file)*. Worth re-measuring at M3 with real clips | M3 |
 | 4 | Should players see their *own* character with the full idle-variation set, or a reduced one, given they are looking at their own back constantly? | Full set, identical. Any divergence between what you see of yourself and what others see of you is a bug factory | — |

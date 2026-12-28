@@ -1,9 +1,9 @@
 ## **THE ART PASS, AS CODE.** ADR-0026, ART_BIBLE §4 and §7. CLIENT ONLY.
 ##
-## The owner asked on 2026-11-16 for the game to stop looking like a greybox. The
-## corpus allows exactly one way of doing that without a single downloaded file:
-## IP_GUARDRAILS §4 says placeholder art is *primitives or procedural*, and this is
-## procedural taken as far as it goes. The generated map scene stays what it was —
+## The owner asked on 2026-11-16 for the game to stop looking like a greybox. This
+## does it without a single downloaded file, which was the only kind of art allowed
+## then (ADR-0027 has since allowed files under a free licence): procedural geometry
+## and materials, taken as far as they go. The generated map scene stays what it was —
 ## boxes, colliders, a navmesh — and when a client loads it, this node repaints
 ## those boxes and builds what stands on and round them.
 ##

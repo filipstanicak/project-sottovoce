@@ -4,7 +4,7 @@ title: "GDD Part 7 — Match Rules, Scoring and Balance"
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-01-VISION, GDD-03-SOCIAL-STEALTH, GDD-04-ABILITIES, TUN-BALANCE-MODEL]
 ---
 
@@ -363,13 +363,17 @@ Opportunist's 510 is interpolated at its previous position between the two model
 
 > **The model says the current values make patience roughly 2.5× stronger than aggression
 > overall, which — carried through to win probability — puts a patient player ahead of an
-> equally-skilled aggressive player in about 90 % of matches. The design target is ~60 %.**
+> equally-skilled aggressive player in about 90 % of matches.**
+
+*A design target of ~60 % stood here until 2026-12-28. It is dropped, not met: it was a guess, and a
+game whose thesis is that patience wins has no reason to prefer it. **The target is set after the first
+playtest with several humans**, from what is measured in §4.7.*
 
 Working the win probability: kills are approximately Poisson, so per-match score standard
 deviations are ≈ 1 560 (Patient) and ≈ 610 (Aggressor). The difference
 `D = P − A ~ N(2 108, 1 675)`, giving `P(A wins) = Φ(−1.26) ≈ 0.10`.
 
-**This exceeds the target, and I am not proposing a pre-playtest re-tune.** The reason is that
+**That may be too much, and it is still not a reason to re-tune before a playtest.** The reason is that
 the model's *inputs* — the hunt durations in §4.3 and the bonus-fire probabilities in §4.4 —
 are estimates, not measurements. Every one of them is a guess about how humans will play a game
 that does not exist yet. Re-tuning shipped values against guessed inputs would replace a
@@ -707,30 +711,6 @@ append-only discipline.
 
 ---
 
-## 9. Acceptance criteria
-
-- [ ] The match state machine implements exactly the phases and transitions in §1.1.
-- [ ] The Final Contract multiplier is resolved at `ScoreEvent` **append** time from the event's tick, not at fold time (ADR-0004 rule 3).
-- [ ] A kill initiated before the phase boundary and landing after it scores at 1.0×; `test_finalphase_boundary.gd` asserts this.
-- [ ] The Final Contract phase changes the multiplier and nothing else — no respawn, contract, or ability behaviour differs.
-- [ ] `TUN-MATCH-FINALPHASE-WARNING` fires 5 s before the phase with no rule change.
-- [ ] A match continues down to `TUN-LOBBY-MIN-PLAYERS` and ends with results shown below it.
-- [ ] Every bonus in §3 is implemented with its exact value from `ScoringTuning`; no literals.
-- [ ] `TUN-SCORE-STUN > TUN-SCORE-CONTRACT` (TUNABLES invariant §17.19, amended 2026-09-03 by ADR-0018 from `==`: **a floor, not a ratio**, because a stun must outscore the cheapest thing a hunter can do and still lose to their best).
-- [ ] `TUN-SCORE-SILENT + TUN-SCORE-PATIENT >= 3 × TUN-SCORE-CONTRACT` (invariant §17.18, amended 2026-08-26 by ADR-0013 from the old `BLENDED > PATIENT > SILENT` ordering).
-- [ ] Death awards and deducts zero points.
-- [ ] A kill on a non-contract player is rejected and applies `TUN-SUSPICION-GAIN-FAILED-KILL`; `test_only_contract_killable.gd` asserts no code path allows otherwise.
-- [ ] `SCORE-VARIETY` excludes itself, `SCORE-CONTRACT` and `SCORE-RECKLESS` from its count (ASM-0017).
-- [ ] `test_score_fold.gd` reproduces every reference value in §3.2 exactly.
-- [ ] All five degenerate strategies in §5 have their named punishing mechanic implemented and covered by a test.
-- [ ] The spawn analysis holds: ≥ 3 valid spawns remain from any camping position ([`05_level_design.md`](05_level_design.md) §2.7).
-- [ ] Every `TEL-` event in §8 is emitted with its listed fields.
-- [ ] `TEL-MATCH-START` records the tuning profile hash, so historical logs can be re-folded.
-- [ ] Telemetry carries no persistent identity — only a per-match peer index.
-- [ ] Player-count scaling changes only the values in §7.1 and nothing in §7.3.
-
----
-
 ## 10. Failure modes
 
 | # | Failure | Symptom | Root cause to check |
@@ -753,7 +733,7 @@ append-only discipline.
 | # | Question | Position taken | Needed by |
 |---|---|---|---|
 | 1 | **Is a strictly dominant patient strategy acceptable?** §4.10 shows Patient > Opportunist > Defender > Aggressor with no cycle. Law 4 requires patience to be strongest, but strict dominance risks every skilled player converging on one style. | Accept for MVP. The bet is that variation lives *inside* patience (§6.2) rather than between strategies. **This is the chapter's most important unknown** and cannot be answered before skilled players exist. | M6, and again post-M6 |
-| 2 | The model predicts ~90 % head-to-head for patience against a ~60 % target (§4.6). Should values be pre-tuned before the first playtest? | **No.** The model's inputs are guesses; re-tuning against guesses destroys the ability to attribute a later discrepancy. Ship the brief's values, measure, then pull §4.8's levers in order. | M4 (first telemetry) |
+| 2 | The model predicts ~90 % head-to-head for patience, and there is no target until the first playtest with several humans (§4.6). Should values be pre-tuned before the first playtest? | **No.** The model's inputs are guesses; re-tuning against guesses destroys the ability to attribute a later discrepancy. Ship the brief's values, measure, then pull §4.8's levers in order. | M4 (first telemetry) |
 | 3 | `SCORE-VARIETY` currently acts as a flat +50 per bonus rather than a variety incentive (§3.1). Change the reset from death to contract? | Measure first (`TEL-KILLS-PER-LIFE`). The contract-reset fix restores the intended meaning without changing any value and is the recommended remedy. | M5 |
 | 4 | Should `TUN-MATCH-FINALPHASE-MULT` scale with how close the scores are? A dynamic multiplier would guarantee a live finish. | **No.** A rule that changes based on the scoreboard is a rule players cannot reason about, and it would punish a player for playing well. Fixed 2.0×. | — |
 | 5 | Is 8 minutes right? The model gives 4.6 kills per player — enough for the score to be signal rather than noise, but only just. A 10-minute match would nearly double the signal. | Keep 480 s. Match length is a scheduling property; a longer match improves the statistics at the cost of the thing that makes people play another one. | M6 |

@@ -4,7 +4,7 @@ title: "TDD Chapter 1 — Architecture"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, ADR-0001, ADR-0002, ADR-0005, ADR-0006]
 ---
 
@@ -231,8 +231,8 @@ question answerable by looking at which scene the node is in.
 
 | # | Rule | Enforced by |
 |---|---|---|
-| 1 | **`Systems/` exists only in `server_root.tscn`.** A client never instantiates a system. | `test_client_has_no_systems.gd` asserts the client scene tree contains no node extending `GameSystem` |
-| 2 | **`NpcView` has no brain, no navigation agent and no `step()`.** Clients do not simulate the crowd (ADR-0007). | `test_npcview_is_inert.gd` |
+| 1 | **`Systems/` exists only in `server_root.tscn`.** A client never instantiates a system. | `test_client_has_no_systems.gd` *(no such file)* asserts the client scene tree contains no node extending `GameSystem` |
+| 2 | **`NpcView` has no brain, no navigation agent and no `step()`.** Clients do not simulate the crowd (ADR-0007). | `test_npcview_is_inert.gd` *(no such file)* |
 | 3 | **`Mirrors/` nodes are write-only from `NetClient` and read-only from everything else.** | Mirrors expose getters and no setters; writes go through a `_apply_snapshot()` method callable only by `NetClient` |
 
 ### 3.4 Why the local pawn shares its state machine with the server
@@ -414,12 +414,12 @@ func _subscribe() -> void:
 | `test_layer_dependencies.gd` | No file under `scripts/systems/` or `scripts/core/` references any identifier from `scripts/ui/`, `scripts/camera/` or `scripts/audio/`. Implemented as a source scan. |
 | `test_core_is_pure.gd` | No file under `scripts/core/` extends `Node`, or contains `get_node`, `get_tree`, `Engine.`, or an autoload name other than in a comment. |
 | `test_eventbus_is_stateless.gd` | `event_bus.gd` contains only `signal` declarations, comments and blank lines. |
-| `test_client_has_no_systems.gd` | Instantiating `client_root.tscn` produces no node extending `GameSystem`. |
-| `test_npcview_is_inert.gd` | `NpcView` has no `NavigationAgent3D` child and no `step`/`tick` method. |
-| `test_headless_server_runs_without_presentation.gd` | A server export with `scripts/ui/`, `scripts/camera/`, `scripts/audio/` and `assets/` excluded completes a full simulated match. **The definitive proof of §1.2(a).** |
+| `test_client_has_no_systems.gd` *(no such file)* | Instantiating `client_root.tscn` produces no node extending `GameSystem`. |
+| `test_npcview_is_inert.gd` *(no such file)* | `NpcView` has no `NavigationAgent3D` child and no `step`/`tick` method. |
+| `test_server_root_has_no_presentation.gd` | A server export with `scripts/ui/`, `scripts/camera/`, `scripts/audio/` and `assets/` excluded completes a full simulated match. **The definitive proof of §1.2(a).** |
 | `test_system_tick_order.gd` | `MatchDirector` ticks systems in exactly the §4 order; asserted against a recorded call sequence. |
 | `test_autoload_inventory.gd` | `project.godot` declares exactly the eight autoloads in §2 — no more, no fewer. Adding one fails CI until the ADR and this table are updated. |
-| `test_widgets_have_view_models.gd` | Every node extending `Widget` in `client_root.tscn` has a non-null `vm` after `_ready`. |
+| `test_widgets_have_view_models.gd` *(no such file)* | Every node extending `Widget` in `client_root.tscn` has a non-null `vm` after `_ready`. |
 
 ---
 

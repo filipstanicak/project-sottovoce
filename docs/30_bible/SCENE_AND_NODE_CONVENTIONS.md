@@ -4,7 +4,7 @@ title: Scene and Node Conventions
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-06-PAWN, ADR-0009]
 ---
 
@@ -117,7 +117,7 @@ reparenting is exactly what happens during UI iteration.
 | Pooled objects are **hidden and skipped**, never `queue_free`d | |
 | Corpses, projectiles and VFX are pooled | Each has a bounded maximum |
 
-`test_no_midmatch_instantiate.gd` asserts no NPC is created or freed between match start and end.
+`test_no_midmatch_instantiate.gd` *(no such file)* asserts no NPC is created or freed between match start and end.
 
 ---
 
@@ -181,16 +181,3 @@ The scenes that exist, and who owns them. Anything not listed needs a reason.
 | `map_vetraio.tscn` | Level design | **Highest-traffic scene in the project** |
 | `hud.tscn` + 7 widget scenes | UI | Split so widget work does not collide |
 | `main_menu / lobby / results / options.tscn` | UI | |
-
----
-
-## 9. Acceptance criteria
-
-- [ ] No `GameSystem` exists as a scene.
-- [ ] `pawn_server.tscn` and `pawn_local.tscn` have identical collision shape, layers and state-machine script.
-- [ ] `npc_view.tscn` has no `NavigationAgent3D` and no brain.
-- [ ] Every node accessed from script uses `%UniqueName` or `@export`, never a path.
-- [ ] No collision layer is referenced by numeric literal.
-- [ ] Traversal probe masks include only `WORLD`.
-- [ ] No NPC is instantiated or freed mid-match.
-- [ ] Every scene in `client_root.tscn` loads with no missing dependencies in a headless import.

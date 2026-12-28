@@ -4,7 +4,7 @@ title: "GDD Part 6 — Interface, Feedback and Audio"
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-01-VISION, GDD-03-SOCIAL-STEALTH, GDD-04-ABILITIES]
 ---
 
@@ -167,7 +167,7 @@ design laws rather than schedule cuts.
 | Absent | Status | Why |
 |---|---|---|
 | **Minimap** | **Permanent design law** | A minimap replaces the Compass with certainty and deletes the search. The entire tension of the hunt is not knowing which of eleven figures in a 6 m arc is your target. `SCOPE_FENCE` OUT #12. |
-| **Kill-cam / death replay** | **Deferred, with a design reason** | A kill-cam reveals the killer's identity *and position*, which permanently changes the paranoia economy — you would always know who killed you and where they were. The teaching load it would carry is instead carried by the score feed (§3) and by theatre spaces ([`05_level_design.md`](05_level_design.md) §5). `SCOPE_FENCE` OUT #11. |
+| **Kill-cam / death replay** | **Out until the first playtest with several humans** (owner, 2026-12-28) | *The old reason, that it tells you who killed you, fell with ADR-0024: the feed and the death card do.* What it would still add is where they stood and how they came. Until it is decided the teaching load is carried by the score feed (§3) and by theatre spaces ([`05_level_design.md`](05_level_design.md) §5). `SCOPE_FENCE` OUT #11. |
 | **Health bar** | **Not applicable** | There is no health. Kills are binary and instant on contact; stuns are a timed state. A bar would imply a resource that does not exist. |
 | ~~**Global kill feed**~~ | **Lifted 2026-09-25 by [ADR-0024](../00_meta/adr/ADR-0024-the-hud-shows-what-the-reference-shows.md)** | *Was: "X killed Y" broadcast to everyone would tell every player how the contract cycle has shifted, for free.* The reference has one, and what it keeps hidden is the part that matters — **which figure** is the player. A name in a feed marks no body. |
 | **Names or markers over bodies** | **Permanent design law** | Directly deletes anonymity. The reference has none. *Names in the HUD — feed, portrait, death card, scoreboard — were lifted on 2026-09-25 by [ADR-0024](../00_meta/adr/ADR-0024-the-hud-shows-what-the-reference-shows.md).* |
@@ -320,7 +320,9 @@ gameplay information whatsoever.* That is an accessibility requirement
 nobody should gain an advantage by turning the atmosphere off, and nobody should have to.
 
 This is also why Design Law 2's rejected feature was *ambient NPC dialogue barks*: sound that
-carries no information competes for attention with sound that does.
+carries no information competes for attention with sound that does. *Wordless voices on the atmosphere
+bus are allowed since 2026-12-28, from filler townsfolk and places only
+([`01_vision.md`](01_vision.md) §2, Law 2).*
 
 ### 5.2 The diegetic / non-diegetic split
 
@@ -607,35 +609,6 @@ desynchronise the music from the game.
 
 **The rule:** music reacts to *your own suspicion tier* and to *the match phase*, and to
 nothing else. Both are things you already know.
-
----
-
-## 8. Acceptance criteria
-
-- [ ] Every HUD element in §2.1 exists, and each has its player-facing question documented in the implementation's header comment.
-- [ ] No HUD element exists that is not in §2.1.
-- [ ] The Compass renders as a cone of half-width `TUN-COMPASS-CONE-HALFWIDTH`, never as a needle.
-- [ ] The Compass never displays a numeric distance.
-- [ ] The contract portrait shows the contract's persona from assignment and resets to the new persona on reassignment (ADR-0021; it read *`UNKNOWN` until a lock completes* under ASM-0030 until 2026-09-22). Needs US-0078's persona before it can be checked.
-- [ ] The suspicion indicator encodes tier in shape *and* colour *and* word, and is legible with the monochrome palette applied.
-- [ ] The suspicion indicator lists active suspicion sources when any is contributing.
-- [ ] The numeric suspicion value appears nowhere in the HUD.
-- [ ] The crosshair ring appears if and only if pressing kill would succeed; `test_crosshair_truth.gd` asserts agreement with server-side kill validity across 500 randomised poses.
-- [ ] The score feed shows bonus *names*, staggered by `TUN-UI-SCOREFEED-STAGGER`, capped at `TUN-UI-SCOREFEED-MAX-LINES`.
-- [ ] No minimap, health bar, name over a body, or persistent full scoreboard exists anywhere in the build. *(The kill feed and the hit direction were on this line; ADR-0024 and ADR-0013 lifted them.)*
-- [ ] The results screen's per-bonus breakdown is derived from the same `ScoreEvent` fold as the totals (ADR-0004), so the two cannot disagree; asserted by `test_results_matches_scoreboard.gd`.
-- [ ] The results screen is skippable only by unanimous input.
-- [ ] The lobby displays every ability's cooldown, suspicion cost and **tell** before selection.
-- [ ] Lobby persona selections are visible to all; loadout selections are visible to none.
-- [ ] Every audio event in §6 exists with the stated bus, diegetic flag and caption flag.
-- [ ] Every event marked `Cap ✓` has a caption string in `data/strings/en.csv`.
-- [ ] `BUS-INFO` cannot be muted; its slider floors at −12 dB.
-- [ ] **With `BUS-AMBIENCE` and `BUS-MUSIC` muted, no gameplay information is lost.** Verified by a manual playtest pass and by asserting that no `AMB`/`MUS`-routed event is marked `Cap`.
-- [ ] `SFX-WARN-PREY-STING` is routed mono/centred and carries no positional data; `test_prey_sting_nonpositional.gd` asserts the emitter has no 3D position component.
-- [ ] Player and NPC footsteps use identical clips and identical radii per speed; asserted by `test_footstep_parity.gd`.
-- [ ] Occlusion applies `TUN-AUDIO-OCCLUSION-LOWPASS` and −6 dB; NPCs never occlude audio.
-- [ ] Music stems are keyed only to own suspicion tier and match phase; `grep` finds no reference to another player's state in the music controller.
-- [ ] The "exposed" motif appears in exactly the three places listed in §5.4 and nowhere else.
 
 ---
 

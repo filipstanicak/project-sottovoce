@@ -4,7 +4,7 @@ title: "GDD Part 3 — The Social Stealth Core"
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-01-VISION, GDD-02-PLAYER]
 ---
 
@@ -459,7 +459,7 @@ This is stated as a tuning constraint with a test:
 - The hunter's counter is *not* to force the player out, but to **watch the pocket and wait
   for them to leave**. That produces a standoff, and the standoff is broken by the match clock
   and the Final Contract phase — which is exactly what the phase is for.
-- **The test:** `test_patience_never_forced.gd` (a design assertion, verified in playtest, not
+- **The test:** `test_patience_never_forced.gd` *(no such file)* (a design assertion, verified in playtest, not
   automation) — across a full match, a player who never exceeds `TUN-SPEED-STROLL` must be
   able to reach a positive score. Failure to satisfy this means the balance is wrong, not the
   player.
@@ -1459,46 +1459,6 @@ Any new mechanic that conveys information must be added to this table before it 
 implemented, with all six columns filled. If a proposed mechanic's row would read
 "instant / exact / unblockable / everyone", it is almost certainly a design error — that is
 the profile of a minimap, and the reason there is no minimap.
-
----
-
-## 12. Acceptance criteria
-
-- [ ] `render_state(O, S)` (§2.1) is computed per-observer server-side; no client determines any other player's visual state.
-- [ ] A player at 100 suspicion is rendered PLAIN to every player not in a contract relationship with them. Verified in a 6-client test.
-- [ ] Tier tint is visible at 35 m and invisible at 45 m under standard district lighting.
-- [ ] Exposed outline renders through geometry at 60 m and is the only through-geometry effect in the game.
-- [ ] The suspicion formula (§3.3) matches implementation exactly; `test_suspicion_math.gd` reproduces the §3.5 worked timeline to within 0.1 points at every listed timestamp.
-- [ ] Gain and decay never apply in the same tick.
-- [ ] `TUN-SUSPICION-DECAY-DELAY` closes the tap-sprint exploit: `test_suspicion_tapsprint.gd` asserts that 4 Hz sprint/stroll alternation yields a higher suspicion-per-metre than continuous running.
-- [ ] Hysteresis prevents any tier oscillation faster than 1 Hz under any input pattern.
-- [ ] All four blend actions crush suspicion to 0 within `TUN-BLEND-CRUSH-TIME` + `TUN-BLEND-ENTRY-TIME`.
-- [ ] A blended player can be killed and stunned normally (blend is not cover).
-- [ ] `TUN-BLEND-PROP-CAPACITY` = 1 is enforced; a second player's blend input on an occupied prop is refused with distinct feedback.
-- [ ] Every zone in §5.1 measures within its target NPC-within-6 m band at 5 sample points, in a headless density test.
-- [ ] The empty plaza measures 0–1 NPCs within 6 m at every sample point.
-- [ ] No dead end on the map exceeds 8 m.
-- [ ] The NPC state machine implements exactly the five states in §6.1 with Startle as a global interrupt from all four others.
-- [ ] Startle propagation is capped at two hops (`has_propagated`); `test_startle_propagation.gd` asserts no cascade beyond 2 hops in a 90-NPC dense cluster.
-- [ ] Gawk never reduces a crowd pocket below `TUN-BLEND-POCKET-MIN-NPC`; asserted by `test_gawk_pocket_preservation.gd`.
-- [ ] Clone-authoring rules 1–7 (§6.3) each have a corresponding automated or checklist check. Rule 3's scope is asserted by `test_clone_parity_scope.gd`; its opening-arrangement half is §2.7 rule 8's.
-- [ ] `test_clone_animation_parity.gd` passes: every Anonymous-reachable player clip has an identically-named clone clip, for all four personas.
-- [ ] The contract cycle maintains invariant I across 10 000 randomised event sequences (`test_contract_cycle_fuzz.gd`): kills, respawns, joins, disconnects and simultaneous batches.
-- [ ] No player is ever assigned themselves, at any n, under any relaxation path.
-- [ ] `_relax_constraints()` never drops the self-assignment filter; asserted directly.
-- [ ] n = 2 raises `TEL-DEGENERATE-CYCLE`; n = 1 issues no contract without erroring.
-- [ ] Compass pulse period matches the §8.2 table at every listed distance within 1 ms (`test_compass_curve.gd`).
-- [ ] Compass wobble is deterministic: the same `(contract_id, time)` yields the same offset on every peer.
-- [ ] A lock cannot complete through a walking group's incidental gaps; verified by a scripted scenario test.
-- [ ] The hunter is never sent their contract's position, tier value, or height. Asserted by inspecting the `NET-S2C-COMPASS` payload schema — it contains bearing, distance-bucket, lock-fraction and one flags byte. *Was: "… persona … or elevation … lock-fraction only": the persona is told since ADR-0021, and up/down (three values, never a height) since US-0105.*
-- [ ] The prey warning fires only when both conditions in §9.1 hold, and carries a bearing and a distance bucket and **nothing that names anybody** in its payload. *Was: "carries no directional data", until ADR-0013.*
-- [ ] `TUN-STUN-MIN-TIER <= TUN-COMPASS-WARN-MIN-TIER` (invariant §17.7). *Was `==` (§17.8) until ADR-0022 A, 2026-10-01.*
-- [ ] `TUN-STUN-RANGE > TUN-KILL-RANGE` (invariant §17.6).
-- [ ] Any pursuer, Anonymous included, can be stunned in reach and cone (ADR-0022 A, 2026-10-01). *Was: "An Anonymous pursuer cannot be stunned at any range."*
-- [ ] The `stun_ready` hint lights for any figure in reach and cone and never tells a pursuer from a stranger.
-- [ ] Stunning a non-pursuer awards 0, staggers 2.0 s, adds 20 suspicion, and does not affect the target.
-- [ ] NPCs never block line of sight in any LOS query (`test_los_ignores_npcs.gd`).
-- [ ] Every channel in §11.1 exists in implementation with the stated receiver set and blockability.
 
 ---
 

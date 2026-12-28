@@ -4,7 +4,7 @@ title: Decision Log and ADR Index
 version: 0.1.0
 status: draft
 owner: Documentation Architect
-last_updated: 2026-09-29
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY]
 ---
 
@@ -137,6 +137,11 @@ Otherwise a log line is sufficient.
 | 2026-11-16 | ADR-0026 | **Accepted: the art pass is procedural, and it starts before the playtest — owner decision 18.** The owner asked for the game to look finished, *every single aspect polished*. GDD-05 §7.2's gate (no art before a human playtest) is crossed, not met; what makes that affordable is that the art is derived from the generated map, so a moved wall re-dresses itself. Everything is code in the repository — shaders and geometry built at load — with no downloaded or generated asset file, which keeps IP_GUARDRAILS §4 intact and makes this the record its rule 7 asks for. The district is read as an island in a lagoon. **Honest about the ceiling**: this reaches a coherent, finished-looking place, not the literal fidelity of the request. Built first: US-0108, the district. |
 | 2026-11-16 | — | **The reviewing agent is gone; the implementing agent reviews and merges its own work.** Owner: *"Codex gibt es nicht mehr zum Checken, du sollst alles selber machen."* From 2026-09-13 a second agent reviewed every pull request and released each merge. Now one agent builds, runs all three suites on the head, plants faults one at a time, sweeps the repository, and squash-merges once the required checks are green. `main` stays protected and is never pushed to. |
 | 2026-11-16 | US-0109 | **One procedural rig for every figure, and clone parity by construction rather than by comparison.** ANIMATION_SPEC priced animation at about 195 clips on two rigs and guarded the pair with four layers. Under ADR-0026 there is one skeleton and no clip: a pose is read from how the body moves, where it stands and what it is doing, and none of the three says whether a player is behind it. **A figure is seated by the place, not by its blend**, because a client is never told another player's blend — any other rule would seat the civilians and leave the player standing. The spec's stride cycles are kept as numbers (1.15 s at blend-walk). Honest about what it is: poses, not performances. |
+| 2026-12-28 | ADR-0027 | **Accepted: figures may be modelled files under CC0 or CC BY 4.0, at three distances.** Amends ADR-0026, whose option B is now taken. The repository is public, so a licence that allows use but not redistribution is refused. One flat limit of 8 000 triangles becomes 100 000 / 22 000 / 7 000 by distance; the credits screen comes with the first CC BY file instead of at M6. Nothing in the game uses it yet: US-0110 does. |
+| 2026-12-28 | — | **The rules review, owner decision 19: everything as proposed.** The reference wins where a rule of ours disagrees, now said at the top of CLAUDE.md. The ~60 % balance target is dropped, not replaced, until several humans have played (the model says ~89 %; both were guesses). The kill-cam stays out until the same playtest: the reason against it fell with ADR-0024. Wordless voices are allowed from filler townsfolk and places, never from a persona's figure — a voice only some of them have would tell clones apart. The reference machine is an RTX 2060. |
+| 2026-12-28 | — | **The integration budget is 220 s and enforced (owner decision 2).** `.ci/run_gut.sh` reads GUT's own time and fails a CI run above it. Locally it only warns, because a laptop running three suites at once says nothing about the suite. Rejected: keeping 180 s, which CI passed by two seconds and nothing checked. |
+| 2026-12-28 | — | **A document may not name a test that does not exist.** 105 of 295 named tests were ghosts, among them the guards for never-do 8 and 9, which are now written (`test_randf_confined.gd`, `test_pawn_determinism_grep.gd`). `test_documented_tests_exist.gd` holds the rest: a name that is not on disk carries *(no such file)*. Records — stories, ADRs, this log, the archive — are not read. |
+| 2026-12-28 | — | **Three habits are dropped.** The lists of acceptance criteria in 28 design and rule documents (310 boxes, almost none ever ticked; criteria live in the stories), reading GLOSSARY and TUNABLES end to end each session, and the seven-line handoff block between two agents, of which there is one. |
 
 ---
 
@@ -169,7 +174,8 @@ Otherwise a log line is sufficient.
 | [ADR-0023](adr/ADR-0023-cinderfall-catches-everyone-in-it.md) | Cinderfall catches everyone in it, and the caster may kill there | Accepted | — | 2026-09-25 |
 | [ADR-0024](adr/ADR-0024-the-hud-shows-what-the-reference-shows.md) | The HUD shows what the reference shows — never-do #12 narrowed again | Accepted | — | 2026-09-25 |
 | [ADR-0025](adr/ADR-0025-the-hunter-picks-the-figure.md) | The hunter picks the figure — owner decision 14, exactly as the reference | Accepted | — | 2026-10-02 |
-| [ADR-0026](adr/ADR-0026-the-art-pass-is-procedural-and-starts-now.md) | The art pass is procedural, and it starts before the playtest — owner decision 18 | Accepted | — | 2026-11-16 |
+| [ADR-0026](adr/ADR-0026-the-art-pass-is-procedural-and-starts-now.md) | The art pass is procedural, and it starts before the playtest — owner decision 18 | Accepted, amended by ADR-0027 | — | 2026-11-16 |
+| [ADR-0027](adr/ADR-0027-licensed-files-and-three-distances.md) | Figures may be modelled files, under a free licence, at three distances | Accepted | — | 2026-12-28 |
 
 **Three rows were missing from this table until 2026-08-26** — ADR-0012, ADR-0013 and ADR-0014
 existed as files and as §1 log lines while this index stopped at ADR-0011. Nothing was wrong

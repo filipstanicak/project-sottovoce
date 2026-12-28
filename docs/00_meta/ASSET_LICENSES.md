@@ -133,20 +133,8 @@ When adding any third-party asset:
 ## 7. Attribution rendering
 
 Where a licence requires in-build attribution, the string appears in the credits screen,
-grouped by licence, in the exact form the author specifies. The credits screen is a
-milestone-M6 deliverable and is a hard blocker for any CC-BY asset: **do not import a CC-BY
-asset before the credits screen exists**, because the build will be non-compliant from the
-moment it is exported.
+grouped by licence, in the exact form the author specifies. **The credits screen is built by the pull
+request that brings the first CC BY asset in** (ADR-0027; it was an M6 deliverable until 2026-12-28),
+because the build is non-compliant from the moment it is exported without one.
 
-Current status: **no CC-BY assets, credits screen not yet required.** If this changes, the
-credits screen story is promoted into the milestone that adds the asset.
-
----
-
-## 8. Acceptance criteria for this document
-
-- [ ] The `asset-inventory` CI job exists and is a required check on `main`.
-- [ ] Both directions of the check (missing row, stale row) are implemented.
-- [ ] Every row has a non-empty `Licence` and `Source` cell.
-- [ ] No row uses a licence marked ❌ or ⚠️-without-ADR in §1.
-- [ ] Export presets exclude `addons/gut/` and any lint tooling, asserted by CI.
+Current status: **no CC BY asset, no credits screen.** The figures of US-0110 bring both.

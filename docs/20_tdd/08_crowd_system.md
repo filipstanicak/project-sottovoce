@@ -4,7 +4,7 @@ title: "TDD Chapter 8 — Crowd System"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-03-TICK, TDD-04-NET, TDD-07-SUSPICION, GDD-03-SOCIAL-STEALTH, ADR-0003, ADR-0007]
 ---
 
@@ -91,7 +91,7 @@ func activate(count: int, seed: int, map: MapData) -> void
 without replicating it:
 
 ```gdscript
-## Identical on every peer. Verified by test_clone_roster_parity.gd, which
+## Identical on every peer. Verified by test_crowd_roster.gd, which
 ## hashes the derived roster on three peers and asserts equality.
 static func persona_for(index: int, seed: int, in_use: PackedStringArray) -> StringName:
     var r := RandomNumberGenerator.new()
@@ -114,7 +114,7 @@ crowd is not required to be intelligent, only **legible**.
 ## This is what makes 2.0 ms plausible in GDScript.
 ##
 ## MUST NOT allocate: no Array/Dictionary construction in step().
-## Asserted by test_npc_no_alloc.gd.
+## Asserted by test_npc_brain_no_alloc.gd.
 class_name NpcBrain
 extends RefCounted
 
@@ -275,7 +275,7 @@ two above.
 > *says*.
 
 This is why `TUN-PERF-CROWD-LOD-MID` is 45 m rather than a cheaper 25 m: the Mid band must still
-produce a correct silhouette and a correct walk cycle. `test_anim_lod_silhouette.gd` compares
+produce a correct silhouette and a correct walk cycle. `test_anim_lod_silhouette.gd` *(no such file)* compares
 rendered silhouettes at each band boundary and asserts they match within a pixel threshold.
 
 ---
@@ -690,28 +690,28 @@ a table saying "X asserts Y" is what stops anybody checking by hand.
 | Named test | Asserts | Where it actually lives |
 |---|---|---|
 | `test_crowd_perf.gd` | 90 NPCs headless within `TUN-PERF-CROWD-BUDGET`. **The chapter's gate** | `test/integration/test_crowd_perf.gd`, written ahead of US-0045 so LOD has a number to move. It measures the **server**; §11.1's client half is animation-dominated and there is no `NpcView`, so that is not estimated |
-| `test_npc_no_alloc.gd` | `NpcBrain.step()` allocates nothing after warm-up | `test/arch/test_npc_brain_no_alloc.gd`, and `test_spatial_hash_no_alloc.gd` beside it |
-| `test_npc_transition_table.gd` | Every (state, event) pair is handled or explicitly `IGNORED` — the classic silent-FSM bug | `test/unit/systems/crowd/test_npc_brain.gd` |
-| `test_startle_global_interrupt.gd` | Startle is entered from all four other states | `test_npc_brain.gd`; the wave that produces it is `test_startle_wave.gd`, US-0044 |
-| `test_startle_propagation.gd` | No cascade beyond 2 hops in a 90-NPC dense cluster | `test/unit/systems/crowd/test_startle_wave.gd`, US-0044. **Two explicit rounds** rather than §3.2's recursion, which caps each agent but not the wave |
-| `test_startle_directional.gd` | A wave from an off-centre origin is measurably lopsided | `test_alarm_reaches_the_crowd.gd`, US-0044: 13 of 13 startled NPCs sent away from the violence. **The direction lives in the flee vectors, not in the shape of the set** — and the *human observer* half of the criterion is unticked, because NPC meshes are US-0046 |
-| `test_gawk_pocket_preservation.gd` | A corpse beside a 6-anchor pocket never drops it below `TUN-BLEND-POCKET-MIN-NPC` | `test/unit/systems/crowd/test_gawk_and_corpses.gd`, US-0044 — **with the counterfactual**: it asserts more NPCs were eligible than the cap allows, or it proves nothing about the cap |
-| `test_gawk_corpse_phases.gd` | Cluster disperses at 6 s; corpse persists to 20 s | `test_gawk_and_corpses.gd`, US-0044 |
-| `test_clone_roster_parity.gd` | Three peers derive identical rosters from one seed | `test/unit/core/test_crowd_roster.gd` — the roster is pure, so parity is asked directly rather than across peers |
+| `test_npc_brain_no_alloc.gd` | `NpcBrain.step()` allocates nothing after warm-up | `test/arch/test_npc_brain_no_alloc.gd`, and `test_spatial_hash_no_alloc.gd` beside it |
+| `test_npc_transition_table.gd` *(no such file)* | Every (state, event) pair is handled or explicitly `IGNORED` — the classic silent-FSM bug | `test/unit/systems/crowd/test_npc_brain.gd` |
+| `test_startle_global_interrupt.gd` *(no such file)* | Startle is entered from all four other states | `test_npc_brain.gd`; the wave that produces it is `test_startle_wave.gd`, US-0044 |
+| `test_startle_propagation.gd` *(no such file)* | No cascade beyond 2 hops in a 90-NPC dense cluster | `test/unit/systems/crowd/test_startle_wave.gd`, US-0044. **Two explicit rounds** rather than §3.2's recursion, which caps each agent but not the wave |
+| `test_startle_directional.gd` *(no such file)* | A wave from an off-centre origin is measurably lopsided | `test_alarm_reaches_the_crowd.gd`, US-0044: 13 of 13 startled NPCs sent away from the violence. **The direction lives in the flee vectors, not in the shape of the set** — and the *human observer* half of the criterion is unticked, because NPC meshes are US-0046 |
+| `test_gawk_pocket_preservation.gd` *(no such file)* | A corpse beside a 6-anchor pocket never drops it below `TUN-BLEND-POCKET-MIN-NPC` | `test/unit/systems/crowd/test_gawk_and_corpses.gd`, US-0044 — **with the counterfactual**: it asserts more NPCs were eligible than the cap allows, or it proves nothing about the cap |
+| `test_gawk_corpse_phases.gd` *(no such file)* | Cluster disperses at 6 s; corpse persists to 20 s | `test_gawk_and_corpses.gd`, US-0044 |
+| `test_crowd_roster.gd` | Three peers derive identical rosters from one seed | `test/unit/core/test_crowd_roster.gd` — the roster is pure, so parity is asked directly rather than across peers |
 | `test_clone_animation_parity.gd` | Every `anonymous_clip_names` entry exists in the clone library | Not written. **US-0046**, and there are no clips |
 | `test_clone_local_min.gd` | Over a 3-minute clustered match, every player always had ≥ 2 same-persona clones within 25 m | `test/unit/systems/crowd/test_clone_local_min.gd`, US-0047 — a **unit** test, because 5 400 ticks of physics do not fit the integration budget; see §5.1.2. **47 of 11 544 readings under the floor after the grace — 0.41 % — never below 1**, with 71 of 12 960 over the whole run printed beside it. Two earlier figures this row carried are retracted: 2 of 12 960 was a property of one anchor arrangement (§5.1.4) and 100 of 12 960 predates the stall-anchor nudge. **The assertion is on the window rule 3 binds in** as of 2026-08-21 — §5.1.5. What it guarantees is that **a breach is never ignored**, so the *always* criterion is reported rather than ticked. Its counterfactual runs first and requires the starvation to actually happen |
 | `test_crowd_seating.gd` | The opening arrangement satisfies the local minimum at every spawn point that has room, and is a permutation of the placement | `test/unit/systems/crowd/test_crowd_seating.gd`, US-0096. Not in the original table. **It prints a seat census**, because three of six spawn points cannot hold the minimum at any arrangement — see §5.1.3 |
 | `test_director_runs_layer_four.gd` | The shipped `CrowdDirector` really calls layer 4, on the 2 s timer, and `CrowdIntent` really prefers the reservation | `test/unit/systems/crowd/test_director_runs_layer_four.gd`, US-0047. Not in the original table. **A criterion can be true of a class and false of the game**, which is what happened to US-0039's pool |
 | `test_far_band_path_validity.gd` | A Far agent tolerates more path drift than a Near one, and the multiplier is the band's own stride | `test/unit/systems/crowd/test_far_band_path_validity.gd`, US-0041's last line. Not in the original table. **Its first version passed while the Far band got nothing**: the seed agreed with the answer, so genuinely-Far agents compared equal and were skipped — measured Near 5.0, Mid 15.0, **Far 5.0** |
-| `test_anim_lod_silhouette.gd` | Silhouettes match across LOD band boundaries | Not written. **US-0045**, and it needs a rendered frame |
+| `test_anim_lod_silhouette.gd` *(no such file)* | Silhouettes match across LOD band boundaries | Not written. **US-0045**, and it needs a rendered frame |
 | `test_lod_changes_rate_not_logic.gd` | **Source scan:** no distance check inside `NpcBrain.step()` | `test/arch/test_lod_changes_rate_not_logic.gd`, US-0045 — and it also asserts the `stride` reaches the brain, which a distance scan cannot see |
-| `test_npc_speed_matches_blendwalk.gd` | `TUN-CROWD-NPC-SPEED-STROLL == TUN-SPEED-BLENDWALK` | Invariant 1 in `test/unit/core/tuning/test_tuning_ranges.gd`. **And measured on a walking crowd** by `test_crowd_moves.gd`, which is the half a tuning check cannot see |
-| `test_flee_slower_than_sprint.gd` | `TUN-CROWD-NPC-SPEED-FLEE < TUN-SPEED-SPRINT` | Invariant 14, same file |
+| `test_npc_speed_matches_blendwalk.gd` *(no such file)* | `TUN-CROWD-NPC-SPEED-STROLL == TUN-SPEED-BLENDWALK` | Invariant 1 in `test/unit/core/tuning/test_tuning_ranges.gd`. **And measured on a walking crowd** by `test_crowd_moves.gd`, which is the half a tuning check cannot see |
+| `test_flee_slower_than_sprint.gd` *(no such file)* | `TUN-CROWD-NPC-SPEED-FLEE < TUN-SPEED-SPRINT` | Invariant 14, same file |
 | `test_navmesh_coverage.gd` | Every street-level playable point is on the navmesh; no roof or balcony is | `test/integration/test_navmesh_coverage.gd`, **and** a same-named unit test of `MapData`'s declarations. Both exist and they check different things |
 | `test_circuit_separation.gd` (US-0043's own note) | Circuit periods, the empty plaza, and the 8 m separation rule | `test/unit/core/map/test_circuit_separation.gd`. **This row said "missed by 0.51 m" until 2026-08-21 and was stale**: the four routes were re-authored against the floor table and the closest simultaneous approach is now **21.20 m** against a rule of 8. Separation is held by **distance rather than timing** — the four sit in disjoint zones, so no retune of a period can break it |
-| `test_npcview_is_inert.gd` | `NpcView` has no agent, no brain, no `step()` | Not written. **US-0045/0046** |
-| `test_no_midmatch_instantiate.gd` | No NPC is instantiated or freed between match start and end | Partly: `test/integration/test_npc_pool.gd` asserts `body_count()` never falls and that `activate()` refuses to grow |
-| `test_spatial_hash_correctness.gd` | Hash queries match brute-force results for 1000 random queries | `test/unit/systems/crowd/test_spatial_hash.gd` |
+| `test_npcview_is_inert.gd` *(no such file)* | `NpcView` has no agent, no brain, no `step()` | Not written. **US-0045/0046** |
+| `test_no_midmatch_instantiate.gd` *(no such file)* | No NPC is instantiated or freed between match start and end | Partly: `test/integration/test_npc_pool.gd` asserts `body_count()` never falls and that `activate()` refuses to grow |
+| `test_spatial_hash_correctness.gd` *(no such file)* | Hash queries match brute-force results for 1000 random queries | `test/unit/systems/crowd/test_spatial_hash.gd` |
 | `test_clone_parity_scope.gd` | **The conditions rule 3's scope rests on**: the grace is one pass plus one walk, a player can blend-walk the radius inside it, the two walks are one walk (invariant 1), and the grace is a window rather than an exemption | `test/unit/core/crowd/test_clone_parity_scope.gd`, 2026-08-21. Not in the original table. Falsified against a halved grace: two of five go red. Same shape as `test_the_district_is_enclosed.gd` — **a scope is only honest while the thing it defers to is true**, and that stops being true quietly |
 
 ---

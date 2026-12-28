@@ -4,7 +4,7 @@ title: "GDD Part 2 — The Player: Input, States, Camera, Traversal, Accessibili
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-01-VISION]
 ---
 
@@ -651,27 +651,6 @@ channels that commonly fail: colour, sound, and sustained visual attention.
 | **Bonus name persistence** | Score-feed lines persist `TUN-UI-SCOREFEED-DURATION` 4 s, with an option to raise to 8 s. |
 | **Results screen has no timer pressure** | `TUN-MATCH-RESULTS-DURATION` 25 s, skippable only by *unanimous* input, so one impatient player cannot deny another the teaching moment. |
 | **A glossary is available in-game** | From the pause menu, listing every bonus and its condition, drawn from the same string table as the score feed. |
-
----
-
-## 10. Acceptance criteria
-
-- [ ] Every action in §1.2 and §1.3 is bound, rebindable, and present in the input map resource.
-- [ ] `INPUT-KILL` and `INPUT-STUN` cannot be bound to the same control; the binding UI refuses it.
-- [ ] All fourteen states in §3 exist as separate `PawnState` subclasses (ADR-0008). `Jog` was retired in US-0090 and is not among them.
-- [ ] `PawnStateMachine.TRANSITIONS` matches the §3 diagram edge for edge, asserted by `test_pawn_transitions.gd`.
-- [ ] `Any → BlendWalk` succeeds from every locomotion state within one tick, from any speed.
-- [ ] Measured input-to-animation latency ≤ `TUN-FEEL-INPUT-TO-ANIM-MAX` (80 ms) at 60 fps with prediction active.
-- [ ] No animation except `KillAnim` reaches `TUN-FEEL-MAX-COMMIT` (1.4 s).
-- [ ] `KillAnim` is stun-interruptible before 0.9 s and not after; covered by `test_kill_interrupt.gd`.
-- [ ] `Stunned` is uninterruptible for its full `TUN-STUN-FREEZE` duration.
-- [ ] Traversal resolution follows §7.2's priority order exactly; `test_traversal_resolution.gd` covers all seven cases including the no-match silence.
-- [ ] A traverse input pressed 0.20 s early or 0.25 s late still resolves.
-- [ ] FOV matches the §4.2 ladder within 1° at each steady speed state.
-- [ ] NPCs do not occlude the camera; verified by walking into a 6-NPC pocket with no arm pull-in.
-- [ ] Every animation marked "Yes, identical" in §8 exists in the clone-parity table with a matching NPC clip.
-- [ ] Every hold input in §9.3 has a working toggle mode.
-- [ ] With ambience muted and captions on, a player can complete a match without losing any gameplay information. Verified manually in playtest.
 
 ---
 

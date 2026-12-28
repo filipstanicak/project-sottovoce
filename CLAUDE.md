@@ -15,6 +15,9 @@ distance and commit. Matches are 8 minutes, free-for-all, decided by **score**, 
 is a game about restraint, observation, and the terror of being watched. **Speed is a resource
 that costs anonymity.**
 
+**And where a rule of ours and the reference disagree, the reference wins** (ADR-0013): in mechanics,
+look and feel. A departure is an owner decision with an ADR, never a default.
+
 ---
 
 ## The six design laws
@@ -227,7 +230,8 @@ Target branch lifetime ≤ 2 days, hard ceiling 5. Squash merge. **Never push di
    deterministic.
 10. **Never put a user-facing string in a script or scene.** It goes in `data/strings/en.csv`.
 11. **Never add an asset without a licence row** in `docs/00_meta/ASSET_LICENSES.md`, in the same
-    commit.
+    commit. CC0 or CC BY 4.0 only: the repository is public, so the licence must let us pass the
+    file on (ADR-0027). A CC BY credit is shown in the game.
 12. **Never add a minimap, a kill-cam, or a name or marker over a body you have no
     relationship with.** Each would convert an earned inference into a given fact.
     **Narrowed 2026-08-26 (ADR-0013):** the hit-direction ban is lifted — the prey warning
@@ -236,7 +240,7 @@ Target branch lifetime ≤ 2 days, hard ceiling 5. Squash merge. **Never push di
     (ADR-0024), by owner decision for reference fidelity:** the global kill feed, player names
     in the HUD (feed, portrait, death card, scoreboard) and your own placement on screen are
     lifted, because the reference has all three. Names over bodies stay banned — the reference
-    has none — and the kill-cam is an open question in ADR-0024, not lifted.
+    has none — and the kill-cam stays out until the first playtest with several humans decides.
 13. **Never weaken stun** to make hunting feel better. If hunters are frustrated, make the
     *Anonymous approach* more reliable instead. **One exception, decided 2026-08-26 for
     reference fidelity (ADR-0013): a committed kill is not interruptible.** Range advantage,
@@ -281,6 +285,11 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-28 — the rules were reviewed whole (owner decision 19, ADR-0027).** Figures may be files
+  under CC0 or CC BY 4.0, at three distances; the 60 % balance target is dropped until several humans
+  have played; wordless voices for filler townsfolk only; the integration budget is 220 s and fails
+  CI. **105 of 295 tests the documents named did not exist**, the guards for never-do 8 and 9 among
+  them: both are written, and `test_documented_tests_exist.gd` refuses the next ghost.
 - **2026-11-16 — the figures have bodies, and move (US-0109).** One procedural skeleton for
   the local player, every other player and every civilian, in each persona's proportions;
   the five fillers have shapes too. A pose is read from how the body moves, where it stands
@@ -364,7 +373,7 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
   branches from the same `main` cannot both land untested against each other. Squash merge.
   A stacked branch is moved with `git rebase --onto origin/main <old-base-head>` once its base
   lands.
-- **Every PR body ends with CHECKPOINT.md §9's handoff block.** `Commit` is the SHA the checks
+- **Every PR body ends with CHECKPOINT.md §9's three lines.** `Commit` is the SHA the checks
   passed on.
 - **Agent entry points are pointers.** `AGENTS.md`, `.claude/commands/save.md` and the Codex
   skill point at CHECKPOINT.md and hold no copy; `test_agent_entry_points_are_pointers.gd`.
@@ -393,7 +402,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | # | Question | State | Recommendation |
 |---|---|---|---|
 | 1 | `SYS-MATCH` to M5 | **Settled 2026-09-08: moved.** Whether US-0098 may run on the direct-IP launch is still open | yes — it answers the project's largest unknown |
-| 2 | The 180 s integration budget | **Open.** The suite reads ~192 s; three documents assert the budget and nothing enforces it | raise it to what is measured, then enforce it |
+| 2 | The 180 s integration budget | **Settled 2026-12-28: 220 s**, and `.ci/run_gut.sh` fails a CI run above it. CI reads 178 s | — |
 | 3 | A state for the staggers | **Settled 2026-09-01**, ADR-0017 | — |
 | 4 | A persona on `NET-S2C-PLAYER-JOINED` | **Closed 2026-09-22**, ADR-0021 | — |
 | 5 | The tags `m3-crowd` and `m4-the-loop` | **Open** | the owner's call |
@@ -409,7 +418,8 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 15 | How many pursuers a player may have (0–4, catch-up) | **Open.** A recorded match shows 0–3 on one HUD | after the first playtest with human hunters |
 | 16 | Cinderfall as a pure escape or the reference's | **Settled 2026-09-25: the reference's**, ADR-0023 | — |
 | 17 | Kill feed, names in the HUD, own placement | **Settled 2026-09-25: as the reference**, ADR-0024 | — |
-| 18 | Art before the playtest, and by what means | **Settled 2026-11-16: now, and procedurally** (ADR-0026). No downloaded or generated asset file; licensed clips and sound stay an open option | — |
+| 18 | Art before the playtest, and by what means | **Settled 2026-11-16: now, and procedurally** (ADR-0026). Files under CC0 or CC BY 4.0 since ADR-0027 | — |
+| 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.
 
@@ -422,7 +432,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | | |
 |---|---|
 | CI | 9 jobs, of which 7 are required check contexts on `main`: the two suite partitions, `test / architecture + unit` and `test / integration`, run as well and are summarised by the required aggregator `test`. A job that starts and ends in the same second with zero steps is a **billing refusal, not a crash** — trap 6. `.ci/run_gut.sh` refuses a suite that ran fewer scripts than exist on disk |
-| Tests | **63 arch + 256 unit + 34 integration scripts**, holding 260 + 2 129 + 248 tests and 1 905 + 38 105 + 717 assertions (measured 2026-11-16 for US-0109's figures; integration 192.3 s). **Eight are `pending` by design**, seven unit and one integration, each reporting a finding code cannot fix — among them upstream at 145 % and downstream at 112 % of budget, the crowd's wire cost, two spawn rules GDD-05 §2.7 is short of, and an NPC aimed into the void. The script counts are guarded by `test_claude_md_counts_are_current.gd`; the rest is a snapshot. The 180 s integration budget is owner decision 2 |
+| Tests | **66 arch + 256 unit + 34 integration scripts**, holding 268 + 2 129 + 248 tests and 1 927 + 38 105 + 717 assertions (measured 2026-12-28; integration 192.3 s here, 178 s in CI). **Eight are `pending` by design**, seven unit and one integration, each reporting a finding code cannot fix — among them upstream at 145 % and downstream at 112 % of budget, the crowd's wire cost, two spawn rules GDD-05 §2.7 is short of, and an NPC aimed into the void. The script counts are guarded by `test_claude_md_counts_are_current.gd`; the rest is a snapshot. The integration budget is 220 s, enforced in CI |
 | Tuning | **306** tunables in 14 resource classes; **38** cross-field invariants, all asserting. Eight IDs deprecated and never reused (TUNABLES §19); three neutralised at 0 with their IDs live: `TUN-SCORE-RECKLESS` (ADR-0013), `TUN-SUSPICION-GAIN-OPEN` (ADR-0020) and `TUN-STUN-MIN-TIER` (ADR-0022 A). `test_tunables_match_the_document.gd` holds the shipped profile to TUNABLES |
 | Autoloads | Eight. `Tuning` precomputes durations into two tick tables, 30 Hz and 60 Hz — trap 9 |
 | Strings | `data/strings/en.csv`, 109 keys |
@@ -502,7 +512,7 @@ and US-0057's arc (the widget draws one now, but the half-width is no longer a f
 | US-0096 | 1 | the clone floor at every spawn point on the first tick: three of six have no room |
 
 Two things are owed and are **not** criteria: the navmesh bake note in US-0012, and
-`test_frame_rate_independence.gd`, which cannot exist headless.
+`test_frame_rate_independence.gd` *(no such file)*, which cannot exist headless.
 
 ## Nineteen things that will cost you an hour if you do not know them
 
@@ -635,12 +645,13 @@ linked here, and the guard refuses one that is not.
 the archive is where it was measured.
 
 
-## Fresh session? Read these four first
+## Fresh session? Read these two first
 
 1. This file.
-2. `docs/00_meta/GLOSSARY.md` — every term has exactly one meaning.
-3. `docs/50_tuning/TUNABLES.md` — every number.
-4. Your story file in `docs/40_backlog/stories/`.
+2. Your story file in `docs/40_backlog/stories/`, if the task has one.
+
+**Look up, do not read through**: `docs/00_meta/GLOSSARY.md` for a term, `docs/50_tuning/TUNABLES.md`
+for a number.
 
 Then the routing table above for the one or two documents governing your system. **Do not read
 the whole corpus** — read the `depends_on` chain of what you need.
