@@ -617,6 +617,7 @@ func flush_to(path: String) -> void        ## --record
 | `.ci/run_gut.sh` | Runs a GUT suite and fails if it ran fewer scripts than exist (§1.4) |
 | `.ci/resolve_godot_pin.sh` · `godot_downloads.sha256` | Strict engine pin parsing and download integrity |
 | `.ci/check_generated_code.sh` · `check_generated_resources.sh` | Regenerate and require a clean tree (§1.6) |
+| `.ci/test_unreal_core.sh` | Builds the Unreal project's rule core with a plain C++ compiler and holds it to what the Godot build answered in the same job (ADR-0028) |
 | `.ci/export_packs.sh` | Build three release PCKs and boot the stripped server |
 | `.ci/repo_files.sh` | Sourced file enumeration; refuses to hand back an empty list (§1.5) |
 | `.ci/banned_terms.txt` · `ip_guard_exclude.txt` · `ip_guard.sh` | IP enforcement |

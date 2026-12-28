@@ -127,6 +127,7 @@ Use this when you are about to modify code and need to know which document is au
 | [`DECISION_LOG.md`](00_meta/DECISION_LOG.md) | Append-only one-line log of every decision; also the ADR index. |
 | [`LOCAL_AUDIT_2026-09-06.md`](00_meta/LOCAL_AUDIT_2026-09-06.md) | Local mechanics, assets and HUD audit; implemented readability changes, evidence and remaining work. |
 | [`COVERAGE_MATRIX.md`](00_meta/COVERAGE_MATRIX.md) | SYS-ID → GDD chapter → TDD chapter → stories → tests. Any gap is a documentation bug. |
+| [`UNREAL_MIGRATION.md`](40_backlog/UNREAL_MIGRATION.md) | The move to Unreal: order, state and gate (ADR-0028). |
 | [`adr/`](00_meta/adr/) | One file per architectural decision record. |
 
 ### 4.2 `10_gdd/` — the Game Design Document

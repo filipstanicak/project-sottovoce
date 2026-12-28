@@ -5,11 +5,11 @@ set -euo pipefail
 python tools/tuning_codegen/run_all.py
 gdformat scripts/
 
-if ! git diff --exit-code -- scripts/ tools/tuning_codegen/; then
-	echo "generated GDScript is stale; run the tuning code generator and gdformat" >&2
+if ! git diff --exit-code -- scripts/ tools/tuning_codegen/ unreal/Source/; then
+	echo "generated code is stale; run the tuning code generator and gdformat" >&2
 	exit 1
 fi
-untracked=$(git status --porcelain --untracked-files=all -- scripts/ tools/tuning_codegen/ \
+untracked=$(git status --porcelain --untracked-files=all -- scripts/ tools/tuning_codegen/ unreal/Source/ \
 	| sed -n 's/^?? //p')
 if [ -n "$untracked" ]; then
 	printf '%s\n' "$untracked" >&2

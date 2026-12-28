@@ -78,8 +78,8 @@ Violating one of these is a blocker, not a discussion.
 
 | | |
 |---|---|
-| Engine | **Godot 4.7.1 stable**, Forward+ renderer. Version pinned in `.godot-version` |
-| Language | **GDScript**. C# only for a *profiled* hotspot, with an ADR |
+| Engine | **Moving to Unreal Engine 5.9** (ADR-0028); state and order in `docs/40_backlog/UNREAL_MIGRATION.md`. **What runs is still Godot 4.7.1 stable**, Forward+, pinned in `.godot-version`: the reference, repairs only |
+| Language | **C++20** under `unreal/`, and no rule in a Blueprint. **GDScript** in the Godot build |
 | Networking | Godot high-level multiplayer, `ENetMultiplayerPeer`, dedicated headless server, **server-authoritative** |
 | Netcode | Server tick **30 Hz**; client input **60 Hz**; prediction for the **local pawn only**; snapshot interpolation **100 ms** for remotes; lag compensation **100–200 ms** for kill/stun only |
 | Persistence | **None.** `IProfileStore` is stubbed |
@@ -103,6 +103,7 @@ scripts/debug/         Stripped from release.
 data/tuning/default/   THE gameplay values. Every number lives here.
 data/strings/en.csv    THE string table. No user-facing literal anywhere else.
 test/arch/             Architecture guards. Do not delete these.
+unreal/                THE UNREAL BUILD. Source/SottovoceCore is pure C++: no Unreal header, metres, y up.
 docs/                  The corpus. Start at docs/README.md.
 ```
 

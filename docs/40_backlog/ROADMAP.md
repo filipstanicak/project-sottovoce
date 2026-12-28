@@ -758,6 +758,10 @@ function — screening candidates cheaply before anyone plays a session to test 
 
 ### 8.3 The road to M6, measured 2026-09-30
 
+> **2026-12-28: every row below now waits on the move to Unreal** (ADR-0028), whose order and gate are in
+> [UNREAL_MIGRATION.md](UNREAL_MIGRATION.md). The rows still say what is missing; their estimates
+> were made for the Godot build and are void. Row 1, the playtest, can still run on that build.
+
 *Asked by the owner as "how far are we from a working beta?" The owner's beta is this
 milestone's gate: a build people outside the project can play, logged. This is the list of what
 stands between the build and that gate, in the order it should be taken. **The estimates are in
