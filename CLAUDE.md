@@ -294,7 +294,8 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 - **2026-12-28 — the game moves to Unreal 5.9 (owner decision 20, ADR-0028).** Rule by rule into a
   C++ core without a line of Unreal in it, each held to what the Godot build answers: the match's own
   rules are over and agree on 5 241 cases. **Godot stays the playable build and
-  gets repairs only.** No Unreal C++ builds here yet: 5.9 bans the installed MSVC 14.51.
+  gets repairs only.** The game target builds; the editor target waits for the .NET 4.8 SDK. Models
+  live in the private `sottovoce-content`, cloned into `unreal/Content/`: never commit one here.
 - **2026-12-28 — the rules were reviewed whole (owner decision 19, ADR-0027).** Figures may be files
   under CC0 or CC BY 4.0, at three distances; the 60 % balance target is dropped until several humans
   have played; wordless voices for filler townsfolk only; the integration budget is 220 s and fails
@@ -429,7 +430,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 16 | Cinderfall as a pure escape or the reference's | **Settled 2026-09-25: the reference's**, ADR-0023 | — |
 | 17 | Kill feed, names in the HUD, own placement | **Settled 2026-09-25: as the reference**, ADR-0024 | — |
 | 18 | Art before the playtest, and by what means | **Settled 2026-11-16: now, and procedurally** (ADR-0026). Files under CC0 or CC BY 4.0 since ADR-0027 | — |
-| 20 | Unreal instead of Godot | **Settled 2026-12-28: Unreal 5.9**, ADR-0028. Open: installing MSVC 14.50, and where MetaHuman files live while this repository is public (UNREAL_MIGRATION §5) | install it; a private repository for content |
+| 20 | Unreal instead of Godot | **Settled 2026-12-28: Unreal 5.9**, ADR-0028. MetaHuman heads: yes, in the private repository `sottovoce-content`. Open: UNREAL_MIGRATION §5 | — |
 | 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.

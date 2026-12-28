@@ -37,6 +37,14 @@ repo_files_load "asset-inventory" || exit 1
 # Assets present in the repo
 present=()
 for f in "${REPO_FILES[@]}"; do
+  # Unreal content lives in the private repository (ADR-0028): a MetaHuman file here would be
+  # published, and a binary asset cannot be read to see that it is one.
+  case "$f" in
+    *.uasset|*.umap|*.uexp|*.ubulk|*.dna|*.mhpkg|unreal/Content/*)
+      echo "UNREAL CONTENT IN THE PUBLIC REPOSITORY: $f"
+      status=1
+      ;;
+  esac
   case "$f" in
     assets/*|data/fonts/*) ;;
     *) continue ;;

@@ -75,8 +75,8 @@ and server targets need an engine built from source; and a hosted CI runner has 
   linked to Epic's. Until then a server is the editor started with `-server`: enough to develop
   against, not to ship.
 - **MetaHuman files stay out of this repository** while it is public (ADR-0027): whether they may be
-  passed on as files is not settled. A clone would show substitute heads until the owner decides
-  where such files live.
+  passed on as files is not settled. They live in a private repository (owner, 2026-12-28), so a
+  clone of this one alone shows plain shapes in their place.
 - Unreal is not MIT. Royalties begin above one million US dollars of a product's lifetime gross
   revenue, and Epic's terms govern what is published. None of its source or content is committed here.
 - The minimum machine rises. What a match costs in Unreal is **not measured**.
@@ -93,8 +93,8 @@ and server targets need an engine built from source; and a hosted CI runner has 
 - `.ci/test_unreal_core.sh` builds the core without Unreal, refuses an engine header in it, and holds
   it to answers the Godot build gives in the same CI run.
 - `.ci/check_generated_code.sh` refuses a `tuning.gen.h` that TUNABLES.md would not write.
-- No file under `unreal/` comes from Epic, and no MetaHuman file is tracked: review, until the first
-  content file, whose pull request brings the guard.
+- `.ci/check_asset_inventory.sh` refuses an Unreal content file in this repository, MetaHuman or not.
+  That no source file under `unreal/` comes from Epic is held by review.
 
 ## Revisit trigger
 
