@@ -4,7 +4,7 @@ title: Third-Party Asset Register
 version: 0.1.0
 status: draft
 owner: Documentation Architect
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-IP-GUARDRAILS]
 ---
 
@@ -70,11 +70,19 @@ procedurally in-engine, per [`../30_bible/AUDIO_BIBLE.md`](../30_bible/AUDIO_BIB
 | `DEP-GUT` | GUT (Godot Unit Test) | **9.7.1** | Unit + integration tests | MIT | **No** — dev-only, excluded from export | M0 |
 | `DEP-GDLINT` | gdtoolkit (`gdlint`, `gdformat`) | **4.5.0** | Lint and format in CI | MIT | **No** — CI-only | M0 |
 | `DEP-FONT-UI` | Godot's bundled default font | bundled | All UI text at MVP | MIT (bundled with engine) | Yes | M0 |
+| `DEP-AGENT-SKILLS` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills), 48 of its 83 skills | commit `07bce98` | How-to guides the coding agent reads, under `.agents/skills/` | Apache-2.0 | **No**: Godot ignores dot-folders, so nothing under `.agents/` is imported or exported | M5 |
 
 **Note on `DEP-GUT` and `DEP-GDLINT`:** both must be excluded from export presets. A test
 framework shipped inside a game build is both a size cost and an attack surface. The export
 exclusion is asserted by a CI check listed in
 [`../20_tdd/12_build_and_ci.md`](../20_tdd/12_build_and_ci.md) §6.
+
+**Note on `DEP-AGENT-SKILLS`:** installed with the `skills` command line tool and pinned by
+`skills-lock.json`. The files are unmodified; the licence and the notice are kept in
+[`licenses/gamedev-agent-skills/`](licenses/gamedev-agent-skills/). The 35 skills for other
+engines were left out. `.agents/skills/source-command-save/` is our own. Where a skill and this
+corpus disagree, the corpus wins. The links Claude Code reads, `.claude/skills/`, hold absolute
+paths and are ignored by git; `npx skills install` creates them in a fresh clone.
 
 ---
 
