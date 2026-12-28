@@ -15,7 +15,15 @@ const MAP := "res://scenes/map/map_vetraio_collision.tscn"
 const PAWN := "res://scenes/pawn/pawn_server.tscn"
 const FOLDER := "res://unreal/Tests/golden/"
 const SEED := 20281228
-const WALKS := 100
+const WALKS := 104
+## The last few begin half in a wall, where a way that was planned too close leaves a body: both
+## builds have to put it out again. Beside two houses, clear of their corners.
+const IN_WALLS: Array[Vector3] = [
+	Vector3(30.15, 0.0, 12.0),
+	Vector3(12.0, 0.0, 30.15),
+	Vector3(89.85, 0.0, 20.0),
+	Vector3(100.0, 0.0, 30.2),
+]
 const STEPS := 180
 const HOP_AT := 5
 const WALK_FROM := 55
@@ -44,7 +52,11 @@ func _physics_process(_delta: float) -> void:
 		return
 	if _step % STEPS == 0:
 		var walk := _step / STEPS
-		_stand_at(_spawns[walk] if walk < _spawns.size() else _somewhere())
+		var in_wall := walk - (WALKS - IN_WALLS.size())
+		if in_wall >= 0:
+			_stand_at(IN_WALLS[in_wall])
+		else:
+			_stand_at(_spawns[walk] if walk < _spawns.size() else _somewhere())
 	_choose(_step % STEPS)
 	_step += 1
 	var machine: PawnStateMachine = _body.get_node("PawnStateMachine")

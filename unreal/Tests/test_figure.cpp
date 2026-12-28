@@ -27,11 +27,11 @@ bool check(bool good, const char* what) {
 
 /// Climbs by hand, a centimetre at a time, and watches the pose.
 bool climbs_without_a_jump(const sv::Tuning& t) {
-	sv::Pawn pawn = climber(4.0);
+	sv::Pawn pawn = climber(4.4);
 	sv::figure::Acting last = sv::figure::acting(pawn, t);
 	bool good = check(last.act == Act::Climb, "a climb does not begin with climbing");
-	for (int cm = 1; cm <= 460; ++cm) {
-		pawn.position = cm <= 400 ? sv::Vec3{0.0f, float(cm / 100.0), 0.0f} : sv::Vec3{float((cm - 400) / 100.0), 4.0f, 0.0f};
+	for (int cm = 1; cm <= 500; ++cm) {
+		pawn.position = cm <= 440 ? sv::Vec3{0.0f, float(cm / 100.0), 0.0f} : sv::Vec3{float((cm - 440) / 100.0), 4.4f, 0.0f};
 		const sv::figure::Acting now = sv::figure::acting(pawn, t);
 		const double turned = now.act == Act::Climb ? 1.0 : 0.0;
 		double by = now.part - last.part;

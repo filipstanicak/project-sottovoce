@@ -9,7 +9,7 @@ STEPS = 180  # tools/walk_export.gd's, for one walk.
 # measured, the rest of a walk agrees to a millimetre or two.
 ALLOWED = 0.105
 # A landing on the very rim of a box, or a way that ends inside one, is pushed out by each engine
-# in its own direction, and from there on the two walk elsewhere. Measured: 2 of 100, both of these.
+# in its own direction, and from there on the two walk elsewhere. Measured: 2 of 104, both of these.
 ANOTHER_WAY = 2
 NAMES = {1: "idle", 2: "blend-walk", 3: "stroll", 4: "run", 5: "sprint", 6: "climb", 7: "vault", 8: "drop"}
 
