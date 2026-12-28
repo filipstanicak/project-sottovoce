@@ -24,6 +24,9 @@ PawnState resolve(Pawn& pawn, const Tuning& t);
 /// One step along the plan. Answers the state to go to, or the one it is in.
 PawnState follow(Pawn& pawn, const Command& command, const Tuning& t);
 
+/// How many steps a drop or a leap is in the air.
+int flight_ticks(const Pawn& pawn, const Tuning& t);
+
 /// True while the plan and not the physics says where the pawn is.
 SV_API bool drives_position(PawnState state);
 

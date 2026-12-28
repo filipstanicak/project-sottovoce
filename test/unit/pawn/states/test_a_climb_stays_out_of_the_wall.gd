@@ -35,6 +35,19 @@ func test_so_does_a_mantle() -> void:
 	_way(func(t: float) -> Vector3: return VaultState.position_at(ctx, t))
 
 
+func test_a_drop_clears_the_roof_before_it_falls() -> void:
+	var ctx := PawnContext.new()
+	ctx.traverse_case = TraversalResolver.Case.DROP
+	ctx.traverse_start = Vector3(5.0, 8.5, 5.0)
+	ctx.traverse_target = Vector3(5.0, 0.0, 5.6)
+	ctx.traverse_peak_y = 8.5
+	for i: int in 101:
+		var here := DropState.position_at(ctx, i / 100.0)
+		if here.z < 5.55:
+			assert_gt(here.y, 8.4, "through the roof at %s" % here)
+	assert_almost_eq(DropState.position_at(ctx, 1.0), ctx.traverse_target, Vector3.ONE * 0.0001)
+
+
 func test_letting_go_falls_in_front_of_the_wall() -> void:
 	var ctx := PawnContext.new()
 	ctx.traverse_case = TraversalResolver.Case.CLIMB

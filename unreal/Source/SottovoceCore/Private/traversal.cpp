@@ -24,6 +24,18 @@ Vec3 up_then_over(Vec3 from, Vec3 to, double part) {
 	return {onto.x, to.y, onto.z};
 }
 
+/// From rest a fall gathers speed. The step out over the edge comes first, or the way down leads
+/// through the roof and the wall under it.
+Vec3 out_and_down(Vec3 from, Vec3 to, double part) {
+	const double drop = double(from.y) - to.y;
+	const double aside = double(to.x) - from.x;
+	const double ahead = double(to.z) - from.z;
+	const double over = std::sqrt(aside * aside + ahead * ahead);
+	const double out = std::min(part * (over + std::max(drop, 0.0)) / std::max(over, 0.001), 1.0);
+	const Vec3 line = between(from, to, out);
+	return {line.x, float(from.y - drop * part * part), line.z};
+}
+
 int at_least_one(double seconds, const Tuning& t) { return std::max(step_ticks(seconds, t), 1); }
 
 Manoeuvre over_the_edge(const Probe& p, const MovementTuning& m) {
@@ -128,21 +140,21 @@ PawnState climb(Pawn& pawn, const Command& c, const Tuning& t) {
 }
 
 PawnState drop(Pawn& pawn, const Tuning& t) {
-	const double fall = std::max(double(pawn.way_from.y) - pawn.way_to.y, 0.0);
-	const bool leaps = pawn.manoeuvre == Manoeuvre::GapJump;
-	const int flight = at_least_one(leaps ? 2.0 * t.movement.gapjump_launch / kGravity : std::sqrt(2.0 * fall / kGravity), t);
+	const int flight = flight_ticks(pawn, t);
 	if (pawn.state_timer < flight) {
 		const double part = double(pawn.state_timer) / flight;
-		const Vec3 line = between(pawn.way_from, pawn.way_to, part);
 		const double rise = std::max(pawn.peak_y - pawn.way_from.y, 0.0);
-		const double drop = double(pawn.way_from.y) - pawn.way_to.y;
-		// From rest a fall gathers speed; a leap goes up and over.
-		const double y = rise <= 0.0 ? pawn.way_from.y - drop * part * part : line.y + rise * std::sin(part * kPi);
-		pawn.position = {line.x, float(y), line.z};
+		if (rise <= 0.0) {
+			pawn.position = out_and_down(pawn.way_from, pawn.way_to, part);
+		} else {
+			const Vec3 line = between(pawn.way_from, pawn.way_to, part);
+			pawn.position = {line.x, float(line.y + rise * std::sin(part * kPi)), line.z};
+		}
 		return PawnState::Drop;
 	}
 	pawn.position = pawn.way_to;
 	pawn.grounded = true;
+	const double fall = std::max(double(pawn.way_from.y) - pawn.way_to.y, 0.0);
 	const int stagger = fall > t.movement.traverse_drop_safe_height ? step_ticks(t.movement.drop_stagger, t) : 0;
 	return pawn.state_timer >= flight + stagger ? arrive(pawn) : PawnState::Drop;
 }
@@ -194,6 +206,12 @@ PawnState follow(Pawn& pawn, const Command& command, const Tuning& t) {
 		case PawnState::Drop: return drop(pawn, t);
 		default: return pawn.state;
 	}
+}
+
+int flight_ticks(const Pawn& pawn, const Tuning& t) {
+	const double fall = std::max(double(pawn.way_from.y) - pawn.way_to.y, 0.0);
+	const bool leaps = pawn.manoeuvre == Manoeuvre::GapJump;
+	return at_least_one(leaps ? 2.0 * t.movement.gapjump_launch / kGravity : std::sqrt(2.0 * fall / kGravity), t);
 }
 
 bool drives_position(PawnState state) {

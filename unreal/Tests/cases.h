@@ -32,5 +32,7 @@ Answers answer_match(const std::string& what, const Case& c);
 Answers answer_gait(const std::string& what, const Case& c);
 /// Over, up and down, in the district itself: test_traversal.cpp.
 Answers answer_traversal(const std::string& what, const Case& c);
+/// How a figure is drawn on its way, which the reference has no answer to: test_figure.cpp.
+bool figure_holds();
 
 }  // namespace sv_test

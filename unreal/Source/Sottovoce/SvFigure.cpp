@@ -17,8 +17,7 @@ void USvFigure::Wear(const FString& Who)
 	Registry.Get().ScanPathsSynchronous({Folder});
 	Registry.Get().GetAssetsByPath(FName(Folder), Found, true);
 	Found.Sort([](const FAssetData& A, const FAssetData& B) { return A.AssetName.LexicalLess(B.AssetName); });
-	UAnimSequence* Idle = nullptr;
-	UAnimSequence* Walk = nullptr;
+	TMap<FString, UAnimSequence*> Clips;
 	TArray<USkeletalMesh*> Meshes;
 	for (const FAssetData& Asset : Found)
 	{
@@ -33,11 +32,11 @@ void USvFigure::Wear(const FString& Who)
 		}
 		else if (Asset.IsInstanceOf<UAnimSequence>())
 		{
-			Idle = Name.EndsWith(TEXT("Idle")) ? Cast<UAnimSequence>(Asset.GetAsset()) : Idle;
-			Walk = Name.EndsWith(TEXT("Walk")) ? Cast<UAnimSequence>(Asset.GetAsset()) : Walk;
+			// "vetraioWalk": the folder's name, then the clip's.
+			Clips.Add(Name.RightChop(Who.Len()), Cast<UAnimSequence>(Asset.GetAsset()));
 		}
 	}
-	if (Meshes.IsEmpty() || Idle == nullptr || Walk == nullptr)
+	if (Meshes.IsEmpty() || !Clips.Contains(TEXT("Idle")) || !Clips.Contains(TEXT("Walk")))
 	{
 		StandIn();
 		return;
@@ -52,7 +51,7 @@ void USvFigure::Wear(const FString& Who)
 		Part->RegisterComponent();
 		if (USvFigureAnim* Anim = Cast<USvFigureAnim>(Part->GetAnimInstance()))
 		{
-			Anim->Wear(Idle, Walk);
+			Anim->Wear(Clips);
 		}
 		Parts.Add(Part);
 	}
@@ -65,6 +64,17 @@ void USvFigure::SetPace(double MetresPerSecond)
 		if (USvFigureAnim* Anim = Cast<USvFigureAnim>(Part->GetAnimInstance()))
 		{
 			Anim->SetPace(MetresPerSecond);
+		}
+	}
+}
+
+void USvFigure::SetAct(sv::figure::Act Act, double Part)
+{
+	for (USkeletalMeshComponent* Body : Parts)
+	{
+		if (USvFigureAnim* Anim = Cast<USvFigureAnim>(Body->GetAnimInstance()))
+		{
+			Anim->SetAct(Act, Part);
 		}
 	}
 }
