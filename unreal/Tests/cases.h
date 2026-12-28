@@ -34,5 +34,9 @@ Answers answer_gait(const std::string& what, const Case& c);
 Answers answer_traversal(const std::string& what, const Case& c);
 /// How a figure is drawn on its way, which the reference has no answer to: test_figure.cpp.
 bool figure_holds();
+/// Hand over hand, which it does not know either: test_holds.cpp, and over the whole district
+/// test_holds_routes.cpp.
+bool climbs_by_holds();
+bool holds_lead_up();
 
 }  // namespace sv_test

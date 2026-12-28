@@ -1,5 +1,6 @@
 #include "sv/solids.h"
 
+#include <cmath>
 #include <utility>
 
 namespace sv {
@@ -47,6 +48,16 @@ std::optional<RayHit> cast_ray(Solids solids, Vec3 from, Vec3 to) {
 	return RayHit{
 		{float(start[0] + way[0] * first.at), float(start[1] + way[1] * first.at), float(start[2] + way[2] * first.at)},
 		{first.axis == 0 ? back : 0.0f, first.axis == 1 ? back : 0.0f, first.axis == 2 ? back : 0.0f}};
+}
+
+bool covered(Solids solids, Vec3 at) {
+	for (const Box& box : solids) {
+		const Vec3 off = at - box.at;
+		if (std::abs(off.x) < box.size.x * 0.5f && std::abs(off.y) < box.size.y * 0.5f && std::abs(off.z) < box.size.z * 0.5f) {
+			return true;
+		}
+	}
+	return false;
 }
 
 }  // namespace sv

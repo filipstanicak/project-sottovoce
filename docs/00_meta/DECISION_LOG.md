@@ -143,6 +143,9 @@ Otherwise a log line is sufficient.
 | 2026-12-28 | ADR-0028 | **Accepted: the game moves to Unreal Engine 5.9 — owner decision 20.** *"Ich möchte komplett auf UE5 wechseln."* Rules are carried over one at a time into a C++ core that includes nothing of Unreal, and each is held to the answers the Godot build gives; the Godot build stays playable, gets repairs only, and leaves at the gate in UNREAL_MIGRATION §4. Rejected: staying, which the Technical Director advised, and starting over from the documents, which would lose every correction that lives only in the code. |
 | 2026-12-28 | — | **A document may not name a test that does not exist.** 105 of 295 named tests were ghosts, among them the guards for never-do 8 and 9, which are now written (`test_randf_confined.gd`, `test_pawn_determinism_grep.gd`). `test_documented_tests_exist.gd` holds the rest: a name that is not on disk carries *(no such file)*. Records — stories, ADRs, this log, the archive — are not read. |
 | 2026-12-28 | — | **Three habits are dropped.** The lists of acceptance criteria in 28 design and rule documents (310 boxes, almost none ever ticked; criteria live in the stories), reading GLOSSARY and TUNABLES end to end each session, and the seven-line handoff block between two agents, of which there is one. |
+| 2026-12-28 | — | **The late ledge grab works — owner decision 21.** The pawn remembers the ledge it last had in reach, in both builds, for `TUN-TRAVERSE-MAGNET-WINDOW`, and a press within it goes back up to that ledge. |
+| 2026-12-28 | ADR-0029 | **Accepted: a wall is climbed by what is on it, hold by hold — owner decision 22.** *"…er muss schon an einem Vorhang, Fensterbank, usw... sich greifen können."* The district's builder writes each hold as it builds the thing one holds. Unreal only. Four new tunables, `TUN-TRAVERSE-HOLD-*`. Rejected: posing the hands over the old rule, and probing the collision, which knows no sill. |
+| 2026-12-28 | — | **Cloth and leaves open before the camera rather than push it (Unreal).** Pulled in under an awning the camera stood in the figure's neck. A soft round opens in the cloth between the eye and the figure; its shadow stays. |
 
 ---
 
@@ -178,6 +181,7 @@ Otherwise a log line is sufficient.
 | [ADR-0026](adr/ADR-0026-the-art-pass-is-procedural-and-starts-now.md) | The art pass is procedural, and it starts before the playtest — owner decision 18 | Accepted, amended by ADR-0027 | — | 2026-11-16 |
 | [ADR-0027](adr/ADR-0027-licensed-files-and-three-distances.md) | Figures may be modelled files, under a free licence, at three distances | Accepted | — | 2026-12-28 |
 | [ADR-0028](adr/ADR-0028-the-game-moves-to-unreal.md) | The game moves to Unreal Engine 5.9, rule by rule, held to the Godot build — owner decision 20 | Accepted | ADR-0011 | 2026-12-28 |
+| [ADR-0029](adr/ADR-0029-a-wall-is-climbed-by-what-is-on-it.md) | A wall is climbed by what is on it, hold by hold — owner decision 22 | Accepted | — | 2026-12-28 |
 
 **Three rows were missing from this table until 2026-08-26** — ADR-0012, ADR-0013 and ADR-0014
 existed as files and as §1 log lines while this index stopped at ADR-0011. Nothing was wrong

@@ -8,7 +8,7 @@ import os
 import unreal
 
 FROM = os.environ["SV_MOVES"]
-CLIPS = ("Idle", "Walk", "Talk", "Work", "Sit", "Run", "Sprint", "Climb", "TopOut", "Vault", "Air", "Land")
+CLIPS = ("Idle", "Walk", "Talk", "Work", "Sit", "Run", "Sprint", "Climb", "TopOut", "Vault", "Air", "Land", "Hang")
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 

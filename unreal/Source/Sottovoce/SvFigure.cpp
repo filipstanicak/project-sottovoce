@@ -79,6 +79,17 @@ void USvFigure::SetAct(sv::figure::Act Act, double Part)
 	}
 }
 
+void USvFigure::SetHands(const sv::figure::Hands& Hands)
+{
+	for (USkeletalMeshComponent* Body : Parts)
+	{
+		if (USvFigureAnim* Anim = Cast<USvFigureAnim>(Body->GetAnimInstance()))
+		{
+			Anim->SetHands(Hands);
+		}
+	}
+}
+
 void USvFigure::StandIn()
 {
 	UStaticMeshComponent* Shape = NewObject<UStaticMeshComponent>(GetOwner());

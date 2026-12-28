@@ -4,6 +4,7 @@
 // along the plan and not pushed by it, so a replay passes through the same places.
 #pragma once
 
+#include "sv/holds.h"
 #include "sv/pawn.h"
 #include "sv/solids.h"
 #include "sv/tuning.gen.h"
@@ -12,6 +13,8 @@ namespace sv::traversal {
 
 /// Feels ahead of the pawn. Before the step, never inside it.
 SV_API Probe look(const Pawn& pawn, Solids solids, const MovementTuning& m);
+/// The same where a wall is climbed by what is on it (ADR-0029).
+SV_API Probe look(const Pawn& pawn, Solids solids, Holds all, const MovementTuning& m);
 
 SV_API Manoeuvre classify(const Pawn& pawn, const MovementTuning& m);
 

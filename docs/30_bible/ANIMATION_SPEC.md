@@ -419,6 +419,11 @@ it. **The act is sampled by that part and never played by the clock**, so a hand
 the body is, whatever the wall's height. A climb is counted from the top, one reach every 0.90 m, so
 its last reach always meets the pull-up. It is for drawing only: no rule reads it.
 
+**Hand over hand (ADR-0029)** the clip gives the body and the hold gives the hands. `Hang` is sampled for
+the reach from one hold to the next, and `sv::figure::hands` says where each hand is and how firmly; the
+arms are bent to it afterwards by two-bone IK. The clip is made to the lengths in `sv/holds.h`, so the
+bend is small. The feet push against the wall and are not placed: a foot may stand on nothing.
+
 ---
 
 ## 10. Retired clips

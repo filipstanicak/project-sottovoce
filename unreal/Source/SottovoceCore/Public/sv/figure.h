@@ -14,10 +14,12 @@ namespace sv::figure {
 inline constexpr double kReach = 0.90;
 /// Metres of wall left when the last pull-up begins.
 inline constexpr double kLastPull = 1.30;
+/// Off a wall further than this the feet find nothing to push against, and hang.
+inline constexpr double kFeetReach = 0.35;
 /// The share of the last pull-up that still goes up; the rest goes in over the edge.
 inline constexpr double kPullShare = 0.60;
 
-enum class Act { None, Climb, TopOut, Vault, Air, Land };
+enum class Act { None, Climb, TopOut, Vault, Air, Land, Hang };
 
 struct Acting {
 	Act act = Act::None;
@@ -29,5 +31,17 @@ struct Acting {
 };
 
 SV_API Acting acting(const Pawn& pawn, const Tuning& t);
+
+/// Where the wrists are while there is something to hold. A clip cannot know how high the next
+/// sill is, so the arms are bent to these places after it.
+struct Hands {
+	Vec3 left;
+	Vec3 right;
+	/// How firmly each is there: 0 leaves it where the clip has it.
+	double left_holds = 0.0;
+	double right_holds = 0.0;
+};
+
+SV_API Hands hands(const Pawn& pawn, const Tuning& t);
 
 }  // namespace sv::figure

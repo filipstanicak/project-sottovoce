@@ -75,9 +75,6 @@ func test_pressing_late_still_grabs_for_the_whole_window() -> void:
 		TraversalResolver.tick_magnet(_ctx)
 	assert_gt(_ctx.ledge_magnet_ticks, 0, "the grab window closed inside its own duration")
 
-	# The probes have to still see the ledge for the grab itself; the window
-	# forgives the PRESS being late, not the ledge having vanished.
-	_ledge_in_reach()
 	assert_eq(TraversalResolver.classify(_ctx), TraversalResolver.Case.LEDGE_GRAB)
 
 
@@ -89,7 +86,6 @@ func test_the_window_closes_after_its_duration_and_not_before() -> void:
 		TraversalResolver.tick_magnet(_ctx)
 	assert_eq(_ctx.ledge_magnet_ticks, 0, "the window outlived its duration")
 
-	_ledge_in_reach()
 	assert_ne(
 		TraversalResolver.classify(_ctx),
 		TraversalResolver.Case.LEDGE_GRAB,
@@ -141,7 +137,7 @@ func test_a_ledge_within_the_radius_is_grabbable_on_either_side() -> void:
 
 func test_a_ledge_beyond_the_radius_is_not() -> void:
 	_ledge_in_reach(Tuning.movement.traverse_magnet_radius + 0.01)
-	_ctx.ledge_magnet_ticks = Tuning.step_ticks(&"TUN-TRAVERSE-MAGNET-WINDOW")
+	TraversalResolver.tick_magnet(_ctx)
 	assert_ne(TraversalResolver.classify(_ctx), TraversalResolver.Case.LEDGE_GRAB)
 
 

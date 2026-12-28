@@ -4,12 +4,17 @@
 #include "Animation/AnimNodeBase.h"
 #include "Animation/AnimSequence.h"
 #include "AnimationRuntime.h"
+#include "BoneContainer.h"
+#include "BonePose.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "SvSpace.h"
+#include "TwoBoneIK.h"
 
 namespace
 {
-	enum EClip { Idle, Walk, Run, Sprint, Climb, TopOut, Vault, Air, Land };
+	enum EClip { Idle, Walk, Run, Sprint, Climb, TopOut, Vault, Air, Land, Hang };
 	const TCHAR* const Names[] = {TEXT("Idle"), TEXT("Walk"), TEXT("Run"), TEXT("Sprint"), TEXT("Climb"),
-		TEXT("TopOut"), TEXT("Vault"), TEXT("Air"), TEXT("Land")};
+		TEXT("TopOut"), TEXT("Vault"), TEXT("Air"), TEXT("Land"), TEXT("Hang")};
 	static_assert(UE_ARRAY_COUNT(Names) == USvFigureAnim::ClipCount);
 
 	/// The paces the clips were made at, by the metre a second (tools/blender: motion.py, moves.py).
@@ -20,6 +25,9 @@ namespace
 	constexpr double RunEnds = 5.0;
 	constexpr double SprintBegins = 6.0;
 	constexpr double BlendPerSecond = 7.0;
+	constexpr double LetGoPerSecond = 8.0;
+	/// The left arm and the right, from the shoulder down.
+	const FName Arms[2][3] = {{TEXT("Shoulder0"), TEXT("Elbow0"), TEXT("Hand0")}, {TEXT("Shoulder1"), TEXT("Elbow1"), TEXT("Hand1")}};
 
 	double Between(double From, double To, double At) { return FMath::Clamp((At - From) / (To - From), 0.0, 1.0); }
 
@@ -39,6 +47,19 @@ namespace
 			Pace = Figure->Pace;
 			Act = Figure->Act;
 			Part = Figure->Part;
+			const FTransform Stands = Figure->GetSkelMeshComponent()->GetComponentTransform();
+			const double Holds[] = {Figure->Hands.left_holds, Figure->Hands.right_holds};
+			const sv::Vec3 Places[] = {Figure->Hands.left, Figure->Hands.right};
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				// A hand that has let go comes off the wall and does not jump off it.
+				Firm[Side] = FMath::Max(Holds[Side], Firm[Side] - DeltaSeconds * LetGoPerSecond);
+				if (Holds[Side] > 0.0)
+				{
+					Place[Side] = SvSpace::ToUnreal(Places[Side]);
+				}
+				Goal[Side] = Stands.InverseTransformPosition(Place[Side]);
+			}
 		}
 
 		virtual void Update(float DeltaSeconds) override
@@ -83,6 +104,13 @@ namespace
 				FAnimationPoseData Out(Output);
 				FAnimationRuntime::BlendTwoPosesTogether(A, B, float(1.0 - Weight[I] / Sum), Out);
 			}
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				if (Firm[Side] > 0.001)
+				{
+					Reach(Output, Side);
+				}
+			}
 			return Sum > 0.0;
 		}
 
@@ -105,6 +133,33 @@ namespace
 			Wanted[Sprint] = Sprinting;
 		}
 
+		/// Bends one arm until the wrist is where the hand holds on.
+		void Reach(FPoseContext& Output, int32 Side) const
+		{
+			const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+			FCompactPoseBoneIndex At[3] = {FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE)};
+			for (int32 I = 0; I < 3; ++I)
+			{
+				const int32 Bone = Bones.GetPoseBoneIndexForBoneName(Arms[Side][I]);
+				if (Bone == INDEX_NONE)
+				{
+					return;
+				}
+				At[I] = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Bone));
+			}
+			FCSPose<FCompactPose> Whole;
+			Whole.InitPose(Output.Pose);
+			FTransform Shoulder = Whole.GetComponentSpaceTransform(At[0]);
+			FTransform Elbow = Whole.GetComponentSpaceTransform(At[1]);
+			FTransform Wrist = Whole.GetComponentSpaceTransform(At[2]);
+			const FVector To = FMath::Lerp(Wrist.GetLocation(), Goal[Side], Firm[Side]);
+			AnimationCore::SolveTwoBoneIK(Shoulder, Elbow, Wrist, Elbow.GetLocation(), To, false, 1.0, 1.0);
+			Whole.SetComponentSpaceTransform(At[0], Shoulder);
+			Whole.SetComponentSpaceTransform(At[1], Elbow);
+			Whole.SetComponentSpaceTransform(At[2], Wrist);
+			FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(Whole), Output.Pose);
+		}
+
 		void Pose(FPoseContext& Into, int32 I) const
 		{
 			FAnimationPoseData Data(Into);
@@ -114,6 +169,9 @@ namespace
 		const UAnimSequence* Clips[USvFigureAnim::ClipCount] = {};
 		double Weight[USvFigureAnim::ClipCount] = {1.0};
 		double Phase[USvFigureAnim::ClipCount] = {};
+		FVector Place[2] = {FVector::ZeroVector, FVector::ZeroVector};
+		FVector Goal[2] = {FVector::ZeroVector, FVector::ZeroVector};
+		double Firm[2] = {};
 		double Pace = 0.0;
 		double Part = 0.0;
 		sv::figure::Act Act = sv::figure::Act::None;

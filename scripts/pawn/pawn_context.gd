@@ -56,6 +56,9 @@ var traverse_buffer_ticks: int = 0
 var ability_buffer_ticks: int = 0
 var ledge_magnet_ticks: int = 0
 
+## Where the last ledge in reach was: a late press grabs that one.
+var ledge_at: Vector3 = Vector3.ZERO
+
 ## What the buttons were doing on the previous `step()`, so the action buffers
 ## can arm on the PRESS and not on the hold.
 ##
@@ -170,6 +173,7 @@ func reset_for_spawn(at: Vector3, facing: float) -> void:
 	traverse_buffer_ticks = 0
 	ability_buffer_ticks = 0
 	ledge_magnet_ticks = 0
+	ledge_at = Vector3.ZERO
 	held_buttons = InputBits.NONE
 	traverse_case = 0
 	traverse_start = Vector3.ZERO

@@ -20,6 +20,8 @@ public:
 	void SetPace(double MetresPerSecond);
 	/// What it does with its hands and feet, and how far through it is.
 	void SetAct(sv::figure::Act Act, double Part);
+	/// In the core's metres.
+	void SetHands(const sv::figure::Hands& Hands);
 
 private:
 	void StandIn();

@@ -441,6 +441,10 @@ Standard spring-arm collision, with two additions specific to this game:
    pulls *in* rather than sideways. This is a fairness rule: camera position must not be an
    information channel.
 
+**In the Unreal build, cloth and leaves are not walls to the camera.** Where an awning or a branch hangs
+between the eye and the player's own figure, a soft round opens in it and its shadow stays. It opens
+towards the player's own figure alone, so what shows through it is what that figure has before it.
+
 ---
 
 ## 5. Feel budget
@@ -552,11 +556,26 @@ Evaluated in this order. **First match wins.** This ordering is normative and is
 | Traverse input buffer | `TUN-TRAVERSE-INPUT-BUFFER` | 0.20 s | Pressing traverse *early* — before the obstacle is in probe range. |
 | Gap-jump auto-align | `TUN-TRAVERSE-GAP-ALIGN-ARC` | ±20° | Not facing exactly across the gap. |
 
-*The late 0.25 s is designed and does not work yet: TDD-06 §4.3, owner decision 21.*
+*The late 0.25 s works since 2026-12-28 (owner decision 21): the ledge last in reach is remembered.*
 
 **Combined, a player has a ~0.45 s window (0.20 s early + 0.25 s late) around any traverse
 opportunity.** That is enormous by action-game standards, and it is correct: the player's
 attention should be on the *crowd*, not on their own footwork.
+
+### 7.3.1 Climbing by holds — the Unreal build (ADR-0029)
+
+Row 6 above is the Godot build's. In Unreal **a wall is climbed by what is on it**: a sill, a course, a
+grille, a pipe, a creeper, a cloth hung from a window, an eave. Nothing there, no way up.
+
+| Asked | Happens |
+|---|---|
+| Traverse at a wall | The highest hold within `TUN-TRAVERSE-HOLD-FIRST` 2.9 m, or at a run `TUN-TRAVERSE-HOLD-FIRST-RUNNING` 3.7 m |
+| Stick at rest | **Hangs**, for as long as one likes |
+| Forward | The next hold up, within `TUN-TRAVERSE-HOLD-REACH-UP` 1.6 m; over an eave, onto the roof |
+| Aside | Hand over hand, within `TUN-TRAVERSE-HOLD-REACH-ASIDE` 1.2 m, and round a corner |
+| Back | The next hold down; from the last one a step to the ground, if the drop is safe |
+| Back and traverse | Lets go, from any height |
+| Traverse in a fall | Catches a hold within `TUN-TRAVERSE-MAGNET-RADIUS`, up to 0.25 s late |
 
 ### 7.4 The level-design contract
 

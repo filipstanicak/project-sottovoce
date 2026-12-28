@@ -9,6 +9,10 @@
 namespace sv::figure {
 namespace {
 
+/// Of the way: when the first hand is there, and when the other lets go.
+constexpr double kLeadArrives = 0.65;
+constexpr double kTrailLeaves = 0.35;
+
 double flat(Vec3 a, Vec3 b) { return std::hypot(double(b.x) - a.x, double(b.z) - a.z); }
 
 Acting up_the_wall(const Pawn& p) {
@@ -22,6 +26,32 @@ Acting up_the_wall(const Pawn& p) {
 	const double into = over > 0.01 ? flat(p.way_from, p.position) / over : 1.0;
 	const double part = left > 0.001 ? kPullShare * (1.0 - left / kLastPull) : kPullShare + (1.0 - kPullShare) * into;
 	return {Act::TopOut, std::clamp(part, 0.0, 1.0)};
+}
+
+double yaw_of(const Grip& g) { return std::atan2(-double(g.out.x), -double(g.out.z)); }
+
+/// How much of the way from one hold to the next is behind it.
+double part_of(const Pawn& p) {
+	const double way = p.way_from.distance_to(p.way_to);
+	return way < 0.001 ? 1.0 : std::clamp(double(p.way_from.distance_to(p.position)) / way, 0.0, 1.0);
+}
+
+Acting hanging(const Pawn& p) {
+	// By how far it has come along the wall, up or aside, so the feet step as the body goes.
+	const double rounds = (double(p.position.x) + p.position.y + p.position.z) / kReach;
+	Acting now{p.grip.proud > kFeetReach ? Act::Hang : Act::Climb, rounds - std::floor(rounds)};
+	now.yaw = yaw_of(p.grip);
+	if (p.grip_before.found) {
+		const double before = yaw_of(p.grip_before);
+		now.yaw = before + std::remainder(now.yaw - before, kTau) * part_of(p);
+	}
+	return now;
+}
+
+/// One wrist on its way: off the wall in the middle of it, and there before the body is.
+Vec3 reaching(Vec3 from, Vec3 to, Vec3 out, double part) {
+	const double eased = part * part * (3.0 - 2.0 * part);
+	return from + (to - from) * float(eased) + out * float(0.10 * std::sin(part * kPi));
 }
 
 Acting down(const Pawn& p, const Tuning& t) {
@@ -43,6 +73,7 @@ Acting in_the_air(const Pawn& p, const Tuning& t) {
 
 Acting acting(const Pawn& p, const Tuning& t) {
 	Acting now;
+	if (p.state == PawnState::Climb && p.manoeuvre == Manoeuvre::Hold) return hanging(p);
 	if (p.state == PawnState::Vault && p.manoeuvre == Manoeuvre::Vault) {
 		const int ticks = std::max(step_ticks(t.movement.vault_duration, t), 1);
 		now = {Act::Vault, std::min(double(p.state_timer) / ticks, 1.0)};
@@ -56,6 +87,24 @@ Acting acting(const Pawn& p, const Tuning& t) {
 	const bool on_its_way = traversal::drives_position(p.state) && flat(p.way_from, p.way_to) > 0.05;
 	now.yaw = on_its_way ? std::atan2(double(p.way_to.x) - p.way_from.x, double(p.way_to.z) - p.way_from.z) : p.yaw;
 	return now;
+}
+
+Hands hands(const Pawn& p, const Tuning&) {
+	if (p.state != PawnState::Climb) return {};
+	if (p.manoeuvre == Manoeuvre::Climb && p.grip_before.found) {
+		// Over an edge: they hold it until the last pull-up takes them on top of it.
+		const double holds = double(p.way_to.y) - p.position.y > kLastPull ? 1.0 : 0.0;
+		return {p.grip_before.left, p.grip_before.right, holds, holds};
+	}
+	if (p.manoeuvre != Manoeuvre::Hold || !p.grip.found) return {};
+	const double part = part_of(p);
+	const double first = std::min(part / kLeadArrives, 1.0);
+	const double second = std::max((part - kTrailLeaves) / (1.0 - kTrailLeaves), 0.0);
+	const double left = p.right_leads ? second : first;
+	const double right = p.right_leads ? first : second;
+	if (!p.grip_before.found) return {p.grip.left, p.grip.right, left, right};
+	return {reaching(p.grip_before.left, p.grip.left, p.grip.out, left),
+		reaching(p.grip_before.right, p.grip.right, p.grip.out, right), 1.0, 1.0};
 }
 
 }  // namespace sv::figure

@@ -4,6 +4,8 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Kismet/KismetMaterialLibrary.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "SvBody.h"
 #include "SvFigure.h"
 #include "SvSpace.h"
@@ -11,6 +13,7 @@
 #include "sv/figure.h"
 #include "sv/traversal.h"
 #include "sv/vetraio.gen.h"
+#include "sv/vetraio_holds.gen.h"
 
 namespace
 {
@@ -43,6 +46,7 @@ void ASvPawn::BeginPlay()
 {
 	Super::BeginPlay();
 	Figure->Wear(TEXT("vetraio"));
+	SeeThrough = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/World/Mat/SeeThrough.SeeThrough"));
 	StandAt(sv::vetraio::kSpawns[0]);
 }
 
@@ -57,7 +61,8 @@ void ASvPawn::StandAt(sv::Vec3 Feet)
 void ASvPawn::Step(const sv::Command& Command)
 {
 	Before = Now;
-	Now.probe = sv::traversal::look(Now, sv::vetraio::kSolid, Tuning.movement);
+	Now.probe = bBareWalls ? sv::traversal::look(Now, sv::vetraio::kSolid, Tuning.movement)
+		: sv::traversal::look(Now, sv::vetraio::kSolid, sv::vetraio::kHolds, Tuning.movement);
 	sv::gait::step(Now, Command, StepSeconds(), Tuning);
 	Now.yaw = sv::gait::facing(Now, Command);
 	if (!sv::traversal::drives_position(Now.state))
@@ -117,6 +122,14 @@ void ASvPawn::Draw(double Part, double DeltaSeconds)
 	SetActorLocationAndRotation(SvSpace::ToUnreal(Feet), SvSpace::FigureTurn(Turn));
 	Figure->SetPace(FMath::Sqrt(FMath::Square(double(Now.velocity.x)) + FMath::Square(double(Now.velocity.z))));
 	Figure->SetAct(Is.act, Is.part);
+	sv::figure::Hands Reach = sv::figure::hands(Now, Tuning);
+	const sv::figure::Hands Reached = sv::figure::hands(Before, Tuning);
+	if (Reached.left_holds + Reached.right_holds > 0.0)
+	{
+		Reach.left = Between(Reached.left, Reach.left, Part);
+		Reach.right = Between(Reached.right, Reach.right, Part);
+	}
+	Figure->SetHands(Reach);
 	PlaceCamera(Feet, DeltaSeconds);
 	Figure->SetVisibility(Arm > ShowFrom, true);
 }
@@ -133,6 +146,12 @@ void ASvPawn::PlaceCamera(sv::Vec3 Feet, double DeltaSeconds)
 	Arm = sv::camera_arm::step_distance(Arm, Wanted, DeltaSeconds, T);
 	const FVector At = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Last.look_yaw, Pitch, Arm, T));
 	Camera->SetWorldLocationAndRotation(At, (Pivot - Ideal).Rotation());
+	if (SeeThrough != nullptr)
+	{
+		// Cloth and leaves give way where they hang between the eye and the figure's chest.
+		const FVector Chest = SvSpace::ToUnreal(Feet) + FVector(0.0, 0.0, 110.0);
+		UKismetMaterialLibrary::SetVectorParameterValue(this, SeeThrough, TEXT("Figure"), FLinearColor(Chest));
+	}
 
 	Fov = sv::gait::step_fov(Fov, sv::gait::wanted_fov(Now.state, Last.has(sv::buttons::kScan), false, T), DeltaSeconds, T);
 	FVector2D Screen(16.0, 9.0);

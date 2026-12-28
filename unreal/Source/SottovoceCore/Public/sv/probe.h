@@ -5,7 +5,21 @@
 
 namespace sv {
 
-enum class Manoeuvre { None, LedgeGrab, GapJump, Drop, Vault, Mantle, Climb };
+enum class Manoeuvre { None, LedgeGrab, GapJump, Drop, Vault, Mantle, Climb, Hold };
+
+/// Two hands on something.
+struct Grip {
+	bool found = false;
+	Vec3 at;
+	Vec3 left;
+	Vec3 right;
+	/// Away from the wall, and how far off it the hands are.
+	Vec3 out;
+	double proud = 0.0;
+	/// Where one stands having climbed over it, if there is anything to stand on.
+	bool rim = false;
+	Vec3 onto;
+};
 
 /// Distances along the ground from the feet, heights above them, infinite for "nothing found".
 struct Probe {
@@ -33,6 +47,18 @@ struct Probe {
 	bool ledge_found = false;
 	double ledge_lateral = 0.0;
 	double ledge_height = kInf;
+
+	/// Whether walls are climbed by their holds here, as everywhere but in the comparison with the
+	/// reference build, which knows none.
+	bool by_holds = false;
+	/// From the ground or out of the air.
+	Grip first;
+	/// From the hold one hangs on.
+	Grip up;
+	Grip down;
+	Grip left;
+	Grip right;
+	double below = kInf;
 
 	bool at_edge() const { return valid && foot_clear && !ground_ahead; }
 	bool ledge_within(double radius) const { return valid && ledge_found && std::abs(ledge_lateral) <= radius; }

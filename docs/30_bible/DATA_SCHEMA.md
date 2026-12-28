@@ -128,6 +128,10 @@ block says what it used to get wrong.*
 | `traverse_gap_max` | float | 2.5–4 | 3.2 |
 | `traverse_magnet_window` | float | 0.15–0.4 | 0.25 |
 | `traverse_magnet_radius` | float | 0.4–0.9 | 0.6 |
+| `hold_first` | float | 2.5–3.2 | 2.9 |
+| `hold_first_running` | float | 3.2–4.2 | 3.7 |
+| `hold_reach_up` | float | 1.2–1.9 | 1.6 |
+| `hold_reach_aside` | float | 0.8–1.5 | 1.2 |
 | `probe_count` | int | — | 3 |
 | `probe_height_chest` | float | — | 1.35 |
 | `probe_height_waist` | float | — | 0.85 |

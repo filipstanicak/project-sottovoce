@@ -156,6 +156,7 @@ sv::Command ASvWalkProbe::Ask(ASvPawn& Pawn)
 
 void ASvWalkProbe::WalkAtOnce(ASvPawn& Pawn)
 {
+	Pawn.bBareWalls = true;
 	FString Out;
 	while (Next < Asked.Num())
 	{

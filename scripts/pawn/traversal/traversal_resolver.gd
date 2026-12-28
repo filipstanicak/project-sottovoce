@@ -51,7 +51,7 @@ static func classify(ctx: PawnContext) -> Case:
 	if not probe.valid:
 		# Nothing was measured this frame. Not "nothing is there".
 		return Case.NONE
-	if _is_ledge_grab(ctx, probe):
+	if _is_ledge_grab(ctx):
 		return Case.LEDGE_GRAB
 	if probe.at_edge():
 		return _over_the_edge(probe)
@@ -121,20 +121,14 @@ static func _is_a_step(probe: ProbeResult) -> bool:
 	return probe.drop_height < Tuning.movement.drop_min_height and probe.gap_distance <= adjacent
 
 
-## Case 1. Airborne, a ledge within `TUN-TRAVERSE-MAGNET-RADIUS` laterally, and
-## the late window still open.
-##
-## `ledge_magnet_ticks` is what forgives pressing traverse AFTER you have passed
-## the ledge — `TUN-TRAVERSE-MAGNET-WINDOW`, 0.25 s. Together with the 0.20 s
+## Case 1. Airborne, and a ledge was within `TUN-TRAVERSE-MAGNET-RADIUS` no
+## longer ago than `TUN-TRAVERSE-MAGNET-WINDOW`, 0.25 s. **IT NEED NOT BE THERE
+## STILL**: `tick_magnet` remembers where it was. Together with the 0.20 s
 ## early buffer that is a ~0.45 s window around every opportunity, which is
 ## enormous by action-game standards and correct: the player's attention belongs
 ## on the crowd, not on their own footwork.
-static func _is_ledge_grab(ctx: PawnContext, probe: ProbeResult) -> bool:
-	if ctx.grounded:
-		return false
-	if not probe.ledge_within(Tuning.movement.traverse_magnet_radius):
-		return false
-	return ctx.ledge_magnet_ticks > 0
+static func _is_ledge_grab(ctx: PawnContext) -> bool:
+	return not ctx.grounded and ctx.ledge_magnet_ticks > 0
 
 
 ## Cases 4 and 5. Vault first, so a low wall you can go over does not become one
@@ -277,13 +271,17 @@ static func _plan_climb(ctx: PawnContext) -> void:
 ## Sideways onto the ledge you were falling past, then up onto it. The lateral
 ## component is the whole point of the magnet radius.
 static func _plan_ledge_grab(ctx: PawnContext) -> void:
+	ctx.traverse_target = ctx.ledge_at
+	ctx.traverse_peak_y = ctx.traverse_target.y
+
+
+## Where standing on the ledge the probes see would put the feet.
+static func _ledge_point(ctx: PawnContext) -> Vector3:
 	var probe := ctx.probe_result
 	var side := ProbeLayout.right(ctx.yaw) * probe.ledge_lateral
 	var reach := probe.distance if probe.distance > 0.0 else Tuning.movement.probe_length
-	ctx.traverse_target = (
-		ctx.position + side + ProbeLayout.forward(ctx.yaw) * reach + Vector3.UP * probe.ledge_height
-	)
-	ctx.traverse_peak_y = ctx.traverse_target.y
+	var ahead := ProbeLayout.forward(ctx.yaw) * reach
+	return ctx.position + side + ahead + Vector3.UP * probe.ledge_height
 
 
 ## Across. The landing is where the marching gap probe found ground.
@@ -385,5 +383,6 @@ static func aligned_yaw(ctx: PawnContext) -> float:
 static func tick_magnet(ctx: PawnContext) -> void:
 	if ctx.probe_result.ledge_within(Tuning.movement.traverse_magnet_radius):
 		ctx.ledge_magnet_ticks = Tuning.step_ticks(&"TUN-TRAVERSE-MAGNET-WINDOW")
+		ctx.ledge_at = _ledge_point(ctx)
 	elif ctx.ledge_magnet_ticks > 0:
 		ctx.ledge_magnet_ticks -= 1
