@@ -25,9 +25,9 @@ if grep -nE '#include "(CoreMinimal|Engine|Kismet|UObject|HAL|Math)|\b(FMath|UE_
 fi
 if [ "${CXX:-}" = cl ]; then
   cl -nologo -std:c++20 -EHsc -W4 -WX -I "$core/Public" -Fo"$out/" -Fe"$out/test_core.exe" \
-    unreal/Tests/test_core.cpp "${sources[@]}"
+    unreal/Tests/*.cpp "${sources[@]}"
 else
   "${CXX:-g++}" -std=c++20 -O1 -Wall -Wextra -Werror -ffp-contract=off -I "$core/Public" \
-    -o "$out/test_core.exe" unreal/Tests/test_core.cpp "${sources[@]}"
+    -o "$out/test_core.exe" unreal/Tests/*.cpp "${sources[@]}"
 fi
 "$out/test_core.exe" unreal/Tests/golden/core.txt

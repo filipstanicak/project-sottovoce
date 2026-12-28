@@ -3,7 +3,7 @@
 //     .ci/test_unreal_core.sh
 //
 // Plain C++ and no engine: it runs anywhere a compiler does, which an Unreal build does not.
-#include <cstdio>
+#include <algorithm>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "cases.h"
 #include "sv/combat_rules.h"
 #include "sv/compass_math.h"
 #include "sv/contract_cycle.h"
@@ -24,18 +25,7 @@ namespace {
 /// between maths libraries in the last places. Far below anything a rule can feel.
 constexpr double kClose = 2e-6;
 
-const sv::Tuning kTuning;
-
-struct Case {
-	std::vector<std::string> asked;
-	std::vector<std::string> answered;
-
-	double num(std::size_t i) const { return std::stod(asked.at(i)); }
-	int whole(std::size_t i) const { return std::stoi(asked.at(i)); }
-	sv::Vec3 point(std::size_t i) const { return {float(num(i)), float(num(i + 1)), float(num(i + 2))}; }
-};
-
-using Answers = std::vector<double>;
+using namespace sv_test;
 
 Answers answer_tunable(const Case& c) {
 	Answers found;
@@ -123,7 +113,7 @@ Answers answer(const std::string& what, const Case& c) {
 	if (what == "suspicion") return answer_suspicion(c);
 	if (what == "clock") return answer_clock(c);
 	if (what == "deal" || what == "leave" || what == "enter") return answer_ring(what, c);
-	return {};
+	return answer_match(what, c);
 }
 
 bool agrees(const Answers& ours, const std::vector<std::string>& theirs) {
@@ -132,6 +122,18 @@ bool agrees(const Answers& ours, const std::vector<std::string>& theirs) {
 		if (!(std::abs(ours[i] - std::stod(theirs[i])) <= kClose)) return false;
 	}
 	return true;
+}
+
+/// A sequence answers after every step, so the first answer that differs says where it went wrong.
+void report(const std::string& line, const Case& c, const Answers& ours) {
+	std::cout << "DIFFERS  " << line.substr(0, 160) << "\n    " << c.answered.size() << " answers there, "
+		<< ours.size() << " here";
+	for (std::size_t i = 0; i < std::min(ours.size(), c.answered.size()); ++i) {
+		if (std::abs(ours[i] - std::stod(c.answered[i])) <= kClose) continue;
+		std::cout << "; first at " << i << ": " << c.answered[i] << " there, " << ours[i] << " here";
+		break;
+	}
+	std::cout << '\n';
 }
 
 }  // namespace
@@ -156,15 +158,15 @@ int main(int argc, char** argv) {
 		if (ours.empty() && c.answered.empty()) continue;
 		if (agrees(ours, c.answered)) continue;
 		if (++wrong > 20) continue;
-		std::cout << "DIFFERS  " << line << "\n    here:";
-		for (const double value : ours) std::cout << ' ' << value;
-		std::cout << '\n';
+		report(line, c, ours);
 	}
 	for (const auto& [what, count] : judged) std::cout << what << ' ' << count << '\n';
 	// A run over nothing is not a pass: each kind, and as many tunables as the core holds.
 	int held = 0;
 	sv::for_each_tunable(kTuning, [&](const char*, double) { ++held; });
-	const char* kinds[] = {"compass", "press", "deal", "leave", "enter", "suspicion", "clock"};
+	const char* kinds[] = {"compass", "press", "deal", "leave", "enter", "suspicion", "clock",
+		"chase", "lock", "warning", "claims", "lockouts", "windows", "bonuses", "spawn", "camera",
+		"rewind", "log"};
 	for (const char* kind : kinds) {
 		if (judged[kind] == 0) { std::cout << "NOT JUDGED  " << kind << '\n'; ++wrong; }
 	}

@@ -28,9 +28,10 @@ Godot skips `unreal/` because of its `.gdignore`.
 
 1. Write it in the core. Metres, y up, ticks as integers, chance only from `sv::Rng`.
 2. Add its cases to `tools/parity_export.gd`: many, random, seeded, and enough that **every answer the
-   rule can give occurs**.
+   rule can give occurs**. A rule with memory is asked a whole sequence and answers after every step.
 3. Run both and compare: the two commands are in CLAUDE.md.
-4. Plant a fault in the C++, one at a time, and see the comparison go red.
+4. Plant a fault in the C++, one at a time, and see the comparison go red. One stayed green on
+   the first day: no case ever left the spawn rules without a legal point.
 
 The enums keep the Godot order: it is the order on the wire and in the recorded answers.
 
@@ -38,9 +39,9 @@ The enums keep the Godot order: it is the order on the wire and in the recorded 
 
 | # | Step | Proof | State |
 |---|---|---|---|
-| 0 | Decision, the core's shape, the comparison | 3 561 answers agree; twelve planted faults all found | **done 2026-12-28** |
+| 0 | Decision, the core's shape, the comparison | its cases agree; every planted fault found | **done 2026-12-28** |
 | 1 | An Unreal build at all: MSVC 14.50, both modules, an empty level | the editor target builds and opens | **waits on the owner**: the compiler is a download |
-| 2 | The rest of the core | §2, rule by rule | begun: compass, kill, stun, contract ring, suspicion, match clock and 261 of the 306 tunables. Left: the abilities' 45 tunables, the tuning invariants, blend, score bonuses and fold, the pursuit, spawn, launch options |
+| 2 | The rest of the core | §2, rule by rule | **the match's rules are over**: compass and its lock, prey warning, kill, stun, contest, lockouts, rewind, contract ring, chase, suspicion, score, match clock, spawn, camera arm, and 261 of the 306 tunables. 5 241 cases, 35 planted faults. Left: the abilities and their 45 tunables, the tuning invariants, blend, suspicion impulses, the crowd roster and persona deal, launch options |
 | 3 | The pawn: 17 states, traversal, camera, input, on the dressed district | the same recorded inputs walk the same path; **the owner's hands** | — |
 | 4 | The network: authority, prediction, snapshots, rewind | the four latency profiles of US-0036 | — |
 | 5 | The crowd: 78 civilians, clones, groups, benches, startle | the census of US-0103, and the frame time | — |

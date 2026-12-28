@@ -42,6 +42,7 @@ func _ready() -> void:
 	_rings()
 	_suspicion()
 	_clock()
+	ParityCasesMatch.new(_rng, _say).write()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT.get_base_dir()))
 	var file := FileAccess.open(OUT, FileAccess.WRITE)
 	if file == null:
