@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Three minutes of walking through both builds, step by step: the same commands, the same walls, and
+# A hundred and four short walks through both builds, step by step: the same commands, the same walls, and
 # the two pawns have to end every step in the same place (ADR-0028).
 #
 #     .ci/compare_unreal_walk.sh         UE_ROOT names another engine folder

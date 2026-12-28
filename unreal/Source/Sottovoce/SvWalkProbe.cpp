@@ -12,7 +12,7 @@
 namespace
 {
 	constexpr int32 Numbers = 5;
-	constexpr double BetweenPictures = 2.0;
+	constexpr double BetweenPictures = 2.0;   // -SvEvery= names another number of seconds.
 
 	FString Argument(const TCHAR* Name)
 	{
@@ -85,10 +85,12 @@ void ASvWalkProbe::Tick(float DeltaSeconds)
 		Slowest = FMath::Max(Slowest, double(DeltaSeconds));
 	}
 	const FString Folder = Argument(TEXT("SvShots="));
-	if (!Folder.IsEmpty() && Seconds >= (Pictures + 1) * BetweenPictures)
+	double Every = BetweenPictures;
+	FParse::Value(FCommandLine::Get(), TEXT("SvEvery="), Every);
+	if (!Folder.IsEmpty() && Seconds >= (Pictures + 1) * Every)
 	{
 		++Pictures;
-		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s/walk_%02d.png"), *Folder, Pictures), false, false);
+		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s/walk_%03d.png"), *Folder, Pictures), false, false);
 	}
 	if (Next >= Asked.Num() && (Folder.IsEmpty() || Seconds > Asked.Num() / Numbers * Pawn->StepSeconds() + 3.0))
 	{

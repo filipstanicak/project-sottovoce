@@ -291,7 +291,7 @@ static func _plan_gap_jump(ctx: PawnContext) -> void:
 	var probe := ctx.probe_result
 	ctx.traverse_target = (
 		ctx.position
-		+ ProbeLayout.forward(ctx.yaw) * probe.gap_distance
+		+ ProbeLayout.forward(aligned_yaw(ctx)) * probe.gap_distance
 		+ Vector3.DOWN * _finite(probe.drop_height)
 	)
 	ctx.traverse_peak_y = ctx.position.y + _launch_apex()

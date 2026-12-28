@@ -411,6 +411,14 @@ that arithmetic does not: weight, anticipation, a hand that actually closes on a
 no MVP-quality degradation and has not been given one**; everything else here is what §8 calls
 rough.
 
+### 12.4 In the Unreal build (ADR-0028)
+
+Clips on a skeleton, chosen from the same two sources: how the body moved, and what it is doing.
+`sv::figure::acting` answers the second for a way over, up or down: which act, and how far through
+it. **The act is sampled by that part and never played by the clock**, so a hand is on the ledge when
+the body is, whatever the wall's height. A climb is counted from the top, one reach every 0.90 m, so
+its last reach always meets the pull-up. It is for drawing only: no rule reads it.
+
 ---
 
 ## 10. Retired clips

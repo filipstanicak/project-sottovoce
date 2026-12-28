@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
+#include "sv/figure.h"
 #include "SvFigure.generated.h"
 
 class USkeletalMeshComponent;
@@ -17,6 +18,8 @@ public:
 	/// The folder under /Game/Cast, in small letters.
 	void Wear(const FString& Who);
 	void SetPace(double MetresPerSecond);
+	/// What it does with its hands and feet, and how far through it is.
+	void SetAct(sv::figure::Act Act, double Part);
 
 private:
 	void StandIn();

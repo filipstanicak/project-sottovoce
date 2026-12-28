@@ -427,7 +427,13 @@ player's press; only `resolve()` spends it.
 | Lateral | `TUN-TRAVERSE-MAGNET-RADIUS` 0.6 m | — | Not being aligned with the ledge |
 | Gap facing | `TUN-TRAVERSE-GAP-ALIGN-ARC` ±20° | — | Not facing exactly across the gap |
 
-**Combined ~0.45 s.** Enormous by action-game standards, and correct: a missed ledge must be a
+**THE LATE HALF HAS NEVER WORKED, FOUND 2026-12-28.** A grab needs the ledge in reach on the very
+step of the press, and a ledge in reach fills the window again on that same step: the counter can
+never be what refuses, and nothing remembers a ledge that is gone. Found by a fault planted in the
+Unreal core that no case could tell from the rule. What forgives lateness today is the radius alone.
+Owner decision 21.
+
+**Combined ~0.45 s, as designed.** Enormous by action-game standards, and correct: a missed ledge must be a
 *decision* error, never a *timing* error.
 
 > The tick counts are `Tuning.step_ticks()` at 60 Hz, not `Tuning.ticks()` at the 30 Hz net

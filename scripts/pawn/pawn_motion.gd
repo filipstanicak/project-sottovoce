@@ -72,6 +72,11 @@ static func apply(
 		body.global_position = ctx.position
 		body.velocity = Vector3.ZERO
 		return
+	if body.global_position != ctx.position:
+		# The step that ends a vault, a climb or a drop puts the pawn on its target and
+		# hands it back to the physics. Without this the body moved on from the step
+		# BEFORE, so every one of them ended short: 9 cm above the street after a fall.
+		body.global_position = ctx.position
 	body.velocity = ctx.velocity
 	if not ctx.grounded or not body.is_on_floor():
 		body.velocity.y -= Tuning.gravity * delta

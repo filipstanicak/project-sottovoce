@@ -8,6 +8,8 @@
 #include "SvFigure.h"
 #include "SvSpace.h"
 #include "sv/camera_arm.h"
+#include "sv/figure.h"
+#include "sv/traversal.h"
 #include "sv/vetraio.gen.h"
 
 namespace
@@ -55,9 +57,13 @@ void ASvPawn::StandAt(sv::Vec3 Feet)
 void ASvPawn::Step(const sv::Command& Command)
 {
 	Before = Now;
+	Now.probe = sv::traversal::look(Now, sv::vetraio::kSolid, Tuning.movement);
 	sv::gait::step(Now, Command, StepSeconds(), Tuning);
 	Now.yaw = sv::gait::facing(Now, Command);
-	SvBody::Move(*GetWorld(), Now, StepSeconds());
+	if (!sv::traversal::drives_position(Now.state))
+	{
+		SvBody::Move(*GetWorld(), Now, StepSeconds());
+	}
 	Last = Command;
 }
 
@@ -105,9 +111,12 @@ void ASvPawn::Tick(float DeltaSeconds)
 void ASvPawn::Draw(double Part, double DeltaSeconds)
 {
 	const sv::Vec3 Feet = Between(Before.position, Now.position, Part);
-	const double Turn = Before.yaw + FMath::FindDeltaAngleRadians(Before.yaw, Now.yaw) * Part;
+	const sv::figure::Acting Was = sv::figure::acting(Before, Tuning);
+	const sv::figure::Acting Is = sv::figure::acting(Now, Tuning);
+	const double Turn = Was.yaw + FMath::FindDeltaAngleRadians(Was.yaw, Is.yaw) * Part;
 	SetActorLocationAndRotation(SvSpace::ToUnreal(Feet), SvSpace::FigureTurn(Turn));
 	Figure->SetPace(FMath::Sqrt(FMath::Square(double(Now.velocity.x)) + FMath::Square(double(Now.velocity.z))));
+	Figure->SetAct(Is.act, Is.part);
 	PlaceCamera(Feet, DeltaSeconds);
 	Figure->SetVisibility(Arm > ShowFrom, true);
 }

@@ -10,6 +10,7 @@
 ## that differed only in how it was written down would accuse the wrong build.
 extends Node
 
+const MAP := "res://scenes/map/map_vetraio_collision.tscn"
 const OUT := "res://unreal/Tests/golden/core.txt"
 const SEED := 20261228
 const SECTIONS: Array[String] = [
@@ -35,6 +36,13 @@ var _lines: PackedStringArray = []
 
 
 func _ready() -> void:
+	# Rays see the map's walls one physics step after they were added.
+	var map := (load(MAP) as PackedScene).instantiate()
+	add_child(map)
+	var over := ParityCasesTraversal.new(_rng, _say)
+	over.build_yard(self)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	_rng.seed = SEED
 	_tunables()
 	_compass()
@@ -46,6 +54,9 @@ func _ready() -> void:
 	var machine := PawnStateMachine.new()
 	add_child(machine)
 	ParityCasesGait.new(_rng, _say).write(machine)
+	var probes := TraversalProbes.new()
+	add_child(probes)
+	over.write(machine, probes, map)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT.get_base_dir()))
 	var file := FileAccess.open(OUT, FileAccess.WRITE)
 	if file == null:

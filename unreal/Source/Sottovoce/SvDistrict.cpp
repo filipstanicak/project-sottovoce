@@ -52,7 +52,7 @@ void ASvDistrict::BeginPlay()
 	{
 		LightTheBoxes();
 	}
-	for (const sv::vetraio::Box& Solid : sv::vetraio::kSolid)
+	for (const sv::Box& Solid : sv::vetraio::kSolid)
 	{
 		UBoxComponent* Box = NewObject<UBoxComponent>(this);
 		Box->SetupAttachment(RootComponent);

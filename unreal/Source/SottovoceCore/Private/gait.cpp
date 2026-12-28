@@ -4,6 +4,7 @@
 
 #include "sv/camera_arm.h"
 #include "sv/ticks.h"
+#include "sv/traversal.h"
 
 namespace sv {
 namespace {
@@ -59,19 +60,29 @@ PawnState next(PawnState state, const Command& c) {
 	}
 }
 
+void enter(Pawn& pawn, PawnState state) {
+	pawn.state = state;
+	pawn.state_timer = 0;
+	if (traversal::drives_position(state)) pawn.velocity = {};
+	if (state == PawnState::Drop) pawn.grounded = false;
+}
+
 }  // namespace
 
 namespace gait {
 
 void step(Pawn& pawn, const Command& command, double dt, const Tuning& t) {
-	const bool pressed = command.has(buttons::kTraverse) && (pawn.held_buttons & buttons::kTraverse) == 0;
-	pawn.held_buttons = command.buttons;
-	accelerate(pawn, command, dt, t.movement);
-	if (pressed && pawn.grounded) {
-		const bool committed = pawn.state == PawnState::Run || pawn.state == PawnState::Sprint;
-		pawn.velocity.y = float(committed ? t.movement.hop_committed : t.movement.hop_standing);
+	++pawn.state_timer;
+	traversal::tick(pawn, command, t);
+	PawnState to = pawn.state;
+	if (traversal::drives_position(pawn.state)) {
+		to = traversal::follow(pawn, command, t);
+	} else {
+		accelerate(pawn, command, dt, t.movement);
+		to = traversal::resolve(pawn, t);
+		if (to == pawn.state) to = next(pawn.state, command);
 	}
-	pawn.state = next(pawn.state, command);
+	if (to != pawn.state) enter(pawn, to);
 }
 
 double facing(const Pawn& pawn, const Command& command) {
@@ -85,6 +96,8 @@ double wanted_fov(PawnState state, bool scanning, bool motion_reduction, const C
 	if (motion_reduction) return t.fov_motion_reduced;
 	switch (state) {
 		case PawnState::BlendWalk: return t.fov_blend;
+		case PawnState::Climb: return t.fov_climb;
+		case PawnState::Drop:
 		case PawnState::Run: return t.fov_run;
 		case PawnState::Sprint: return t.fov_sprint;
 		default: return t.fov_stroll;

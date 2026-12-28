@@ -105,7 +105,7 @@ static func stagger_ticks(ctx: PawnContext) -> int:
 
 ## Where the pawn is at `t` through the flight, 0 to 1.
 ##
-## Horizontal travel is linear; the height follows a ballistic curve. A gap jump
+## A leap travels evenly; the height follows a ballistic curve. A gap jump
 ## rises to `traverse_peak_y` first and falls after, which is what makes it read
 ## as a jump rather than as a step off a kerb.
 static func position_at(ctx: PawnContext, t: float) -> Vector3:
@@ -114,7 +114,14 @@ static func position_at(ctx: PawnContext, t: float) -> Vector3:
 	var rise := maxf(ctx.traverse_peak_y - ctx.traverse_start.y, 0.0)
 	if rise <= 0.0:
 		# A plain fall: no launch, so the descent accelerates from rest.
+		# **OUT OVER THE EDGE FIRST, THEN DOWN.** Spread over the whole fall, the step out
+		# led down through the roof and the wall under it.
 		var drop := ctx.traverse_start.y - ctx.traverse_target.y
+		var aside := ctx.traverse_target.x - ctx.traverse_start.x
+		var ahead := ctx.traverse_target.z - ctx.traverse_start.z
+		var over := sqrt(aside * aside + ahead * ahead)
+		var out := minf(clamped * (over + maxf(drop, 0.0)) / maxf(over, 0.001), 1.0)
+		flat = ctx.traverse_start.lerp(ctx.traverse_target, out)
 		return Vector3(flat.x, ctx.traverse_start.y - drop * clamped * clamped, flat.z)
 	# A launch: up and over. Zero at both ends, so the pawn lands on the plan.
 	return Vector3(flat.x, flat.y + rise * sin(clamped * PI), flat.z)

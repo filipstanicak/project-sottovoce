@@ -552,6 +552,8 @@ Evaluated in this order. **First match wins.** This ordering is normative and is
 | Traverse input buffer | `TUN-TRAVERSE-INPUT-BUFFER` | 0.20 s | Pressing traverse *early* — before the obstacle is in probe range. |
 | Gap-jump auto-align | `TUN-TRAVERSE-GAP-ALIGN-ARC` | ±20° | Not facing exactly across the gap. |
 
+*The late 0.25 s is designed and does not work yet: TDD-06 §4.3, owner decision 21.*
+
 **Combined, a player has a ~0.45 s window (0.20 s early + 0.25 s late) around any traverse
 opportunity.** That is enormous by action-game standards, and it is correct: the player's
 attention should be on the *crowd*, not on their own footwork.
