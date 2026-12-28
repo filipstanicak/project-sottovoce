@@ -11,6 +11,19 @@ namespace {
 Vec3 up(double by) { return {0.0f, float(by), 0.0f}; }
 Vec3 between(Vec3 a, Vec3 b, double part) { return a + (b - a) * float(part); }
 
+/// Up the face and then onto the top: the straight line runs inside the wall.
+Vec3 up_then_over(Vec3 from, Vec3 to, double part) {
+	const double rise = double(to.y) - from.y;
+	if (rise <= 0.0) return between(from, to, part);
+	const double aside = double(to.x) - from.x;
+	const double ahead = double(to.z) - from.z;
+	const double over = std::sqrt(aside * aside + ahead * ahead);
+	const double done = part * (rise + over);
+	if (done < rise) return {from.x, float(from.y + done), from.z};
+	const Vec3 onto = between(from, to, (done - rise) / std::max(over, 0.001));
+	return {onto.x, to.y, onto.z};
+}
+
 int at_least_one(double seconds, const Tuning& t) { return std::max(step_ticks(seconds, t), 1); }
 
 Manoeuvre over_the_edge(const Probe& p, const MovementTuning& m) {
@@ -87,6 +100,10 @@ PawnState vault(Pawn& pawn, const Tuning& t) {
 	const int ticks = step_ticks(low ? t.movement.vault_duration : t.movement.mantle_duration, t);
 	if (ticks <= 0 || pawn.state_timer >= ticks) return arrive(pawn);
 	const double part = double(pawn.state_timer) / ticks;
+	if (!low) {
+		pawn.position = up_then_over(pawn.way_from, pawn.way_to, part);
+		return PawnState::Vault;
+	}
 	const Vec3 line = between(pawn.way_from, pawn.way_to, part);
 	const double rise = std::max(pawn.peak_y - std::max(pawn.way_from.y, pawn.way_to.y), 0.0);
 	pawn.position = {line.x, float(line.y + rise * std::sin(part * kPi)), line.z};
@@ -106,7 +123,7 @@ PawnState climb(Pawn& pawn, const Command& c, const Tuning& t) {
 	const double rise = std::abs(double(pawn.way_to.y) - pawn.way_from.y);
 	const int ticks = at_least_one(rise / std::max(double(t.movement.climb), 0.001), t);
 	if (pawn.state_timer >= ticks) return arrive(pawn);
-	pawn.position = between(pawn.way_from, pawn.way_to, double(pawn.state_timer) / ticks);
+	pawn.position = up_then_over(pawn.way_from, pawn.way_to, double(pawn.state_timer) / ticks);
 	return PawnState::Climb;
 }
 

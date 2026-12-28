@@ -67,8 +67,26 @@ func step(ctx: PawnContext, input: InputCommand, _delta: float) -> StringName:
 		return PawnStateId.IDLE
 
 	var t := float(ctx.state_timer_ticks) / float(ticks)
-	ctx.position = ctx.traverse_start.lerp(ctx.traverse_target, t)
+	ctx.position = up_then_over(ctx.traverse_start, ctx.traverse_target, t)
 	return STAY
+
+
+## **UP THE FACE, THEN ONTO THE TOP, NEVER THROUGH THE WALL.** The start is in front of the
+## wall and the target on it, so the straight line between them runs inside the wall: the
+## body climbed in there unseen, and whoever let go halfway fell down inside it. At one
+## pace along both legs, so the plan takes exactly as long as it did.
+static func up_then_over(start: Vector3, target: Vector3, t: float) -> Vector3:
+	var rise := target.y - start.y
+	if rise <= 0.0:
+		return start.lerp(target, t)
+	var aside := target.x - start.x
+	var ahead := target.z - start.z
+	var over := sqrt(aside * aside + ahead * ahead)
+	var done := t * (rise + over)
+	if done < rise:
+		return Vector3(start.x, start.y + done, start.z)
+	var onto := start.lerp(target, (done - rise) / maxf(over, 0.001))
+	return Vector3(onto.x, target.y, onto.z)
 
 
 ## Ticks to cover the plan's rise at `TUN-SPEED-CLIMB`.
