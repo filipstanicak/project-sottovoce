@@ -8,6 +8,7 @@
 #include "SvFigure.h"
 #include "SvSpace.h"
 #include "sv/camera_arm.h"
+#include "sv/traversal.h"
 #include "sv/vetraio.gen.h"
 
 namespace
@@ -55,9 +56,13 @@ void ASvPawn::StandAt(sv::Vec3 Feet)
 void ASvPawn::Step(const sv::Command& Command)
 {
 	Before = Now;
+	Now.probe = sv::traversal::look(Now, sv::vetraio::kSolid, Tuning.movement);
 	sv::gait::step(Now, Command, StepSeconds(), Tuning);
 	Now.yaw = sv::gait::facing(Now, Command);
-	SvBody::Move(*GetWorld(), Now, StepSeconds());
+	if (!sv::traversal::drives_position(Now.state))
+	{
+		SvBody::Move(*GetWorld(), Now, StepSeconds());
+	}
 	Last = Command;
 }
 

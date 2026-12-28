@@ -30,5 +30,7 @@ struct Case {
 Answers answer_match(const std::string& what, const Case& c);
 /// A pawn's feet: test_gait.cpp.
 Answers answer_gait(const std::string& what, const Case& c);
+/// Over, up and down, in the district itself: test_traversal.cpp.
+Answers answer_traversal(const std::string& what, const Case& c);
 
 }  // namespace sv_test

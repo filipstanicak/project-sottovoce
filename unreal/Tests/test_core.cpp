@@ -24,6 +24,8 @@ namespace {
 /// Written with nine decimals from the other build's doubles, and pow, sin and atan2 differ
 /// between maths libraries in the last places. Far below anything a rule can feel.
 constexpr double kClose = 2e-6;
+/// A place in the district, met by a ray: single precision a hundred metres out, both sides.
+constexpr double kCloseInTheDistrict = 1e-4;
 
 using namespace sv_test;
 
@@ -113,24 +115,29 @@ Answers answer(const std::string& what, const Case& c) {
 	if (what == "suspicion") return answer_suspicion(c);
 	if (what == "clock") return answer_clock(c);
 	if (what == "deal" || what == "leave" || what == "enter") return answer_ring(what, c);
+	if (what == "yard" || what == "feel" || what == "way") return answer_traversal(what, c);
 	if (what == "walk" || what == "gate" || what == "wire") return answer_gait(what, c);
 	return answer_match(what, c);
 }
 
-bool agrees(const Answers& ours, const std::vector<std::string>& theirs) {
+double close_enough(const std::string& what) {
+	return what == "feel" || what == "way" ? kCloseInTheDistrict : kClose;
+}
+
+bool agrees(const Answers& ours, const std::vector<std::string>& theirs, double close) {
 	if (ours.size() != theirs.size() || ours.empty()) return false;
 	for (std::size_t i = 0; i < ours.size(); ++i) {
-		if (!(std::abs(ours[i] - std::stod(theirs[i])) <= kClose)) return false;
+		if (!(std::abs(ours[i] - std::stod(theirs[i])) <= close)) return false;
 	}
 	return true;
 }
 
 /// A sequence answers after every step, so the first answer that differs says where it went wrong.
-void report(const std::string& line, const Case& c, const Answers& ours) {
+void report(const std::string& line, const Case& c, const Answers& ours, double close) {
 	std::cout << "DIFFERS  " << line.substr(0, 160) << "\n    " << c.answered.size() << " answers there, "
 		<< ours.size() << " here";
 	for (std::size_t i = 0; i < std::min(ours.size(), c.answered.size()); ++i) {
-		if (std::abs(ours[i] - std::stod(c.answered[i])) <= kClose) continue;
+		if (std::abs(ours[i] - std::stod(c.answered[i])) <= close) continue;
 		std::cout << "; first at " << i << ": " << c.answered[i] << " there, " << ours[i] << " here";
 		break;
 	}
@@ -157,9 +164,9 @@ int main(int argc, char** argv) {
 		const Answers ours = answer(what, c);
 		// A ring may honestly be empty; everything else must say something.
 		if (ours.empty() && c.answered.empty()) continue;
-		if (agrees(ours, c.answered)) continue;
+		if (agrees(ours, c.answered, close_enough(what))) continue;
 		if (++wrong > 20) continue;
-		report(line, c, ours);
+		report(line, c, ours, close_enough(what));
 	}
 	for (const auto& [what, count] : judged) std::cout << what << ' ' << count << '\n';
 	// A run over nothing is not a pass: each kind, and as many tunables as the core holds.
@@ -167,7 +174,7 @@ int main(int argc, char** argv) {
 	sv::for_each_tunable(kTuning, [&](const char*, double) { ++held; });
 	const char* kinds[] = {"compass", "press", "deal", "leave", "enter", "suspicion", "clock",
 		"chase", "lock", "warning", "claims", "lockouts", "windows", "bonuses", "spawn", "camera",
-		"rewind", "log", "walk", "gate", "wire"};
+		"rewind", "log", "walk", "gate", "wire", "feel", "way"};
 	for (const char* kind : kinds) {
 		if (judged[kind] == 0) { std::cout << "NOT JUDGED  " << kind << '\n'; ++wrong; }
 	}

@@ -1,12 +1,13 @@
 #include "SvBody.h"
 
+#include "Components/PrimitiveComponent.h"
 #include "Engine/HitResult.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "SvSpace.h"
 
 namespace
 {
-	constexpr double Gravity = 9.8;      // The reference build's project setting.
 	constexpr double Skin = 0.1;         // Centimetres kept from a surface, so a sweep never starts in it.
 	constexpr double SnapDown = 10.0;    // How far a walking pawn is held to the floor below it.
 	const double Walkable = FMath::Cos(FMath::DegreesToRadians(45.0));
@@ -18,6 +19,28 @@ namespace
 		return World.SweepSingleByChannel(Hit, From, To, FQuat::Identity, SvWorldChannel,
 			FCollisionShape::MakeCapsule(SvBody::Radius, SvBody::HalfHeight));
 	}
+
+	/// A planned way may end closer to a wall than a body is wide.
+	void PushOut(const UWorld& World, FVector& At)
+	{
+		const FCollisionShape Body = FCollisionShape::MakeCapsule(SvBody::Radius, SvBody::HalfHeight);
+		for (int32 Turn = 0; Turn < 4; ++Turn)
+		{
+			TArray<FOverlapResult> In;
+			if (!World.OverlapMultiByChannel(In, At, FQuat::Identity, SvWorldChannel, Body))
+			{
+				return;
+			}
+			for (const FOverlapResult& Wall : In)
+			{
+				FMTDResult Out;
+				if (Wall.GetComponent() != nullptr && Wall.GetComponent()->ComputePenetration(Out, Body, At, FQuat::Identity))
+				{
+					At += Out.Direction * (Out.Distance + Skin);
+				}
+			}
+		}
+	}
 }
 
 void SvBody::Move(const UWorld& World, sv::Pawn& Pawn, double Dt)
@@ -25,11 +48,12 @@ void SvBody::Move(const UWorld& World, sv::Pawn& Pawn, double Dt)
 	const FVector Middle(0.0, 0.0, HalfHeight);
 	if (!Pawn.grounded)
 	{
-		Pawn.velocity.y -= float(Gravity * Dt);
+		Pawn.velocity.y -= float(sv::kGravity * Dt);
 	}
 	const bool bRising = Pawn.velocity.y > 0.0f;
 	const bool bWalking = Pawn.grounded && !bRising;
 	FVector At = SvSpace::ToUnreal(Pawn.position) + Middle;
+	PushOut(World, At);
 	FVector Speed = SvSpace::ToUnreal(Pawn.velocity);
 	FVector Left = Speed * Dt;
 	FHitResult Hit;
