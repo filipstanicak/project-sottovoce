@@ -1,0 +1,119 @@
+// THE SCORE: what a kill, a stun and an escape are worth, and who is ahead. GDD-07.
+//
+// Bonuses are judged when a kill BEGINS and paid at its contact frame. The log is the truth and
+// every total is folded from it, so a results screen cannot disagree with the match.
+#pragma once
+
+#include <array>
+#include <map>
+#include <vector>
+
+#include "sv/match_clock.h"
+#include "sv/suspicion_math.h"
+
+namespace sv {
+
+/// The order travels. Append only.
+enum class ScoreKind {
+	Contract, Silent, Patient, Masked, Focus, FromAbove, Blended, LongHunt, Vendetta, Poisoned,
+	Variety, Halfseen, Reckless, Stun, Escape, CloseCall, Death, Count
+};
+
+struct ScoreAward {
+	int tick = 0;
+	ScoreKind kind = ScoreKind::Contract;
+	int actor = 0;
+	int subject = 0;
+	double points = 0.0;
+};
+
+/// One line of the log, its multiplier frozen from its own tick.
+struct ScoreEvent {
+	int tick;
+	ScoreKind kind;
+	int actor;
+	int subject;
+	int group;
+	int points;
+
+	ScoreEvent(const ScoreAward& award, const MatchTuning& rules, int of_group = 0)
+		: tick(award.tick), kind(award.kind), actor(award.actor), subject(award.subject),
+		  group(of_group), points(match_clock::points_of(award.points, award.tick, rules)) {}
+};
+
+/// What was true of a kill as it began.
+struct KillFacts {
+	int tick = 0;
+	int killer = 0;
+	int victim = 0;
+	suspicion::Tier tier = suspicion::Tier::Anonymous;
+	bool patient = false;
+	bool masked = false;
+	int focus_ticks = 0;
+	double height = 0.0;
+	bool blended = false;
+	int hunt_ticks = 0;
+	bool vendetta = false;
+	bool poisoned = false;
+};
+
+namespace score {
+
+using Log = std::vector<ScoreEvent>;
+using Breakdown = std::array<int, std::size_t(ScoreKind::Count)>;
+
+/// The base, exactly one of Silent, Halfseen and Reckless, and whatever else was earned.
+std::vector<ScoreAward> for_kill(const KillFacts& facts, const Tuning& t);
+std::vector<ScoreAward> for_escape(int tick, int prey, int hunter, bool close_call, const ScoringTuning& s);
+double longhunt_points(int hunt_ticks, const Tuning& t);
+
+std::map<int, int> totals(const Log& log);
+Breakdown breakdown(const Log& log, int actor);
+int count_of(const Log& log, int actor, ScoreKind kind);
+
+struct BestKill { int actor; int points; };
+/// A kill is all its bonuses together. The first of equals stands.
+BestKill best_kill(const Log& log);
+
+struct Standing { int slot; int points; int place; };
+/// Equal points share a place, and the next place is skipped.
+std::vector<Standing> standings(const Log& log, const std::vector<int>& slots);
+
+/// Nobody while two share the top, and nobody at zero.
+int sole_leader(const std::map<int, int>& points);
+
+}  // namespace score
+
+/// What each player has been doing, kept tick by tick because a bonus asks about the past.
+class ScoreWindows {
+public:
+	void sample_tier(int peer, suspicion::Tier tier);
+	void sample_speed(int peer, double horizontal, int window_ticks);
+	/// Sight may be lost for `grace_ticks` and the focus still holds.
+	void sample_focus(int peer, bool has_los, int grace_ticks);
+	void break_focus(int peer);
+	void begin_hunt(int peer, int tick) { hunt_from_[peer] = tick; }
+	/// A later lock restarts the hunt: it was found again.
+	void note_lock(int peer, int tick);
+	void note_killed_by(int victim, int killer) { killed_by_[victim] = killer; }
+	void report_death(int peer);
+	void forget(int peer);
+
+	int anonymous_ticks(int peer) const;
+	double peak_speed(int peer) const;
+	int focus_ticks(int peer) const;
+	int hunt_ticks(int peer, int now) const;
+	bool avenges(int killer, int victim) const;
+
+private:
+	struct Speeds { std::vector<float> ring; std::size_t next = 0; };
+	struct Focus { int ticks = 0; int grace = 0; };
+
+	std::map<int, int> anonymous_;
+	std::map<int, Speeds> speeds_;
+	std::map<int, Focus> focus_;
+	std::map<int, int> hunt_from_;
+	std::map<int, int> killed_by_;
+};
+
+}  // namespace sv
