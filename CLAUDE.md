@@ -94,6 +94,8 @@ reference anything in `scripts/presentation/`.
 
 ## Read these before touching that
 
+For any game-development task, load the `router` skill first and follow the skill it points to.
+
 | Touching… | Read first | Then |
 |---|---|---|
 | Suspicion, blending, tiers | `docs/10_gdd/03_social_stealth.md` §3–4 | `docs/20_tdd/07_suspicion_and_detection.md` |
