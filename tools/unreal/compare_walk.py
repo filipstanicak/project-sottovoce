@@ -2,7 +2,8 @@
 import math
 import sys
 
-# A capsule leaves a wall a step sooner or later by its skin, and a step at a sprint is 0.103 m.
+# Out of a corner, where it touches two walls at once, Godot's body starts one step later than ours.
+# The next turn makes that lead a distance that stays, and a step at a sprint is 0.103 m.
 ALLOWED = 0.105
 
 
