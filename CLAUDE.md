@@ -45,8 +45,8 @@ Violating one of these is a blocker, not a discussion.
 
 | | |
 |---|---|
-| Engine | **Godot 4.7.1 stable**, Forward+ renderer. Version pinned in `.godot-version` |
-| Language | **GDScript**. C# only for a *profiled* hotspot, with an ADR |
+| Engine | **Moving to Unreal Engine 5.9** (ADR-0028); state and order in `docs/40_backlog/UNREAL_MIGRATION.md`. **What runs is still Godot 4.7.1 stable**, Forward+, pinned in `.godot-version`: the reference, repairs only |
+| Language | **C++20** under `unreal/`, and no rule in a Blueprint. **GDScript** in the Godot build |
 | Networking | Godot high-level multiplayer, `ENetMultiplayerPeer`, dedicated headless server, **server-authoritative** |
 | Netcode | Server tick **30 Hz**; client input **60 Hz**; prediction for the **local pawn only**; snapshot interpolation **100 ms** for remotes; lag compensation **100–200 ms** for kill/stun only |
 | Persistence | **None.** `IProfileStore` is stubbed |
@@ -70,6 +70,7 @@ scripts/debug/         Stripped from release.
 data/tuning/default/   THE gameplay values. Every number lives here.
 data/strings/en.csv    THE string table. No user-facing literal anywhere else.
 test/arch/             Architecture guards. Do not delete these.
+unreal/                THE UNREAL BUILD. Source/SottovoceCore is pure C++: no Unreal header, metres, y up.
 docs/                  The corpus. Start at docs/README.md.
 ```
 
@@ -136,6 +137,11 @@ godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test/unit -ginclude_subd
 # Lint and format
 gdlint scripts/ test/ tools/
 gdformat --check scripts/ test/ tools/
+
+# The Unreal build's rule core against the Godot build (ADR-0028): record, then compare.
+# The second needs no Unreal: g++, or CXX=cl from a developer prompt.
+godot --headless --path . res://tools/parity_export.tscn
+.ci/test_unreal_core.sh
 
 # Import (what CI does first)
 godot --headless --editor --quit-after 200
@@ -285,6 +291,10 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-28 — the game moves to Unreal 5.9 (owner decision 20, ADR-0028).** Rule by rule into a
+  C++ core without a line of Unreal in it, each held to what the Godot build answers: compass, kill,
+  stun, contract ring, suspicion and clock agree on 3 561 cases. **Godot stays the playable build and
+  gets repairs only.** No Unreal C++ builds here yet: 5.9 bans the installed MSVC 14.51.
 - **2026-12-28 — the rules were reviewed whole (owner decision 19, ADR-0027).** Figures may be files
   under CC0 or CC BY 4.0, at three distances; the 60 % balance target is dropped until several humans
   have played; wordless voices for filler townsfolk only; the integration budget is 220 s and fails
@@ -419,6 +429,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 16 | Cinderfall as a pure escape or the reference's | **Settled 2026-09-25: the reference's**, ADR-0023 | — |
 | 17 | Kill feed, names in the HUD, own placement | **Settled 2026-09-25: as the reference**, ADR-0024 | — |
 | 18 | Art before the playtest, and by what means | **Settled 2026-11-16: now, and procedurally** (ADR-0026). Files under CC0 or CC BY 4.0 since ADR-0027 | — |
+| 20 | Unreal instead of Godot | **Settled 2026-12-28: Unreal 5.9**, ADR-0028. Open: installing MSVC 14.50, and where MetaHuman files live while this repository is public (UNREAL_MIGRATION §5) | install it; a private repository for content |
 | 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.

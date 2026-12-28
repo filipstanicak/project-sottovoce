@@ -1,0 +1,11 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+*.slnx
+*.vsconfig
+Tests/build/
+# Recorded afresh from the Godot build by tools/parity_export.tscn, so it cannot go stale.
+Tests/golden/
