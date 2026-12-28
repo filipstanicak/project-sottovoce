@@ -109,7 +109,17 @@ void ASvWalkProbe::PressKeys(APlayerController& Player, const ASvPawn& Pawn)
 		{TEXT("mouse 100 right: yaw -0.22"), EKeys::MouseY, IE_Axis, 100.0f},
 		{TEXT("mouse 100 up: pitch 0.22"), EKeys::LeftControl, IE_Pressed, 1.0f},
 		{TEXT("control: blend-walks"), EKeys::SpaceBar, IE_Pressed, 1.0f},
-		{TEXT("space: hopped and landed"), EKeys::W, IE_Released, 0.0f},
+		{TEXT("space: hopped and landed"), EKeys::LeftControl, IE_Released, 0.0f},
+		{TEXT("control let go: walks"), EKeys::W, IE_Released, 0.0f},
+		{TEXT("W let go: stands"), EKeys::Gamepad_LeftY, IE_Axis, 1.0f},
+		{TEXT("pad stick full: walks"), EKeys::Gamepad_LeftY, IE_Axis, 0.25f},
+		{TEXT("pad stick a little: blend"), EKeys::Gamepad_LeftY, IE_Axis, 0.0f},
+		{TEXT("pad stick home: stands"), EKeys::Gamepad_RightX, IE_Axis, 1.0f},
+		{TEXT("pad right stick: turns"), EKeys::Gamepad_RightX, IE_Axis, 0.0f},
+		{TEXT("pad right stick home"), EKeys::Escape, IE_Pressed, 1.0f},
+		{TEXT("escape: mouse free"), EKeys::MouseX, IE_Axis, 100.0f},
+		{TEXT("free mouse: same yaw"), EKeys::LeftMouseButton, IE_Pressed, 1.0f},
+		{TEXT("click: mouse held"), EKeys::W, IE_Released, 0.0f},
 	};
 	if (Seconds < Next + 1.0)
 	{
@@ -118,7 +128,7 @@ void ASvWalkProbe::PressKeys(APlayerController& Player, const ASvPawn& Pawn)
 	const sv::Pawn& S = Pawn.State();
 	const double Speed = FMath::Sqrt(FMath::Square(double(S.velocity.x)) + FMath::Square(double(S.velocity.z)));
 	const sv::Command& Hand = Pawn.LastCommand();
-	UE_LOG(LogTemp, Display, TEXT("SVHANDS %-28s state %d, %.2f m/s, yaw %.3f, pitch %.3f"), Presses[Next].Says, int(S.state), Speed, Hand.look_yaw, Hand.look_pitch);
+	UE_LOG(LogTemp, Display, TEXT("SVHANDS %-28s state %d, %.2f m/s, yaw %.3f, pitch %.3f, mouse %s"), Presses[Next].Says, int(S.state), Speed, Hand.look_yaw, Hand.look_pitch, Player.bShowMouseCursor ? TEXT("free") : TEXT("held"));
 	const FPress& Press = Presses[Next];
 	Player.InputKey(FInputKeyEventArgs(nullptr, INPUTDEVICEID_NONE, Press.Key, Press.Event, Press.Amount, false, 0));
 	if (++Next == UE_ARRAY_COUNT(Presses))
