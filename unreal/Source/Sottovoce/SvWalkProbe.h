@@ -27,6 +27,8 @@ public:
 
 private:
 	void Read();
+	/// Every so many seconds, into `Folder`.
+	void Photograph(const FString& Folder);
 	/// The next command, after standing the pawn where the list says a new walk begins.
 	sv::Command Ask(class ASvPawn& Pawn);
 	/// The way from a key to a step, which a scripted walk goes round.

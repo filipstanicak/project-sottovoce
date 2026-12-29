@@ -6,6 +6,6 @@ public class Sottovoce : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "SottovoceCore" });
-		PrivateDependencyModuleNames.AddRange(new[] { "AnimationCore", "AssetRegistry", "EngineSettings" });
+		PrivateDependencyModuleNames.AddRange(new[] { "AnimationCore", "AssetRegistry", "EngineSettings", "Slate", "SlateCore" });
 	}
 }

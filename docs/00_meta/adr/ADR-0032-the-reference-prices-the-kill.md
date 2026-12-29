@@ -11,7 +11,7 @@ supersedes: none
 
 # ADR-0032 — Every bonus the reference pays, at the reference's price
 
-- **Status:** accepted, and built in the Unreal core. **No match runs there yet, so nobody has earned one.**
+- **Status:** accepted, and built in the Unreal core. Earned there since ADR-0033.
 - **Date:** 2026-12-29
 - **Deciders:** owner, decision 25: *"…jede einzelne Dokumentation … anschaust und alles was es gibt, und das
   Spiel danach anpasst, von Punktesystem, zu UI, zu Menü"*.

@@ -5,7 +5,7 @@
 #include "SvGameMode.generated.h"
 
 /// Puts the district's solid shapes into whatever level was opened, and a pawn on a spawn point.
-/// THE MATCH IS NOT HERE YET: phases, contracts and the rest come with step 6 (UNREAL_MIGRATION).
+/// The menus and a match on this machine are ASvHud and ASvMatch; the one over a network is step 6.
 UCLASS()
 class ASvGameMode : public AGameModeBase
 {

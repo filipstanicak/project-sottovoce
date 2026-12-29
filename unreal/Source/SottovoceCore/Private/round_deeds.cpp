@@ -1,0 +1,220 @@
+// Of a Round: the blow, the stun, and what they come to.
+#include <algorithm>
+#include <cmath>
+
+#include "sv/compass_math.h"
+#include "sv/round.h"
+#include "sv/ticks.h"
+
+namespace sv {
+namespace {
+
+/// From one middle to the other, as the two clips of it were made.
+constexpr float kArmsLength = 0.72f;
+
+/// How long after the press the blow is told.
+int lands_after(const Tuning& t) { return net_ticks(t.combat.kill_corpse_spawn_delay, t); }
+
+}  // namespace
+
+/// Everybody who can be reached for, as each of them stands and looks now.
+RewoundWorld Round::world() const {
+	RewoundWorld seen;
+	for (const Player& p : players_) {
+		if (!living(p.body.id)) continue;
+		seen.figures.push_back({p.body.id, p.body.at, float(p.body.id == kYou ? p.look : p.body.yaw)});
+	}
+	return seen;
+}
+
+int Round::in_reach_of(int id) const {
+	const Player& p = player(id);
+	const double eye = id == kYou ? p.look : p.body.yaw;
+	int nearest = kNobody;
+	float least = sv::kInf;
+	const auto weigh = [&](const Figure& one) {
+		const float far = one.at.distance_to(p.body.at);
+		if (one.id == id || one.doing == Doing::Dies || one.doing == Doing::Away || far >= least) return;
+		if (!kill::in_reach(p.body.at, one.at, tuning_.combat) || !kill::within_cone(p.body.at, eye, one.at, tuning_.combat)) return;
+		if (!sees(p.body.at, one.at)) return;
+		least = far;
+		nearest = one.id;
+	};
+	for (const Player& other : players_) weigh(other.body);
+	for (const Figure& one : crowd_.people()) weigh(one);
+	return nearest;
+}
+
+bool Round::stun_ready(int id) const { return free(id) && in_reach_of(id) != kNobody; }
+
+void Round::press_kill(int killer) {
+	Player& p = at(killer);
+	if (!free(killer) || clock_ < p.next_press || p.contract == kNobody) return;
+	const int aimed = in_reach_of(killer);
+	if (aimed == kNobody) return;
+	if (aimed != p.contract && aimed < kFirstCivilian) {
+		// Another player: not the contract, and the street has seen the hand go up.
+		p.heat.value = std::min(p.heat.value + tuning_.suspicion.gain_failed_kill, tuning_.suspicion.max_value);
+		p.next_press = clock_ + net_ticks(tuning_.combat.kill_contest_stagger, tuning_);
+		say(Happened::Missed, killer, aimed);
+		return;
+	}
+	if (aimed == p.contract && lockouts_.protection_remaining(aimed, clock_) > 0) return;
+	begin(killer, aimed);
+}
+
+KillFacts Round::facts_of(int killer, int victim) const {
+	const Player& p = player(killer);
+	const Player& prey = player(victim);
+	KillFacts f;
+	f.tick = clock_;
+	f.killer = killer;
+	f.victim = victim;
+	f.tier = p.tier;
+	f.patient = windows_.peak_speed(killer) <= tuning_.scoring.patient_speed;
+	f.focus_ticks = windows_.focus_ticks(killer);
+	f.height = double(p.body.at.y) - prey.body.at.y;
+	f.blended = clock_ - p.last_blended <= net_ticks(tuning_.suspicion.blend_score_grace, tuning_);
+	f.hunt_ticks = windows_.hunt_ticks(killer, clock_);
+	f.vendetta = windows_.avenges(killer, victim);
+	f.first_blood = score::nobody_has_killed(log_);
+	f.acrobatic = p.airborne;
+	f.grounded = prey.body.doing == Doing::Stunned || prey.body.doing == Doing::Chokes;
+	f.masked = p.own_face >= 0;
+	f.since_escape = windows_.since_escape(killer, clock_);
+	if (living(prey.contract)) f.prey = compass::distance_to(prey.body.at, player(prey.contract).body.at);
+	return f;
+}
+
+/// They turn to each other, and the one who strikes takes the step that is missing or too much, so
+/// no blade is drawn through air and nobody stands in anybody.
+void Round::step_to(Figure& striker, Figure& struck) {
+	const Vec3 way = {struck.at.x - striker.at.x, 0.0f, struck.at.z - striker.at.z};
+	const float far = std::max(way.length(), 0.01f);
+	striker.turns_to = std::atan2(double(way.x), double(way.z));
+	struck.turns_to = std::remainder(striker.turns_to + kTau * 0.5, kTau);
+	struck.steps_to = struck.at;
+	const Vec3 there = striker.at + way * ((far - kArmsLength) / far);
+	const bool level = std::abs(struck.at.y - striker.at.y) < 0.4f;
+	striker.steps_to = level && (far > kArmsLength || streets_.open(there)) ? there : striker.at;
+}
+
+void Round::begin(int killer, int victim) {
+	Player& p = at(killer);
+	Figure* const dies = victim < kFirstCivilian ? &at(victim).body : crowd_.find(victim);
+	const KillFacts facts = victim < kFirstCivilian ? facts_of(killer, victim) : KillFacts{};
+	if (tuning_.secondface.break_on_kill) take_off(p);
+	Blow blow{facts, victim, clock_ + lands_after(tuning_)};
+	step_to(p.body, *dies);
+	p.body.pace = dies->pace = 0.0;
+	p.body.doing = Doing::Kills;
+	dies->doing = Doing::Dies;
+	p.body.since = dies->since = age_;
+	dies->victim = killer;
+	p.feet.stop();
+	blows_[killer] = blow;
+}
+
+void Round::land(int killer, Blow& blow) {
+	blow.done = true;
+	crowd_.startle(player(killer).body.at, age_, tuning_.crowd.startle_radius_violence);
+	if (blow.victim >= kFirstCivilian) return land_on_a_civilian(killer, blow.victim);
+	Player& dead = at(blow.victim);
+	pay(score::for_kill(blow.facts, tuning_));
+	pay({{clock_, ScoreKind::Death, blow.victim, killer, 0.0}});
+	windows_.note_killed_by(blow.victim, killer);
+	windows_.report_death(blow.victim);
+	say(Happened::Killed, killer, blow.victim);
+	pursuit_.close(killer);
+	pursuit_.close(blow.victim);
+	ring_.remove(blow.victim);
+	dead.contract = kNobody;
+	dead.comes_back = clock_ + net_ticks(tuning_.contract.respawn_delay, tuning_);
+	Player& p = at(killer);
+	p.heat.value = std::min(p.heat.value + tuning_.suspicion.gain_witnessed_kill, tuning_.suspicion.max_value);
+}
+
+/// The wrong one. It costs the contract, and pays whoever wore that face and stood by (ADR-0025).
+void Round::land_on_a_civilian(int killer, int victim) {
+	Player& p = at(killer);
+	const int prey = p.contract;
+	p.heat.value = std::min(p.heat.value + tuning_.suspicion.gain_failed_kill, tuning_.suspicion.max_value);
+	say(Happened::KilledCivilian, killer, victim);
+	if (prey == kNobody) return;
+	const Figure& double_ = *crowd_.find(victim);
+	if (double_.face == dealt_face(prey) && living(prey)) {
+		pay(score::for_lure(clock_, prey, killer, double_.at.distance_to(player(prey).body.at), tuning_.scoring));
+	}
+	say(Happened::ContractLost, killer, prey);
+	lose_contract(killer, prey);
+}
+
+void Round::press_stun(int stunner) {
+	Player& p = at(stunner);
+	if (!free(stunner) || clock_ < p.next_press) return;
+	std::vector<int> others;
+	for (const Player& other : players_) {
+		if (other.body.id != stunner && living(other.body.id)) others.push_back(other.body.id);
+	}
+	const int hunter = hunter_of(stunner);
+	const int aimed = in_reach_of(stunner);
+	const stun::Ruling ruling = stun::resolve(world(), stunner, hunter, others, tuning_.combat);
+	p.body.doing = Doing::Stuns;
+	p.body.since = age_;
+	p.body.steps_to = p.body.at;
+	p.body.turns_to = p.body.yaw;
+	p.next_press = clock_ + net_ticks(tuning_.combat.stun_cooldown, tuning_);
+	// Every miss costs the same and looks the same, whoever stood there.
+	if (ruling.verdict != stun::Verdict::Allowed || (aimed != hunter && aimed != kNobody)) {
+		p.next_press = clock_ + net_ticks(tuning_.combat.stun_cooldown + tuning_.combat.stun_invalid_stagger, tuning_);
+		p.heat.value = std::min(p.heat.value + tuning_.combat.stun_invalid_suspicion, tuning_.suspicion.max_value);
+		say(Happened::Missed, stunner, kNobody);
+		return;
+	}
+	Player& down = at(hunter);
+	// A blow that has begun is not taken back (ADR-0013).
+	if (down.body.doing == Doing::Kills) return;
+	down.body.doing = Doing::Stunned;
+	down.body.since = age_;
+	step_to(p.body, down.body);
+	down.body.pace = 0.0;
+	down.feet.stop();
+	pay({{clock_, ScoreKind::Stun, stunner, hunter, tuning_.scoring.stun}});
+	say(Happened::Stunned, stunner, hunter);
+	lose_contract(hunter, stunner);
+}
+
+void Round::finish_deeds() {
+	for (auto& [killer, blow] : blows_) {
+		Figure* const civilian = crowd_.find(blow.victim);
+		if (civilian != nullptr && civilian->doing == Doing::Dies) step_up(*civilian, age_ - civilian->since, tuning_);
+		if (!blow.done && clock_ >= blow.lands) land(killer, blow);
+	}
+	const auto over = [&](const Figure& one, double seconds) { return age_ - one.since >= net_ticks(seconds, tuning_); };
+	const CombatTuning& c = tuning_.combat;
+	for (Player& p : players_) {
+		Figure& body = p.body;
+		// Whoever has hands is carried by the pawn, and only turned here.
+		const Vec3 stands = body.at;
+		if (body.doing != Doing::Moves) step_up(body, age_ - body.since, tuning_);
+		if (body.id == kYou && !plays_itself) body.at = stands;
+		if ((body.doing == Doing::Kills && over(body, c.kill_anim_duration)) || (body.doing == Doing::Stuns && over(body, c.stun_anim_duration))
+			|| (body.doing == Doing::Stunned && over(body, c.stun_freeze))) {
+			body.doing = Doing::Moves;
+		}
+	}
+}
+
+void Round::pay(const std::vector<ScoreAward>& awards) {
+	if (awards.empty()) return;
+	++groups_;
+	const int actor = awards.front().actor;
+	for (const ScoreAward& award : awards) log_.emplace_back(award, tuning_.match, groups_);
+	for (const ScoreAward& award : score::for_variety(log_, actor, clock_, tuning_.scoring)) log_.emplace_back(award, tuning_.match, groups_);
+	const int leads = score::sole_leader(score::totals(log_));
+	if (leads == leader_ || leads == kNobody) return;
+	leader_ = leads;
+	say(Happened::TookTheLead, leads);
+}
+
+}  // namespace sv

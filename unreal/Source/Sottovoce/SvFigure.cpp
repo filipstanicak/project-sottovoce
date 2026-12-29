@@ -8,7 +8,16 @@
 #include "Engine/StaticMesh.h"
 #include "SvFigureAnim.h"
 
-void USvFigure::Wear(const FString& Who)
+namespace
+{
+	/// Metres from which the plainer meshes do, and how far one has to come back for the better one.
+	constexpr double PlainFrom[] = {14.0, 34.0};
+	constexpr double ComesBack = 1.5;
+
+	int32 PlainnessOf(const FString& Mesh) { return Mesh.EndsWith(TEXT("_L1")) ? 1 : Mesh.EndsWith(TEXT("_L2")) ? 2 : 0; }
+}
+
+void USvFigure::Wear(const FString& Who, bool bOfTheStreet)
 {
 	TArray<FAssetData> Found;
 	const FAssetRegistryModule& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
@@ -22,13 +31,9 @@ void USvFigure::Wear(const FString& Who)
 	for (const FAssetData& Asset : Found)
 	{
 		const FString Name = Asset.AssetName.ToString();
-		if (Asset.IsInstanceOf<USkeletalMesh>())
+		if (Asset.IsInstanceOf<USkeletalMesh>() && (bOfTheStreet || PlainnessOf(Name) == 0))
 		{
-			// The plainer ones are for a distance.
-			if (!Name.EndsWith(TEXT("_L1")) && !Name.EndsWith(TEXT("_L2")))
-			{
-				Meshes.Add(Cast<USkeletalMesh>(Asset.GetAsset()));
-			}
+			Meshes.Add(Cast<USkeletalMesh>(Asset.GetAsset()));
 		}
 		else if (Asset.IsInstanceOf<UAnimSequence>())
 		{
@@ -41,29 +46,76 @@ void USvFigure::Wear(const FString& Who)
 		StandIn();
 		return;
 	}
+	// A full one leads.
+	Meshes.StableSort([](const USkeletalMesh& A, const USkeletalMesh& B) { return PlainnessOf(A.GetName()) < PlainnessOf(B.GetName()); });
 	for (USkeletalMesh* Mesh : Meshes)
 	{
-		USkeletalMeshComponent* Part = NewObject<USkeletalMeshComponent>(GetOwner());
-		Part->SetupAttachment(this);
-		Part->SetSkeletalMeshAsset(Mesh);
-		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		if (Parts.IsEmpty())
-		{
-			Part->SetAnimInstanceClass(USvFigureAnim::StaticClass());
-		}
-		else
-		{
-			// One skeleton moves, and the face and the clothes go with it.
-			Part->SetLeaderPoseComponent(Parts[0]);
-		}
-		// Seen or not: a foot that stands must be known to stand.
-		Part->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
-		Part->RegisterComponent();
-		Parts.Add(Part);
+		PutOn(Mesh, PlainnessOf(Mesh->GetName()));
 		if (Parts.Num() == 1)
 		{
 			Anim()->Wear(Clips);
 		}
+	}
+}
+
+void USvFigure::TakeOff()
+{
+	for (USkeletalMeshComponent* Part : Parts)
+	{
+		Part->DestroyComponent();
+	}
+	Parts.Reset();
+	Plain.Reset();
+	Shown = 0;
+	if (Capsule != nullptr)
+	{
+		Capsule->DestroyComponent();
+		Capsule = nullptr;
+	}
+}
+
+void USvFigure::PutOn(USkeletalMesh* Mesh, int32 Plainness)
+{
+	USkeletalMeshComponent* Part = NewObject<USkeletalMeshComponent>(GetOwner());
+	Part->SetupAttachment(this);
+	Part->SetSkeletalMeshAsset(Mesh);
+	Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (Parts.IsEmpty())
+	{
+		Part->SetAnimInstanceClass(USvFigureAnim::StaticClass());
+		// Seen or not: a foot that stands must be known to stand.
+		Part->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	}
+	else
+	{
+		// One skeleton moves, and the face and the clothes go with it.
+		Part->SetLeaderPoseComponent(Parts[0]);
+	}
+	Part->SetVisibility(Plainness == 0);
+	Part->RegisterComponent();
+	Parts.Add(Part);
+	Plain.Add(Plainness);
+}
+
+void USvFigure::SeeFrom(double Metres)
+{
+	int32 Wanted = Shown;
+	while (Wanted < 2 && Metres > PlainFrom[Wanted] + ComesBack && Plain.Contains(Wanted + 1))
+	{
+		++Wanted;
+	}
+	while (Wanted > 0 && Metres < PlainFrom[Wanted - 1])
+	{
+		--Wanted;
+	}
+	if (Wanted == Shown)
+	{
+		return;
+	}
+	Shown = Wanted;
+	for (int32 I = 0; I < Parts.Num(); ++I)
+	{
+		Parts[I]->SetVisibility(Plain[I] == Shown);
 	}
 }
 
@@ -106,5 +158,6 @@ void USvFigure::StandIn()
 	Shape->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Shape->RegisterComponent();
 	Shape->SetRelativeLocation(FVector(0.0, 0.0, 90.0));
+	Capsule = Shape;
 	Shape->SetRelativeScale3D(FVector(0.5, 0.35, 1.8));
 }

@@ -16,10 +16,11 @@
 
 namespace
 {
-	enum EClip { Idle, Walk, Stroll, Run, Sprint, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun, Plunge, Roll };
+	enum EClip { Idle, Walk, Stroll, Run, Sprint, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun, Plunge,
+		Kill, Stun, Die, Fall, Rise, Talk, Cough, Roll };
 	const TCHAR* const Names[] = {TEXT("Idle"), TEXT("Walk"), TEXT("Stroll"), TEXT("Run"), TEXT("Sprint"), TEXT("Climb"),
 		TEXT("TopOut"), TEXT("Vault"), TEXT("Air"), TEXT("Land"), TEXT("Hang"), TEXT("LeapUp"), TEXT("LeapLeft"), TEXT("LeapRight"),
-		TEXT("WallRun"), TEXT("Plunge"), TEXT("Roll")};
+		TEXT("WallRun"), TEXT("Plunge"), TEXT("Kill"), TEXT("Stun"), TEXT("Die"), TEXT("Fall"), TEXT("Rise"), TEXT("Talk"), TEXT("Stagger"), TEXT("Roll")};
 	static_assert(UE_ARRAY_COUNT(Names) == USvFigureAnim::ClipCount);
 
 	/// The paces the gaits were made at, by the metre a second (tools/blender: motion.py, moves.py),
@@ -33,6 +34,7 @@ namespace
 	constexpr double MixHalf = 0.11;         // The arms of a stroll are not those of a walk: not in two frames.
 	constexpr double GaitHalf = 0.085;
 	constexpr double ActHalf = 0.055;
+	constexpr double TalkHalf = 0.17;
 	constexpr double LeanHalf = 0.09;
 	constexpr double LetGoPerSecond = 8.0;
 	constexpr double Gravity = 981.0;
@@ -98,7 +100,7 @@ namespace
 			const bool bWalked = Now == Walk;
 			const int32 Next = bActs ? Doing : FMath::Min(Pace, WantedPace) > (bWalked ? Stops : Moves) ? int32(Walk) : int32(Idle);
 			bCut = Next != Now;
-			Half = bActs || Now >= Climb ? ActHalf : GaitHalf;
+			Half = Next == Talk || Now == Talk || Now == Cough ? TalkHalf : bActs || Now >= Climb ? ActHalf : GaitHalf;
 			if (bCut && Next == Walk && Now == Idle)
 			{
 				Phase = FeetTogether;

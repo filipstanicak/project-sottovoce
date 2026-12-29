@@ -4,7 +4,7 @@ title: UI/UX Specification
 version: 0.2.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 depends_on: [GDD-06-UI-AUDIO, TDD-11-UI, BIBLE-ART, ADR-0006]
 ---
 
@@ -36,6 +36,10 @@ depends_on: [GDD-06-UI-AUDIO, TDD-11-UI, BIBLE-ART, ADR-0006]
 | Ultrawide | Elements anchor to a centred 16:9 band; the Compass never leaves it |
 
 ### 1.1 Element placement
+
+**The Unreal build is laid out as the reference is** ([ADR-0033](../00_meta/adr/ADR-0033-a-match-on-one-machine.md)):
+one's own place top left, the contract top right, the tricks bottom left, the news above the Compass. What
+follows is the Godot build.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐

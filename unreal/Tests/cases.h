@@ -44,5 +44,7 @@ bool leaps_from_hold_to_hold();
 bool faces_its_own_way();
 /// What the reference pays for and the Godot build does not: test_score.cpp.
 bool pays_as_the_reference();
+/// A whole match by stand-ins: test_round.cpp.
+bool plays_a_round();
 
 }  // namespace sv_test

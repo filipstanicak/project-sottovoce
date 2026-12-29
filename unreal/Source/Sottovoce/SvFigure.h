@@ -15,8 +15,12 @@ class USvFigure : public USceneComponent
 	GENERATED_BODY()
 
 public:
-	/// The folder under /Game/Cast, in small letters.
-	void Wear(const FString& Who);
+	/// The folder under /Game/Cast, in small letters. Somebody of the street brings the plainer
+	/// meshes for a distance along, and SeeFrom chooses.
+	void Wear(const FString& Who, bool bOfTheStreet = false);
+	void TakeOff();
+	/// In metres from the eye.
+	void SeeFrom(double Metres);
 	void SetPace(double MetresPerSecond);
 	/// What it does with its hands and feet, and how far through it is.
 	void SetAct(sv::figure::Act Act, double Part);
@@ -27,8 +31,14 @@ public:
 
 private:
 	void StandIn();
+	void PutOn(class USkeletalMesh* Mesh, int32 Plainness);
 	class USvFigureAnim* Anim() const;
 
 	UPROPERTY()
 	TArray<TObjectPtr<USkeletalMeshComponent>> Parts;
+	UPROPERTY()
+	TObjectPtr<USceneComponent> Capsule;
+	/// Of each part: 0 the full one, 1 and 2 the plainer ones.
+	TArray<int32> Plain;
+	int32 Shown = 0;
 };

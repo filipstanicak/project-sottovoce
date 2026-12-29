@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "SvInput.h"
+#include "sv/figure.h"
 #include "sv/gait.h"
 #include "SvPawn.generated.h"
 
@@ -30,6 +31,22 @@ public:
 	const USvFigure& Body() const { return *Figure; }
 	double StepSeconds() const;
 
+	/// Somebody's blow, or one's own: until it is over the hands do nothing, and the body is
+	/// carried `Seconds` long to where the blow is struck from.
+	struct FHeld
+	{
+		bool bHeld = false;
+		sv::figure::Acting Looks;
+		sv::Vec3 To;
+		double Seconds = 0.0;
+	};
+	void Hold(const FHeld& How) { Held = How; }
+	void Wear(const FString& Who);
+	/// Carried by the round and not by hands: where it was, where it is, and how far in between.
+	void Carry(sv::Vec3 From, const sv::Figure& Body, double Part);
+	/// With a menu open nobody plays: the body stands, and the camera goes round to its face.
+	void Show(bool bInMenu, bool bFromTheFront);
+
 	/// Walls as the reference build climbs them, by their bare face. Only to be compared with it.
 	bool bBareWalls = false;
 
@@ -40,6 +57,8 @@ private:
 	void Draw(double Between, double DeltaSeconds);
 	void PlaceCamera(sv::Vec3 Feet, double DeltaSeconds);
 	void HoldTheMouse();
+	void ShowFace(sv::Vec3 Feet, double DeltaSeconds);
+	void Lens(double Degrees);
 
 	UPROPERTY()
 	TObjectPtr<UCameraComponent> Camera;
@@ -60,4 +79,11 @@ private:
 	double Arm = 0.0;
 	double Fov = 0.0;
 	bool bMouseHeld = false;
+	bool bMenu = false;
+	bool bFace = false;
+	bool bCarried = false;
+	double CarriedPart = 1.0;
+	double Shown = 0.0;
+	FString Worn;
+	FHeld Held;
 };

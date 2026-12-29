@@ -24,7 +24,7 @@ public:
 
 	void SetHands(const sv::figure::Hands& InHands) { Hands = InHands; }
 
-	static constexpr int32 ClipCount = 17;
+	static constexpr int32 ClipCount = 24;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UAnimSequence>> Clips;
 	double Pace = 0.0;

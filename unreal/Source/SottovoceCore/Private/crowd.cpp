@@ -1,0 +1,184 @@
+#include "sv/crowd.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "sv/maths.h"
+#include "sv/ticks.h"
+
+namespace sv {
+namespace {
+
+/// How a company stands and walks. It is what the street looks like, and no rule.
+constexpr int kTogether = 4;
+constexpr double kStandsLeast = 10.0;
+constexpr double kStandsMost = 26.0;
+constexpr double kFlees = 3.5;
+constexpr float kAbreast = 0.48f;
+constexpr float kBehind = 1.05f;
+constexpr double kNearEnough = 0.05;
+/// Metres a second for every metre a walker is behind its place.
+constexpr double kCatchesUp = 1.6;
+/// A company comes to rest over this last stretch, instead of stopping dead.
+constexpr float kArrived = 0.6f;
+
+constexpr double kHasTheWord = 5.0;
+constexpr double kLies = 14.0;
+constexpr float kOutOfSight = 26.0f;
+constexpr double kStepsUp = 0.30;
+
+}  // namespace
+
+double turn_to(double from, double to, double most) {
+	return std::remainder(from + std::clamp(std::remainder(to - from, kTau), -most, most), kTau);
+}
+
+void step_up(Figure& body, int since, const Tuning& t) {
+	const int whole = net_ticks(kStepsUp, t);
+	if (since < 0 || since >= whole) return;
+	const double part = 1.0 / double(whole - since);
+	body.at = body.at + (body.steps_to - body.at) * float(part);
+	body.yaw = std::remainder(body.yaw + std::remainder(body.turns_to - body.yaw, kTau) * part, kTau);
+}
+
+void carry(Figure& body, Vec3 to, double pace, double dt, const MovementTuning& m) {
+	const Vec3 way = {to.x - body.at.x, 0.0f, to.z - body.at.z};
+	const double far = way.length();
+	const double wants = far < kNearEnough ? 0.0 : std::min(pace, far / dt);
+	const double change = (wants > body.pace ? m.accel : m.decel) * 0.35 * dt;
+	body.pace += std::clamp(wants - body.pace, -change, change);
+	if (far < kNearEnough || body.pace <= 0.0) return;
+	body.at = body.at + way * float(std::min(body.pace * dt, far) / far);
+	body.yaw = turn_to(body.yaw, std::atan2(double(way.x), double(way.z)), deg_to_rad(m.turn_rate_ground) * 0.6 * dt);
+}
+
+void Feet::step(Figure& body, double pace, double dt, const MovementTuning& m) {
+	while (!there()) {
+		const Vec3 to = way_[next_];
+		const bool last = next_ + 1 == way_.size();
+		const Vec3 left = {to.x - body.at.x, 0.0f, to.z - body.at.z};
+		if (left.length() > (last ? float(kNearEnough) : kArrived)) {
+			carry(body, to, pace, dt, m);
+			return;
+		}
+		++next_;
+	}
+	carry(body, body.at, 0.0, dt, m);
+}
+
+Crowd::Crowd(const Streets& streets, Rng& rng, const Tuning& tuning, int people)
+	: streets_(streets), rng_(rng), tuning_(tuning) {
+	const int clones = tuning.crowd.clones_per_persona_min * kPersonas;
+	for (int i = 0; i < people; ++i) {
+		Figure one;
+		one.id = kFirstCivilian + i;
+		// The clones first, then the trades. They are mixed below.
+		one.face = i < clones ? i % kPersonas : kPersonas + (i - clones) % (kFaces - kPersonas);
+		people_.push_back(one);
+	}
+	std::vector<int> left(people_.size());
+	for (std::size_t i = 0; i < left.size(); ++i) left[i] = int(i);
+	for (std::size_t i = left.size(); i > 1; --i) std::swap(left[i - 1], left[std::size_t(rng_.range(0, int(i) - 1))]);
+	while (!left.empty()) {
+		Company company;
+		// Two of three walk in company, the rest alone.
+		const int size = companies_.size() % 3 == 2 ? 1 : std::min(kTogether, int(left.size()));
+		company.members.assign(left.end() - size, left.end());
+		left.resize(left.size() - std::size_t(size));
+		company.lead.at = streets_.somewhere(rng_);
+		company.stands_until = rng_.range(0, net_ticks(kStandsMost, tuning_));
+		companies_.push_back(company);
+		for (int i = 0; i < size; ++i) people_[std::size_t(company.members[std::size_t(i)])].at = place_of(companies_.back(), i);
+	}
+}
+
+Figure* Crowd::find(int id) {
+	const int at = id - kFirstCivilian;
+	return at < 0 || at >= int(people_.size()) ? nullptr : &people_[std::size_t(at)];
+}
+
+void Crowd::walk_on(Company& company) {
+	company.feet.go(streets_.way(company.lead.at, streets_.somewhere(rng_)));
+	company.stands_until = 0;
+}
+
+/// Walking they go two and two, standing they face each other round a middle.
+Vec3 Crowd::place_of(const Company& company, int index) const {
+	if (company.members.size() == 1) return company.lead.at;
+	Vec3 place;
+	if (company.stands_until > 0) {
+		const double turn = company.lead.yaw + kTau * (index + 0.5) / double(company.members.size());
+		place = Vec3{float(std::sin(turn)), 0.0f, float(std::cos(turn))} * float(tuning_.crowd.circle_radius);
+	} else {
+		const float right = index % 2 == 0 ? -kAbreast : kAbreast;
+		const float back = -kBehind * float(index / 2);
+		const float s = float(std::sin(company.lead.yaw));
+		const float c = float(std::cos(company.lead.yaw));
+		place = {right * c + back * s, 0.0f, -right * s + back * c};
+	}
+	const Vec3 there = company.lead.at + place;
+	return streets_.open(there) ? there : company.lead.at + place * 0.3f;
+}
+
+void Crowd::step(Company& company, int tick, double dt) {
+	const MovementTuning& m = tuning_.movement;
+	const bool flees = tick < company.flees_until;
+	const double pace = flees ? tuning_.crowd.npc_speed_flee : tuning_.crowd.npc_speed_stroll;
+	if (company.stands_until > 0 && tick >= company.stands_until) walk_on(company);
+	if (company.stands_until == 0) {
+		company.feet.step(company.lead, pace, dt, m);
+		if (company.feet.there()) {
+			company.stands_until = tick + rng_.range(net_ticks(kStandsLeast, tuning_), net_ticks(kStandsMost, tuning_));
+		}
+	}
+	for (std::size_t i = 0; i < company.members.size(); ++i) {
+		Figure& one = people_[std::size_t(company.members[i])];
+		const bool together = company.stands_until > 0 && company.members.size() > 1;
+		one.talks = together && one.pace < 0.1 && std::size_t(tick / net_ticks(kHasTheWord, tuning_)) % company.members.size() == i;
+		if (one.doing != Doing::Moves) continue;
+		const Vec3 place = place_of(company, int(i));
+		const double behind = (place - one.at).length();
+		carry(one, place, behind < 0.12 && company.lead.pace < 0.1 ? 0.0 : std::min(company.lead.pace + behind * kCatchesUp, pace * 1.5), dt, m);
+		if (together && one.pace < 0.1) {
+			const Vec3 in = company.lead.at - one.at;
+			one.yaw = turn_to(one.yaw, std::atan2(double(in.x), double(in.z)), 2.5 * dt);
+		}
+	}
+}
+
+void Crowd::step(int tick, double dt) {
+	for (Company& company : companies_) step(company, tick, dt);
+}
+
+void Crowd::bury(int tick, const std::vector<Vec3>& eyes) {
+	for (Company& company : companies_) {
+		for (std::size_t i = 0; i < company.members.size(); ++i) {
+			Figure& one = people_[std::size_t(company.members[i])];
+			if (one.doing != Doing::Dies || tick - one.since < net_ticks(kLies, tuning_)) continue;
+			const Vec3 place = place_of(company, int(i));
+			const auto seen = [&](Vec3 eye) { return eye.distance_to(place) < kOutOfSight || eye.distance_to(one.at) < kOutOfSight; };
+			if (std::any_of(eyes.begin(), eyes.end(), seen)) continue;
+			one.at = place;
+			one.doing = Doing::Moves;
+			one.pace = 0.0;
+		}
+	}
+}
+
+void Crowd::startle(Vec3 at, int tick, double metres) {
+	for (Company& company : companies_) {
+		const float far = company.lead.at.distance_to(at);
+		if (far > float(metres)) continue;
+		// Of a few places the one furthest from it.
+		Vec3 best = company.lead.at;
+		for (int i = 0; i < 6; ++i) {
+			const Vec3 there = streets_.somewhere(rng_);
+			if (there.distance_to(at) > best.distance_to(at) && there.distance_to(company.lead.at) < 45.0f) best = there;
+		}
+		company.feet.go(streets_.way(company.lead.at, best));
+		company.stands_until = 0;
+		company.flees_until = tick + net_ticks(kFlees, tuning_);
+	}
+}
+
+}  // namespace sv
