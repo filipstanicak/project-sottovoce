@@ -17,6 +17,12 @@ namespace
 	constexpr double StepLifts = 2.0;         // Centimetres, and more for a longer one.
 	constexpr double StepLiftsShare = 0.14;
 	constexpr double GroundHalf = 0.045;
+	constexpr double ComesDown = 1.5;         // Centimetres above where a foot stands: it is down,
+	constexpr double LiftsOff = 3.0;          // and above this it is not.
+	constexpr double HoldsOn = 16.0;          // Further than this it lets go of its place.
+	constexpr double LetsGoHalf = 0.05;       // Seconds.
+	constexpr double MostSetOff = 1000.0;     // Centimetres a second.
+	constexpr double Behind = 8.0;            // Centimetres one foot is behind the other to go first.
 
 	bool Find(const FCompactPose& Pose, const FName (&Limb)[3], FCompactPoseBoneIndex (&At)[3])
 	{
@@ -35,6 +41,18 @@ namespace
 			}
 		}
 		return true;
+	}
+
+	/// How high the joint of a foot is that stands: as the skeleton was built.
+	double RestOf(const FCompactPose& Pose, int32 Side)
+	{
+		FCompactPoseBoneIndex At[3] = {FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE)};
+		FTransform Whole = FTransform::Identity;
+		for (FCompactPoseBoneIndex Bone = Find(Pose, SvLimbs::Legs[Side], At) ? At[2] : FCompactPoseBoneIndex(INDEX_NONE); Bone != INDEX_NONE; Bone = Pose.GetParentBoneIndex(Bone))
+		{
+			Whole = Whole * Pose.GetRefPose(Bone);
+		}
+		return Whole.GetLocation().Z;
 	}
 
 	double Eased(double Part) { return Part * Part * (3.0 - 2.0 * Part); }
@@ -75,11 +93,12 @@ void SvLimbs::Reach(FCompactPose& Pose, const FName (&Limb)[3], const FTransform
 	FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(Whole), Pose);
 }
 
-void FSvFeet::Update(double InDt, bool bInStand, bool bInOnGround, const double (&InGround)[2], const FTransform& InStands, double Dip)
+void FSvFeet::Update(double InDt, bool bInStand, bool bInOnGround, bool bInCovers, const double (&InGround)[2], const FTransform& InStands, double Dip)
 {
 	Dt = InDt;
 	bStand = bInStand;
 	bOnGround = bInOnGround;
+	bCovers = bInCovers;
 	Stands = InStands;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
@@ -123,15 +142,57 @@ FTransform FSvFeet::Stand(FFoot& Foot, const FFoot& Other, const FTransform& Wan
 	return Foot.Held;
 }
 
+int32 FSvFeet::StepsFirst(const FTransform& Body, double TurnsRight) const
+{
+	const double Ahead = Body.InverseTransformVectorNoScale(Feet[0].Seen - Feet[1].Seen).Y;
+	return FMath::Abs(Ahead) > Behind ? (Ahead < 0.0 ? 0 : 1) : (TurnsRight < 0.0 ? 0 : 1);
+}
+
+/// The clip says when a foot is down; where, says the ground it came down on.
+void FSvFeet::Walk(FFoot& Foot, FTransform& At, double Rest)
+{
+	const FVector Clips = At.GetLocation();
+	const FVector Own = Stands.InverseTransformPosition(Clips);
+	const FVector Went = (Clips - Foot.Clips) * FVector(1.0, 1.0, 0.0);
+	// A foot that comes down still swings ahead; one that carries is left behind by the body.
+	const bool bCarries = Own.Y < Foot.Own.Y;
+	const double Above = Clips.Z - Stands.GetLocation().Z - Foot.Ground - Rest;
+	const bool bWasDown = Foot.bDown;
+	Foot.bDown = bOnGround && bCovers && (bWasDown ? Above < LiftsOff : Above < ComesDown && bCarries) && (!bWasDown || FVector::Dist2D(Foot.Held.GetLocation(), Clips) < HoldsOn);
+	if (Foot.bDown)
+	{
+		if (!bWasDown)
+		{
+			Foot.Held = FTransform(At.GetRotation(), Clips + Foot.Off);
+		}
+		Foot.Off = (Foot.Held.GetLocation() - Clips) * FVector(1.0, 1.0, 0.0);
+		Foot.OffSpeed = FVector::ZeroVector;
+	}
+	else
+	{
+		if (bWasDown && Dt > 0.0)
+		{
+			// It stood: it sets off from standing, and is with the clip's own a moment later.
+			Foot.OffSpeed = (-Went / Dt).GetClampedToMaxSize(MostSetOff);
+		}
+		SvSpring::Rest(Foot.Off, Foot.OffSpeed, LetsGoHalf, Dt);
+	}
+	Foot.Clips = Clips;
+	Foot.Own = Own;
+	At.AddToTranslation(Foot.Off);
+}
+
 void FSvFeet::Apply(FCompactPose& Pose)
 {
 	FTransform Wants[2];
+	double Rest[2];
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		if (!SvLimbs::EndOf(Pose, SvLimbs::Legs[Side], Wants[Side]))
 		{
 			return;
 		}
+		Rest[Side] = RestOf(Pose, Side);
 		Wants[Side].AddToTranslation(FVector(0.0, 0.0, Feet[Side].Ground));
 		Wants[Side] = Wants[Side] * Stands;
 	}
@@ -168,9 +229,9 @@ void FSvFeet::Apply(FCompactPose& Pose)
 			{
 				Foot.Off = bNear ? Foot.Seen - Wants[Side].GetLocation() : FVector::ZeroVector;
 				Foot.OffSpeed = FVector::ZeroVector;
+				Foot.bDown = false;
 			}
-			SvSpring::Rest(Foot.Off, Foot.OffSpeed, 0.05, Dt);
-			At.AddToTranslation(Foot.Off);
+			Walk(Foot, At, Rest[Side]);
 		}
 		Foot.Seen = At.GetLocation();
 		Foot.SeenTurn = At.GetRotation();

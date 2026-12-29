@@ -13,6 +13,7 @@
 #include "SvEase.h"
 #include "SvLimbs.h"
 #include "SvSpace.h"
+#include "SvSway.h"
 
 namespace
 {
@@ -28,6 +29,7 @@ namespace
 	constexpr double MadeAt[] = {0.0, 1.4, 2.2, 4.5, 6.2};
 	constexpr double Moves = 0.25;           // Below this it stands,
 	constexpr double Stops = 0.15;           // and from walking it stands below this,
+	constexpr double StopsFrom = 1.0;        // Slower than any gait: it is stopping.
 	constexpr double StopsAfter = 0.09;      // for so many seconds: whoever turns about does not stand.
 	constexpr double SlowestStep = 0.45;     // Rounds a second: nobody walks in slow motion.
 	constexpr double FeetTogether = 0.20;    // Of a round: where a stride out of standing begins.
@@ -36,15 +38,7 @@ namespace
 	constexpr double GaitHalf = 0.085;
 	constexpr double ActHalf = 0.055;
 	constexpr double TalkHalf = 0.17;
-	constexpr double LeanHalf = 0.09;
 	constexpr double LetGoPerSecond = 8.0;
-	constexpr double Gravity = 981.0;
-	constexpr double LeansIntoTurns = 0.65;  // Of what would balance it: legs do the rest.
-	constexpr double LeansIntoPace = 0.35;
-	constexpr double MostAside = 0.24;       // Radians.
-	constexpr double MostAhead = 0.14;
-	constexpr double FaceLeads = 0.10;       // Seconds the face is ahead of a turn.
-	constexpr double MostFace = 0.45;
 	constexpr double DipHalf = 0.10;
 	constexpr double DipsFrom = 150.0;       // Centimetres a second it comes down with, above which the knees give.
 	constexpr double DeepestDip = 1000.0;
@@ -53,7 +47,6 @@ namespace
 	constexpr double RollBegins = 0.10;      // Of the clip, which stands up at its end.
 	constexpr double RollEnds = 0.80;
 	constexpr double RollTakes = 0.72;       // Seconds.
-	constexpr double Jumped = 200.0;         // Centimetres in a frame: put there, not walked.
 	constexpr double StepsOver = 55.0;       // How far above and below the ground is looked for.
 
 	/// Lives on the animation thread: takes what it needs from the instance once a frame.
@@ -73,7 +66,7 @@ namespace
 			Act = Figure->Act;
 			Part = Figure->Part;
 			const FTransform Here = Figure->GetSkelMeshComponent()->GetComponentTransform();
-			Swing(Here, DeltaSeconds);
+			Sway.Update(Here, Stands, Act == sv::figure::Act::None, DeltaSeconds);
 			Stands = Here;
 			const double Holds[] = {Figure->Hands.left_holds, Figure->Hands.right_holds};
 			const sv::Vec3 Places[] = {Figure->Hands.left, Figure->Hands.right};
@@ -94,7 +87,9 @@ namespace
 		{
 			Dt = DeltaSeconds;
 			SvSpring::Follow(Pace, PaceSpeed, WantedPace, PaceHalf, Dt);
-			SvSpring::Follow(Mix, MixSpeed, WantedPace, MixHalf, Dt);
+			// Whoever stops does it out of the gait he is in, and does not walk through all the slower
+			// ones on the way; nor does he who turns about.
+			SvSpring::Follow(Mix, MixSpeed, WantedPace > StopsFrom ? WantedPace : Mix, MixHalf, Dt);
 			int32 Doing = Act == sv::figure::Act::None ? INDEX_NONE : Climb + int32(Act) - 1;
 			Land(Doing);
 			const bool bActs = Doing != INDEX_NONE && Clips[Doing] != nullptr;
@@ -105,7 +100,9 @@ namespace
 			Half = Next == Talk || Now == Talk || Now == Cough ? TalkHalf : bActs || Now >= Climb ? ActHalf : GaitHalf;
 			if (bCut && Next == Walk && Now == Idle)
 			{
-				Phase = FeetTogether;
+				Mix = MadeAt[Walk];
+				MixSpeed = 0.0;
+				Phase = FeetTogether + (Feet.StepsFirst(Stands, Sway.Turning()) == 0 ? 0.5 : 0.0);
 			}
 			Now = Next;
 			Weigh();
@@ -131,7 +128,7 @@ namespace
 				Turned = 0.0;
 			}
 			SvSpring::Rest(Dip, DipSpeed, DipHalf, Dt);
-			Feet.Update(Dt, Now == Idle, !bActs, Ground, Stands, Dip);
+			Feet.Update(Dt, Now == Idle, !bActs, Sway.Goes() > 0.5 * Pace, Ground, Stands, Dip + (bActs ? 0.0 : Sway.Gives()));
 		}
 
 		virtual bool Evaluate(FPoseContext& Output) override
@@ -148,7 +145,7 @@ namespace
 				Ease.Begin(Output.Pose, Earlier.Pose, Half, Dt);
 			}
 			Ease.Apply(Output.Pose, Dt);
-			Lean(Output.Pose);
+			Sway.Apply(Output.Pose);
 			Feet.Apply(Output.Pose);
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
@@ -176,7 +173,7 @@ namespace
 			const bool bAir = Doing == Air || Doing == Plunge;
 			if (bAir)
 			{
-				Fell = FMath::Max(-Sinks, 0.0);
+				Fell = FMath::Max(-Sway.Rises(), 0.0);
 				Rolling = 0.0;
 			}
 			else if (bWasAir && Doing == INDEX_NONE)
@@ -192,28 +189,6 @@ namespace
 				Part = FMath::Lerp(RollEnds, RollBegins, Rolling / RollTakes);
 				Dip = DipSpeed = 0.0;
 			}
-		}
-
-		/// How it is thrown about by its own way: read from where it is drawn, for whoever it is.
-		void Swing(const FTransform& Next, double Seconds)
-		{
-			const FVector Way = Next.GetLocation() - Stands.GetLocation();
-			if (Seconds <= 0.0 || Way.Size() > Jumped)
-			{
-				return;
-			}
-			Sinks = Way.Z / Seconds;
-			const FVector Went = Speed;
-			SvSpring::Follow(Speed, SpeedSpeed, Way * FVector(1.0, 1.0, 0.0) / Seconds, PaceHalf, Seconds);
-			const FVector Pushed = Next.InverseTransformVectorNoScale((Speed - Went) / Seconds);
-			const double Turns = FMath::FindDeltaAngleDegrees(Stands.Rotator().Yaw, Next.Rotator().Yaw) / Seconds;
-			const bool bFree = Act == sv::figure::Act::None;
-			// Leaning is where the feet go to from under it: against the push of the ground.
-			const FVector Wants = !bFree ? FVector::ZeroVector : FVector(
-				FMath::Clamp(Pushed.X / Gravity * LeansIntoTurns, -MostAside, MostAside),
-				FMath::Clamp(Pushed.Y / Gravity * LeansIntoPace, -MostAhead, MostAhead),
-				FMath::Clamp(FMath::DegreesToRadians(Turns) * FaceLeads, -MostFace, MostFace));
-			SvSpring::Follow(Leaning, LeaningSpeed, Wants, LeanHalf, Seconds);
 		}
 
 		static double GroundUnder(const UWorld* World, const FVector& Foot, double Body)
@@ -238,7 +213,8 @@ namespace
 				}
 				if (Mix <= MadeAt[I] && I > Walk)
 				{
-					const double Share = FMath::Clamp((Mix - MadeAt[Below]) / (MadeAt[I] - MadeAt[Below]), 0.0, 1.0);
+					// Eased, or every gait passed on the way down from a run is a jolt in the arms.
+					const double Share = FMath::SmoothStep(MadeAt[Below], MadeAt[I], Mix);
 					Weight[Below] = 1.0 - Share;
 					Weight[I] = Share;
 					return;
@@ -288,40 +264,12 @@ namespace
 			Clips[I]->GetAnimationPose(Data, FAnimExtractContext(At * Clips[I]->GetPlayLength()));
 		}
 
-		void Lean(FCompactPose& Pose) const
-		{
-			FTransform& Root = Pose[FCompactPoseBoneIndex(0)];
-			// The figure looks along its own +y, and its right is +x.
-			const FQuat Over = FQuat(FVector::YAxisVector, Leaning.X) * FQuat(FVector::XAxisVector, -Leaning.Y);
-			Root.SetRotation(Over * Root.GetRotation());
-			Root.SetLocation(Over.RotateVector(Root.GetLocation()));
-			const FBoneContainer& Bones = Pose.GetBoneContainer();
-			const int32 Neck = Bones.GetPoseBoneIndexForBoneName(TEXT("Neck"));
-			if (Neck == INDEX_NONE)
-			{
-				return;
-			}
-			const FCompactPoseBoneIndex At = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Neck));
-			FQuat Above = FQuat::Identity;
-			for (FCompactPoseBoneIndex Bone = Pose.GetParentBoneIndex(At); Bone != INDEX_NONE; Bone = Pose.GetParentBoneIndex(Bone))
-			{
-				Above = Pose[Bone].GetRotation() * Above;
-			}
-			// The head stays upright while the body leans, and looks where the turn goes.
-			const FQuat Turn = FQuat(FVector::ZAxisVector, Leaning.Z) * FQuat(FVector::YAxisVector, -0.7 * Leaning.X);
-			Pose[At].SetRotation(Above.Inverse() * Turn * Above * Pose[At].GetRotation());
-		}
-
 		const UAnimSequence* Clips[USvFigureAnim::ClipCount] = {};
 		double Weight[USvFigureAnim::ClipCount] = {};
 		FSvEase Ease;
 		FSvFeet Feet;
+		FSvSway Sway;
 		FTransform Stands;
-		FVector Speed = FVector::ZeroVector;
-		FVector SpeedSpeed = FVector::ZeroVector;
-		/// Aside, ahead, and the face round, in radians.
-		FVector Leaning = FVector::ZeroVector;
-		FVector LeaningSpeed = FVector::ZeroVector;
 		FVector Place[2] = {FVector::ZeroVector, FVector::ZeroVector};
 		FVector Goal[2] = {FVector::ZeroVector, FVector::ZeroVector};
 		double Firm[2] = {};
@@ -339,8 +287,7 @@ namespace
 		double Waited = 0.0;
 		double Turned = 0.0;
 		double Half = GaitHalf;
-		/// Up and down, in centimetres a second, and the last of it before the ground.
-		double Sinks = 0.0;
+		/// Centimetres a second downwards, the last of it before the ground.
 		double Fell = 0.0;
 		double Dip = 0.0;
 		double DipSpeed = 0.0;

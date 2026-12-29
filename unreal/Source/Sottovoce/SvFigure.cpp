@@ -198,7 +198,13 @@ void USvFigure::SetHands(const sv::figure::Hands& Hands)
 
 FVector USvFigure::Joint(FName Name) const
 {
-	return Parts.IsEmpty() ? GetComponentLocation() : Parts[0]->GetBoneLocation(Name);
+	if (Parts.IsEmpty())
+	{
+		return GetComponentLocation();
+	}
+	// Its pose is worked out beside the game: whoever asks waits for this frame's.
+	Parts[0]->HandleExistingParallelEvaluationTask(true, true);
+	return Parts[0]->GetBoneLocation(Name);
 }
 
 void USvFigure::StandIn()

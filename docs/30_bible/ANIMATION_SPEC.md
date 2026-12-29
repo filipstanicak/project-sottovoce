@@ -438,6 +438,20 @@ under the body when it has turned or moved (`FSvFeet`). Whoever turns about goes
 it stands only after 0.09 s of not moving. The stroll is one recorded man halfway to his own mirror image,
 because a loop of somebody who limps limps for ever: his feet lifted 31 cm and 14 cm, and now 25 and 25.
 
+**A body has weight (`FSvSway`).** The rules start and stop a pawn within about a tenth of a second and that
+stays: what is asked for happens at once, and what is drawn is a body to which it happens. Three speeds are kept: that of
+the feet, a trunk that comes after them, and arms that come after the trunk, the last two on springs that go a
+little past and come to rest. Their difference is the lean: ahead into a start, back against a stop, towards
+the new way when it turns about, into every curve. The trunk is thrown on when the feet stop, the arms swing
+once more, the knees give up to 6 cm, and three quarters of it is taken back at the neck, so the head stays
+level. At an even pace straight ahead nothing of it is left, and it is read from movement alone, for everybody.
+
+**A foot that is down stays down**, in a walk as in a stand: from where the clip begins to carry with it until
+the clip lifts it, or until the body is 16 cm from where it should be. Out of standing the foot left behind goes
+first, else the one on the side it turns to. **Whoever stops does it out of the gait he is in**: passing through
+every slower gait on the way threw the hands about by up to 9 m/s in one frame. And **every walk swings its
+arms against its legs**: one recording did it a quarter of a round late, and any blend with it was a jolt.
+
 **The eye** turns with the mouse in every drawn frame and never waits for a 60 Hz step. It sets off a moment
 after the body and comes to rest a moment after it (`FSvTrail`); at an even pace nothing is left of that.
 

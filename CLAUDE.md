@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-29 — in Unreal a body has weight.** `FSvSway`: it leans into a start, against a stop and into a
+  turn, arms come after, the head stays level. A foot that is down stays down. Two jolts found by measuring:
+  a walk whose arms swung a quarter round late, and stopping through every slower gait. No number changed.
 - **2026-12-29 — in Unreal a company walks you along, and the Compass points (US-0107).** `sv::follow`; only
   who walked in joins. The ring had been full since it was built: degrees drawn as radians, hence
   `arc_halfwidth_for`. The stroll no longer limps, the eye turns every frame, turning about never stands.

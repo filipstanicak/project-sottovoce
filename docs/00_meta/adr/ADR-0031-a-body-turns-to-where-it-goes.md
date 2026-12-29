@@ -54,7 +54,8 @@ measured in two recordings of it: a walking round takes 0.90 to 1.03 s, a runnin
 
 ### Positive
 - Measured on the ground the standing foot now moves at 0.05 m/s in a walk, 0.2 in a run and 0.3 in a
-  sprint, where it moved at up to 4.
+  sprint, where it moved at up to 4. Since a foot that is down is held (`FSvFeet::Walk`) it does not move at
+  all in an even walk or run.
 - A player who walks looks like a civilian from every side.
 
 ### Negative — stated honestly
