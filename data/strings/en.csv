@@ -43,6 +43,14 @@ bonus.closecall,Close Call
 bonus.poisoned,Poisoned
 bonus.reckless,Reckless
 bonus.death,Death
+bonus.firstblood,First Blood
+bonus.acrobatic,Acrobatic
+bonus.grounded,Grounded
+bonus.poacher,Poacher
+bonus.savior,Saviour
+bonus.chain,Chain
+bonus.lure,Lure
+bonus.shaken,Shaken Off
 ability.cinderfall.name,Cinderfall
 ability.cinderfall.desc,A burst of ember and ash at your feet. Everyone else in it coughs and cannot move.
 ability.lunge.name,Lunge
@@ -110,3 +118,112 @@ ui.results.shared_winner_short,Joint winner · Anonymous %s
 ui.results.shared_winner_anonymous,Joint winner’s time Anonymous · %s
 ui.timer.clock,%d:%02d
 ui.timer.multiplier,×%s
+ui.you,You
+ui.rival.1,Corvo
+ui.rival.2,Bianca
+ui.rival.3,Tarsio
+ui.rival.4,Fiamma
+ui.rival.5,Orso
+ui.place.1,1st
+ui.place.2,2nd
+ui.place.3,3rd
+ui.place.4,4th
+ui.place.5,5th
+ui.place.6,6th
+ui.points,Points
+ui.warmup,The match begins in
+ui.timer.times,Points ×{0}
+ui.contract.none,No contract
+ui.tier.hidden,Hidden
+ui.chase.seen,They see you
+ui.chase.lost,Out of sight
+ui.chase.hidden,Hidden
+ui.chase.yours,Your contract runs
+ui.notice.begun,The hunt begins
+ui.notice.final,Final contract
+ui.notice.new_contract,You have a new contract.
+ui.notice.civilian,That was nobody. Your contract is gone.
+ui.notice.escaped_you,Your contract has escaped.
+ui.notice.escaped,You have escaped.
+ui.notice.stunned,You were stunned.
+ui.prompt.key,{0}  {1}
+ui.key.kill,LMB
+ui.key.stun,RMB
+ui.feed.kill,{0} killed {1}
+ui.feed.stun,{0} stunned {1}
+ui.death.by,Killed by
+ui.death.back,Back in {0}
+ui.col.kills,Kills
+ui.col.deaths,Deaths
+ui.col.stuns,Stuns
+ui.col.escapes,Escapes
+ui.best.kill,Best single kill
+ui.best.kills,Most kills
+ui.best.stuns,Most stuns
+ui.best.escapes,Most escapes
+ui.best.kinds,Most kinds of bonus
+ui.results.times,× {0}
+ui.results.total,Total {0}
+menu.title,Sottovoce
+menu.subtitle,Walk slowly. Somebody is watching.
+menu.play,Play
+menu.figures,Figure
+menu.controls,Controls
+menu.options,Options
+menu.pause,Paused
+menu.resume,Resume
+menu.leave,Main menu
+menu.again,Play again
+menu.look_speed,Look speed
+menu.invert,Invert look
+menu.on,On
+menu.off,Off
+menu.hint,Arrows or stick to move · Enter or A to choose · Esc or B to go back
+menu.hint.results,Left and right for the pages · Enter or A to choose
+menu.keyboard,Keyboard and mouse
+menu.pad,Gamepad
+menu.tab.standings,Standings
+menu.tab.highlights,Highlights
+menu.tab.score,Your score
+persona.vetraio.about,Glassblower. Leather and embers.
+persona.lucerna.about,Lamplighter. A hood against the night.
+persona.pesatore.about,Weigher of the market. Broad and unhurried.
+persona.cantatrice.about,Singer. Silk that wants to be seen.
+ui.control.walk.name,Walk
+ui.control.walk.keys,W A S D
+ui.control.walk.pad,Left stick
+ui.control.look.name,Look
+ui.control.look.keys,Mouse
+ui.control.look.pad,Right stick
+ui.control.run.name,Run · sprint
+ui.control.run.keys,Hold Shift · tap and hold Shift
+ui.control.run.pad,Hold B or LT · with A
+ui.control.slow.name,Blend walk
+ui.control.slow.keys,Hold Ctrl
+ui.control.slow.pad,Tilt the stick a little
+ui.control.climb.name,Climb · leap · let go
+ui.control.climb.keys,Space · with a direction · with S
+ui.control.climb.pad,A · with a direction · with down
+ui.control.kill.name,Kill
+ui.control.kill.keys,Left mouse button
+ui.control.kill.pad,X
+ui.control.stun.name,Stun
+ui.control.stun.keys,Right mouse button
+ui.control.stun.pad,Y
+ui.control.scan.name,Lock onto somebody · aim
+ui.control.scan.keys,R or middle mouse · hold and let go
+ui.control.scan.pad,Press the right stick · hold and let go
+ui.control.scores.name,Standings
+ui.control.scores.keys,Hold Tab
+ui.control.scores.pad,Hold View
+ui.control.pause.name,Pause
+ui.control.pause.keys,Esc
+ui.control.pause.pad,Menu
+ui.key.first,Q
+ui.key.second,F
+ui.control.first.name,Cinderfall
+ui.control.first.keys,Q
+ui.control.first.pad,LB
+ui.control.second.name,Second Face
+ui.control.second.keys,F
+ui.control.second.pad,RB

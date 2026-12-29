@@ -49,6 +49,9 @@ implementation_plan.md
 # Configuration is personal; process is not.
 .codex/
 
+# Links into `.agents/skills/` with absolute paths, made by `npx skills install`.
+/.claude/skills/
+
 # Tuning codegen intermediates — derived from TUNABLES.md, regenerated every run.
 /tools/tuning_codegen/*.json
 

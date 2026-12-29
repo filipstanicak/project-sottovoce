@@ -110,4 +110,5 @@ should have been.
 - **No drop-swing.** §7.2 case 3 mentions it for a lower ledge within 2 m; that is US-0020's
   state, and the probes do not look for one.
 - **`aligned_yaw()` is computed but never applied.** The gap jump that would apply it is
-  US-0020's `Drop`.
+  US-0020's `Drop`. *US-0020 did not, and nobody noticed until the rule was carried to Unreal:
+  applied since 2026-12-28 (ADR-0028).*

@@ -4,7 +4,7 @@ title: Coding Standards — GDScript
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [ADR-0001, ADR-0005, ADR-0008, TDD-01-ARCHITECTURE]
 ---
 
@@ -34,7 +34,7 @@ func integrate(state, dt):     # untyped params, no return type
 
 | Rule | Enforced by |
 |---|---|
-| Every `var` has an explicit type or an inferred-typed initialiser (`:=`) | `test_typing_coverage.gd` |
+| Every `var` has an explicit type or an inferred-typed initialiser (`:=`) | `test_typing_coverage.gd` *(no such file)* |
 | Every function parameter is typed | `gdlint` |
 | Every function declares a return type, including `-> void` | `gdlint` |
 | Typed arrays where the element type is known: `Array[ScoreEvent]` | Review |
@@ -132,7 +132,7 @@ var hud = get_tree().root.get_node("ClientRoot/Presentation/HUD")
 | Own subtree | `%UniqueName` with a type annotation |
 | Cross-layer | The event bus — never a direct reference |
 
-`test_ui_no_gameplay_refs.gd` and `test_layer_dependencies.gd` enforce this.
+`test_ui_no_gameplay_refs.gd` *(no such file)* and `test_layer_dependencies.gd` enforce this.
 
 ---
 
@@ -201,7 +201,7 @@ const PHYSICS_PER_NET_TICK: int = 2
 const CELL_SIZE: float = 6.0   ## == TUN-SUSPICION-OPEN-RADIUS; see TDD-08 §6
 ```
 
-`test_no_gameplay_literals.gd` scans `scripts/systems/` and `scripts/pawn/`.
+`test_no_gameplay_literals.gd` *(no such file)* scans `scripts/systems/` and `scripts/pawn/`.
 
 ---
 
@@ -296,7 +296,7 @@ func step(...) -> StringName:
     return &"Idle"                          # interned
 ```
 
-`test_npc_no_alloc.gd` asserts zero allocations after warm-up.
+`test_npc_brain_no_alloc.gd` asserts zero allocations after warm-up.
 
 ---
 
@@ -322,22 +322,23 @@ func step(...) -> StringName:
 
 | Rule | Mechanism |
 |---|---|
-| Typing coverage | `test_typing_coverage.gd` |
+| Typing coverage | `test_typing_coverage.gd` *(no such file)* |
 | File / line / params / methods limits | `.gdlintrc` |
 | Function length ≤ 40 | `test_function_lengths.gd` |
 | Signal naming | `test_signal_naming.gd` |
 | File ↔ `class_name` match | `test_file_naming.gd` |
-| No gameplay literals | `test_no_gameplay_literals.gd` |
+| No gameplay literals | `test_no_gameplay_literals.gd` *(no such file)* |
 | No literal user-facing strings | `test_no_literal_strings.gd` |
-| No `get_node` outside a widget's subtree | `test_ui_no_gameplay_refs.gd` |
+| No `get_node` outside a widget's subtree | `test_ui_no_gameplay_refs.gd` *(no such file)* |
 | Layer dependency direction | `test_layer_dependencies.gd` |
 | Core purity | `test_core_is_pure.gd` |
 | Pawn determinism | `test_pawn_determinism_grep.gd` |
 | `randf` confined to presentation | `test_randf_confined.gd` |
-| No hot-path allocation | `test_npc_no_alloc.gd` |
+| No hot-path allocation | `test_npc_brain_no_alloc.gd` |
 | `StringName` for IDs | `test_ids_are_stringname.gd` |
 | No `utils`/`helpers`/`misc` files | `test_no_utils_files.gd` |
 | Formatting | `gdformat --check` |
 
 **Sixteen mechanical checks.** Anything not on this list is a judgement call, and judgement calls
-are settled by the reviewer, not by argument in the PR.
+are settled by [`AGENT_PLAYBOOK.md`](AGENT_PLAYBOOK.md) §3: decide, write down why, and ask the owner where
+it says to.

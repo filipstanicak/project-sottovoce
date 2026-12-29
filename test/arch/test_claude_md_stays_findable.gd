@@ -59,7 +59,7 @@ const REFERENCE_SECTIONS: Array[String] = [
 	"## " + TRAPS_HEADING,
 	"## Local environment",
 	"## The record before M5, and why it is not in this file",
-	"## Fresh session? Read these four first",
+	"## Fresh session? Read these two first",
 ]
 
 

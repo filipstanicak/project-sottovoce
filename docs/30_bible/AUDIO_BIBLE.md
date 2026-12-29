@@ -4,7 +4,7 @@ title: Audio Bible
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [GDD-06-UI-AUDIO, GDD-03-SOCIAL-STEALTH, BIBLE-ANIMATION-SPEC]
 ---
 
@@ -40,7 +40,7 @@ depends_on: [GDD-06-UI-AUDIO, GDD-03-SOCIAL-STEALTH, BIBLE-ANIMATION-SPEC]
 That is an accessibility requirement and a competitive-integrity one: nobody should gain an
 advantage by turning the atmosphere off, and nobody should have to endure it to stay competitive.
 
-`test_no_captioned_events_on_atmosphere_buses.gd` asserts no event flagged `Cap` is routed to
+`test_no_captioned_events_on_atmosphere_buses.gd` *(no such file)* asserts no event flagged `Cap` is routed to
 `BUS-AMBIENCE` or `BUS-MUSIC` — which is the mechanical form of the guarantee.
 
 ### 1.2 The rejected feature that defines the split
@@ -49,6 +49,16 @@ advantage by turning the atmosphere off, and nobody should have to endure it to 
 ([`../10_gdd/01_vision.md`](../10_gdd/01_vision.md) §2, Law 2). They generate audio carrying no
 information, competing for attention with audio that does. In a game where sound is a primary
 channel, atmospheric sound is not neutral — **it is noise on the wire.**
+
+**What is allowed since 2026-12-28 (owner): voices without words.** A hawker's call, a murmur, a laugh, a
+cough make a market sound inhabited. Four conditions, and the second is the clone rule:
+
+| Condition | Why |
+|---|---|
+| No word that can be understood, in any language | A sentence is listened to; a murmur is not |
+| **Only from filler townsfolk and from places — never from a figure wearing a persona**, player or clone | A player's figure that stays silent among clones that hum is found by ear |
+| On `BUS-AMBIENCE`: ducked by all information, muted by the player at will, no caption | §1.1's guarantee holds unchanged |
+| Never on a cue a player could act on: not on a startle, a kill or a passing player | That would make it information on the wrong bus |
 
 ---
 
@@ -213,7 +223,7 @@ What the layers enforce today is the **identity** rule, which is stronger than t
 |---|---|
 | Protocol | `NET-S2C-PREY-WARNING` carries `bearing:u8` and `bucket:u8` and **nothing that names anybody** — `test_warning_names_nobody.gd` |
 | Signal | `prey_warning_triggered(bearing, bucket)` takes exactly those two — `test_prey_warning_signal_arity.gd` |
-| Audio | **No test exists.** This table used to cite `test_prey_sting_nonpositional.gd`, which was never written (trap 14). `Audio.play()` is a stub until US-0075, which owes it if mono is kept |
+| Audio | **No test exists.** This table used to cite `test_prey_sting_nonpositional.gd` *(no such file)*, which was never written (trap 14). `Audio.play()` is a stub until US-0075, which owes it if mono is kept |
 
 *Until ADR-0013 the protocol row read "carries a tick and nothing else" and the signal row "takes
 zero parameters".*
@@ -267,7 +277,7 @@ They must, or a player at blend-walk would be *audibly* distinguishable from the
 them — an audio anonymity leak exactly equivalent to the animation-parity constraint, and just as
 invisible to review.
 
-`test_footstep_parity.gd` asserts identical clips and radii per speed.
+`test_footstep_parity.gd` *(no such file)* asserts identical clips and radii per speed.
 
 This also means the blend-walk footstep interval is locked to `ANIM-BLENDWALK-LOOP`'s 1.15 s
 stride cycle. A third system now depends on that number.
@@ -353,11 +363,12 @@ sample-aligned.
 
 ## 11. MVP audio standards
 
-Per [`../00_meta/SCOPE_FENCE.md`](../00_meta/SCOPE_FENCE.md) §5: one sound per event, no variation
-layers, no reverb zones. Placeholder tones generated procedurally in-engine, so
-[`../00_meta/ASSET_LICENSES.md`](../00_meta/ASSET_LICENSES.md) stays empty.
+**Finished sound is wanted now** (owner decision 18): generated in the engine, recorded in this project,
+or a file under CC0 or CC BY 4.0 with its row in
+[`../00_meta/ASSET_LICENSES.md`](../00_meta/ASSET_LICENSES.md). *Until 2026-12-28 this section allowed one
+placeholder tone per event and no variation.*
 
-**What may not be placeholder-quality:**
+**What has to be right before anything else is:**
 
 | Must be right in MVP | Why |
 |---|---|
@@ -366,23 +377,6 @@ layers, no reverb zones. Placeholder tones generated procedurally in-engine, so
 | Footstep radii and **parity** | Gameplay values and an anonymity leak respectively |
 | The information/atmosphere bus split | The accessibility guarantee depends on it |
 | Captions on every `Cap` event | Same |
-
----
-
-## 12. Acceptance criteria
-
-- [ ] Every event in §4 exists with its stated bus, diegetic flag, caption flag and radius.
-- [ ] `BUS-INFO` cannot be muted; its slider floors at −12 dB.
-- [ ] **With ambience and music muted, no gameplay information is lost** — verified manually and by `test_no_captioned_events_on_atmosphere_buses.gd`.
-- [ ] `SFX-WARN-PREY-STING` is mono/centred with no 3D emitter (`test_prey_sting_nonpositional.gd`).
-- [ ] Player and NPC footsteps use identical clips and radii (`test_footstep_parity.gd`).
-- [ ] Blend-walk footstep interval matches `ANIM-BLENDWALK-LOOP`'s stride cycle.
-- [ ] The "exposed" motif appears in exactly three places.
-- [ ] Ducking follows the §3.1 priority order.
-- [ ] `SFX-KILL-WHIFF` exists and plays on every rejected kill.
-- [ ] NPCs never occlude audio.
-- [ ] Music stems key only to own tier and match phase (`grep` finds no other-player reference in the music controller).
-- [ ] Every `Cap` event emits `EVT-CAPTION` on the same frame as the sound.
 
 ---
 

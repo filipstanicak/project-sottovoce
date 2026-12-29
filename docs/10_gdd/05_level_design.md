@@ -4,7 +4,7 @@ title: "GDD Part 5 — Level Design"
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-27
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-02-PLAYER, GDD-03-SOCIAL-STEALTH]
 ---
 
@@ -810,7 +810,13 @@ flowchart LR
 ### 7.2 The gate at stage 6
 
 **No art work begins until the greybox map has been playtested and the loop is fun on it.**
-This is the single most important rule in the pipeline. Art is the most expensive and least
+This is the single most important rule in the pipeline.
+
+> **CROSSED ON 2026-11-16 BY OWNER DECISION 18, AND NOT MET** (ADR-0026). The owner asked for
+> the game to look finished before five people could be found for US-0098. The art pass that
+> followed is *derived* from the generated map rather than modelled on it, so a wall the
+> playtest moves is re-dressed for free — which is the cost this rule exists to avoid. §7.3's
+> rules bind as before. **The loop has still never been judged by several humans.** Art is the most expensive and least
 reversible work in the project, and a map's quality in this game is entirely a function of
 density, sightlines and metrics — none of which art changes.
 
@@ -824,7 +830,7 @@ Art may change how a space *looks*. It may not change:
 | Every navmesh boundary | Navmesh diff against the greybox bake |
 | Every idle anchor position | Anchor positions are data, not geometry — art cannot move them |
 | Every circuit waypoint | Same |
-| Every sightline in §2.8, ± 2 m | `test_map_sightlines.gd` raycasts the named pairs |
+| Every sightline in §2.8, ± 2 m | `test_map_sightlines.gd` *(no such file)* raycasts the named pairs |
 | Dead-end lengths | `test_map_dead_ends.gd` |
 | Alley widths ≥ 2.6 m | `test_map_widths.gd` |
 
@@ -906,8 +912,8 @@ Run in order. Each stage gates the next.
 - [ ] `test_map_metrics.gd` green.
 - [ ] `test_map_dead_ends.gd` green.
 - [ ] `test_map_widths.gd` green.
-- [ ] `test_map_sightlines.gd` green with the map's named sightline pairs.
-- [ ] `test_map_density.gd` green: every zone samples inside its band at ≥ 5 points.
+- [ ] `test_map_sightlines.gd` *(no such file)* green with the map's named sightline pairs.
+- [ ] `test_map_density.gd` *(no such file)* green: every zone samples inside its band at ≥ 5 points.
 - [ ] `test_circuit_separation.gd` green.
 - [ ] Navmesh reaches every street-level area a player can reach.
 
@@ -918,29 +924,6 @@ Run in order. Each stage gates the next.
 - [ ] At least one chase observed by a non-participant.
 - [ ] No player reports being unable to find their contract for > 60 s.
 - [ ] **Only then does art begin.**
-
----
-
-## 9. Acceptance criteria
-
-- [ ] `MAP-VETRAIO` is 120 × 120 m playable with the three strata in §2.2.
-- [ ] All ten landmarks in §2.3 exist and are named in the string table.
-- [ ] All five hiding spots exist, each `TUN-BLEND-PROP-CAPACITY` = 1.
-- [ ] All four circuits exist with the periods in §2.5, verified by `test_circuit_separation.gd`.
-- [ ] No circuit enters Piazza Secca.
-- [ ] All six spawns exist and satisfy rules 1–8 in §2.7. **Rules 6 and 8 are measured ❌** — nine of fifteen pairs in clear sight, and S3/S4/S5 seating 4/1/6 of 8.
-- [ ] The anti-camp analysis holds: from any position, ≥ 3 spawns remain valid under `TUN-RESPAWN-MIN-DIST-FROM-KILLER`.
-- [ ] Every zone samples inside its §3 density band at ≥ 5 points.
-- [ ] Piazza Secca samples 0–1 NPCs within 6 m at every point.
-- [ ] No traversable geometry sits in a §4.1 boundary band.
-- [ ] No dead end exceeds 8.0 m.
-- [ ] Every alley is ≥ 2.6 m wide.
-- [ ] Four crowd-pocket modules exist per §4.3, each with 6 anchors and ≥ 2 exits.
-- [ ] Every roof point has a drop within 12 m; no rooftop dead ends.
-- [ ] The Campanile applies `TUN-SUSPICION-GAIN-ROOF` (+18/s; it was *both* gains, +24/s, until ADR-0020 zeroed the alone gain on 2026-09-15).
-- [ ] Both theatre spaces satisfy the §5.4 checklist.
-- [ ] The 4-player soft bound applies a suspicion penalty rather than a collision wall.
-- [ ] Art-pass invariants (§7.3) are all covered by an automated test that runs on both greybox and art geometry.
 
 ---
 

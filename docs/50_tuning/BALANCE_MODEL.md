@@ -4,7 +4,7 @@ title: Balance Model — The Math Behind Scoring and Pacing
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TUN-INDEX, GDD-03-SOCIAL-STEALTH, GDD-07-BALANCE]
 ---
 
@@ -301,10 +301,11 @@ D = Patient − Aggressor  ~  N(2 108, √(1588² + 620²)) = N(2 108, 1 705)
 P(Aggressor wins) = Φ(−2108 / 1705) = Φ(−1.236) ≈ 0.108
 ```
 
-> **The patient player wins ~89 % of head-to-head matches. The design target is ~60 %.**
+> **The patient player wins ~89 % of head-to-head matches.** There is no target to hold it against until
+> the first playtest with several humans; the ~60 % that stood here was dropped on 2026-12-28 (§9, row 4).
 
 Note A14 *understates* variance by ignoring bonus-level spread, so the true figure is likely a
-little lower than 89 % — but not near 60 %.
+little lower than 89 %.
 
 ---
 
@@ -506,5 +507,5 @@ Anything that survives a re-fold still needs a playtest.
 | 1 | A10 (45 % stun-failure rate) is the model's most load-bearing guess and the most likely to be wrong. | Measure `TEL-STUN-LANDED` / `TEL-KILL-ATTEMPT` at the first 6-player playtest, before anything else. | M4 |
 | 2 | A8's 96 s hunt duration is derived from A6's kill target, then sanity-checked — mildly circular. Should `T` be estimated independently instead? | The §2.4 decomposition is the independent estimate and it agrees. Treat both as provisional until `TEL-HUNT-DURATION` exists. | M4 |
 | 3 | The model assumes pure archetypes. Real players mix, which compresses the gap. By how much is unknown. | Terciles by `TEL-MEAN-SPEED` will show the real distribution. If it is unimodal, the archetype framing itself is wrong and this model needs rebuilding around a continuous speed variable. | M6 |
-| 4 | Should the ~60 % target itself be revisited? A game whose thesis is "patience wins" arguably *should* have patience win more than 60 % of the time; 60 % may be the wrong goal rather than the model being wrong. | Genuinely open, and a stakeholder question rather than a designer one. Raised in the final report. | M6 |
+| 4 | ~~Should the ~60 % target itself be revisited?~~ **Answered 2026-12-28 by the owner: it is dropped, and a new one is set after the first playtest with several humans.** A game whose thesis is "patience wins" arguably *should* have patience win more than 60 % of the time; 60 % may be the wrong goal rather than the model being wrong. | Closed. | M6 |
 | 5 | Score variance is modelled as Poisson-in-kills only (A14), ignoring bonus-level spread. This understates variance and therefore overstates win probability. | Recompute with the empirical per-kill variance once `TEL-BONUS-FIRED` data exists. | M5 |

@@ -1,10 +1,10 @@
 ---
 id: BIBLE-ART
 title: Art Bible
-version: 0.1.0
+version: 0.2.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [GDD-03-SOCIAL-STEALTH, GDD-05-LEVEL, DOC-IP-GUARDRAILS, BIBLE-ANIMATION-SPEC]
 ---
 
@@ -68,7 +68,7 @@ Run at every art milestone, and it is a **gate**, not a review note:
 4. Show to five people who have not seen the game. **All four must be distinguished with ≥ 90 %
    accuracy.**
 
-`test_persona_silhouettes_distinct.gd` asserts the four `PersonaData.silhouette` enum values
+`test_persona_silhouettes.gd` asserts the four `PersonaData.silhouette` enum values
 differ; the perceptual half needs humans.
 
 ### 1.3 The scale anchor
@@ -125,23 +125,30 @@ visible *only against its own crowd*. If a market awning uses the Vetraio identi
 saturation, the tint becomes unreadable in that market — a gameplay dead zone created by set
 dressing, invisible to whoever placed the awning.
 
-`test_no_reserved_hues_in_environment.gd` samples environment albedo textures and fails on any
-pixel cluster within a tolerance of a reserved hue above a saturation threshold.
+**Held since 2026-11-16 by `test_the_dressing_keeps_the_rules_of_the_place.gd`** (ADR-0026): every
+colour the district is painted in lives in `WorldPalette`, and none may come within 18° of a
+persona's hue unless it is clearly greyer than that persona. *This paragraph named
+`test_no_reserved_hues_in_environment.gd` *(no such file)* from M0, sampling albedo textures; neither the test nor
+a texture ever existed (trap 14). The first run of the real one found the canal in the Vetraio's
+own teal.*
 
 ### 3.2 The reserved palette
 
 | Reserved for | Hue | Notes |
 |---|---|---|
-| `PERSONA-VETRAIO` | Amber | |
-| `PERSONA-CANTATRICE` | Rose | |
-| `PERSONA-LUCERNA` | Cyan | |
-| `PERSONA-PESATORE` | Jade | |
+| `PERSONA-VETRAIO` | Teal | (0.42, 0.58, 0.62) |
+| `PERSONA-CANTATRICE` | Rose | (0.66, 0.36, 0.44) |
+| `PERSONA-LUCERNA` | Yellow | (0.78, 0.66, 0.32) |
+| `PERSONA-PESATORE` | Olive green | (0.44, 0.50, 0.36) |
 | Ability — Cinderfall | Hot orange | The only fire-bright value in the game |
 | Ability — Whisperbolt | Steel white | |
 | Ability — Second Face | Violet | |
 | Danger / Exposed vignette | Deep red | Screen-edge only, never in world |
 
-Exact values live in `Palette` ([`UI_UX_SPEC.md`](UI_UX_SPEC.md) §7) with colourblind variants.
+**The persona hues are `PersonaData.identity_hue` in `data/personas/`; the table quotes them.** *Until
+2026-12-28 it named four other colours (amber, rose, cyan, jade), which no persona ever wore.*
+
+The interface's exact values live in `Palette` ([`UI_UX_SPEC.md`](UI_UX_SPEC.md) §7) with colourblind variants.
 **No widget or material names a colour literal.**
 
 ---
@@ -172,12 +179,15 @@ as the budget allows.
 
 ## 5. Budgets
 
-Reference machine: 1080p/60, `TUN-PERF-RENDER-BUDGET` 9.0 ms.
+Reference machine: [`PERFORMANCE_BUDGET.md`](PERFORMANCE_BUDGET.md) §5.1, 1080p/60,
+`TUN-PERF-RENDER-BUDGET` 9.0 ms. **The three figure rows are ADR-0027's (2026-12-28)**; one flat limit
+of 8 000 stood here before, which priced every figure as if it stood next to the camera.
 
 | Asset | Tris | Textures | Notes |
 |---|---|---|---|
-| Persona (player + clone, same mesh) | ≤ 8 000 | 1× 1024² albedo + ORM | **90 on screen at once** — this is the binding constraint |
-| Filler archetype | ≤ 6 000 | shared 1024² atlas | |
+| A figure, persona or filler, nearer than 9 m | ≤ 100 000 | one 2048² atlas, shared by the three meshes | A face is read at this distance |
+| … from 9 m to 26 m | ≤ 22 000 | the same | The same figure, its own coarser mesh |
+| … beyond 26 m | ≤ 7 000 | the same | **Most of the ninety stand here** |
 | Building module | ≤ 3 000 | shared 2048² atlas | |
 | Prop (stall, bench, cart) | ≤ 800 | shared atlas | |
 | Blend prop (hay cart, well, wardrobe) | ≤ 1 500 | own 512² | 5 on the map; must read as interactable |
@@ -185,26 +195,41 @@ Reference machine: 1080p/60, `TUN-PERF-RENDER-BUDGET` 9.0 ms.
 
 ### 5.1 The crowd is the budget
 
-90 characters × 8 000 tris = **720 000 tris of characters alone**. That is the whole reason for:
+Ninety figures at the near limit would be **nine million triangles of characters alone**. That is the
+whole reason for:
 
-- LOD meshes at 100 % / 50 % / 20 % triangle counts by
-  `TUN-PERF-CROWD-LOD-NEAR/MID/FAR`
+- Three meshes for each figure, by distance (ADR-0027). They are the drawing's own bands:
+  `TUN-PERF-CROWD-LOD-NEAR/MID/FAR` are how often the server moves an NPC, and stay what they were
 - A shared material per persona so the crowd batches
 - **No per-instance material variation** — which the clone rule already requires, so the
   performance constraint and the design constraint agree
 
 > **LOD may reduce fidelity. It may never change silhouette or gait inside
 > `TUN-COMPASS-RANGE-MAX` 60 m**, because that is the distance at which players are trying to
-> distinguish clones from humans. `test_anim_lod_silhouette.gd` compares rendered silhouettes at
+> distinguish clones from humans. `test_anim_lod_silhouette.gd` *(no such file)* compares rendered silhouettes at
 > each band boundary.
 
 ---
 
-## 6. Placeholder art standards
+## 6. What art is made of
 
-Per [`../00_meta/IP_GUARDRAILS.md`](../00_meta/IP_GUARDRAILS.md) §4 and ASM-0029: **primitives
-and procedural only**. No downloaded models, ever — not for reference, not in a scratch folder,
-not on a branch.
+**Three sources, and nothing else** ([`../00_meta/IP_GUARDRAILS.md`](../00_meta/IP_GUARDRAILS.md) §4,
+[ADR-0027](../00_meta/adr/ADR-0027-licensed-files-and-three-distances.md)):
+
+1. **Geometry and materials built by code** — the generated map (ASM-0029), `DistrictDressing`, and
+   the figures the game draws today.
+2. **Files made in this project**, modelled or painted by its own tools.
+3. **Files by others under CC0 or CC BY 4.0**, as raw material: a head, a head of hair, a recorded
+   walk, a texture. With their licence row, text and credit in the same pull request.
+
+*Until 2026-12-28 this section was called "Placeholder art standards" and said "No downloaded models,
+ever". The owner lifted that; what stands is §8, and that a licence must let us pass the file on,
+because this repository is public.*
+
+> **SINCE 2026-11-16 THE PROCEDURAL HALF OF THAT SENTENCE IS THE ART PASS** (ADR-0026, owner
+> decision 18). §6.2's materials are still what the *generated map* is painted in, and they are
+> now a vocabulary rather than a picture: `DistrictDressing` reads them and builds the district
+> a player sees. §6.3 is the mapping.
 
 ### 6.1 Greybox personas
 
@@ -218,6 +243,13 @@ to playtest the entire anonymity system:
 | Lucerna | Capsule, 1.89 m, ×0.8 width, **cylinder pole 0.9 m above head** |
 | Pesatore | Capsule, 1.75 m, uniform, box under arm |
 
+> **SINCE US-0109 THEY ARE JOINTED FIGURES, NOT CAPSULES** (ADR-0026): one skeleton in each
+> persona's proportions, dressed in what makes its silhouette — the table's capsule-and-box
+> rows became a yoke and apron, a bell skirt and coiled hair, a hood and pole, a round middle
+> with a cap and ledger. **The claims are the same and are held to the same test.** The five
+> filler archetypes of §1.3 have shapes too: a child, a fishwife, a mendicant, a porter and a
+> water-carrier, in homespun.
+>
 > **ALL FOUR ARE BUILT (`PersonaBody`, US-0046) AND WORN IN A MATCH AS OF US-0101**, in their
 > identity hues on the clothing and neutral on the props — every Lucerna the same yellow, so a
 > colour is a persona property and never an instance one (GDD-03 §6.3 rule 6). `GreyboxBody` is
@@ -231,8 +263,8 @@ to playtest the entire anonymity system:
 > asserting one untested would quietly start `PERSONA-*` work that belongs to US-0039 along with
 > its clone-parity rules.
 
-**These four greybox shapes pass the §1.2 silhouette test.** That is the point: if the greybox
-fails it, no amount of art will fix it, and if it passes, art is polish rather than rescue.
+**These four greybox shapes are built to pass the §1.2 silhouette test.** That is the point: if the
+greybox fails it, no amount of art will fix it, and if it passes, art is polish rather than rescue.
 
 ### 6.2 Greybox material set
 
@@ -249,12 +281,42 @@ fails it, no amount of art will fix it, and if it passes, art is polish rather t
 Greybox uses **desaturated** hues deliberately, avoiding the saturated identity hues reserved by
 §3.
 
+### 6.3 What the dressing makes of the greybox
+
+`scripts/presentation/world/`, US-0108. Built when a client loads a map, from the scene the
+generator wrote; the server never loads it.
+
+| Greybox | Becomes | Why it still says what it said |
+|---|---|---|
+| `MAT-GREY-FLOOR` | Paving on a square, setts in a street, boards on the balcony — a light grey throughout | The blend net is a white line on it (US-0107) |
+| `MAT-GREY-WALL` | Plaster, in one of seven warm colours kept by each building | A wall you cannot climb is smooth |
+| `MAT-CLIMB` | **Coursed stone**, cool grey | The climbing language: stone can be climbed, plaster cannot |
+| `MAT-VAULT` | A timber counter under an awning, or a stone parapet over a canal | Still counter-high; what was added is above 2.4 m |
+| `MAT-BLEND` | A stone bench; a hay cart, crates or a well | The prop is its own mark |
+| The drops between floors | **Canals, and a lagoon round the district**: quays, three arched bridges, moorings, boats, islands across the water | A drop is still a drop: the water is a picture of it, not a floor in it |
+
+**In the Unreal build the climbing language is the thing itself** (ADR-0029): a wall is climbed by its
+sills, courses, grilles, pipes, creepers, hanging cloths and eaves, of stone or of plaster. Whoever
+builds such a thing writes its hold beside it, and nothing may look like a hold and not be one.
+
+**Every colour is in `WorldPalette`** and is held to §3. **Nothing is solid**: decoration stands
+where a pawn cannot reach or hangs above head height, and §7.1 is held by adding no collider and
+moving no box. **Nothing rises above a roof a pawn can stand on** (§4, *silhouette-clean*): the
+roof line a street sees is a tiled eave *under* the top of the wall, and the one roof with a
+shape is the bell tower's, 22 m up.
+
 ---
 
 ## 7. The art pass
 
 Gated by [`../10_gdd/05_level_design.md`](../10_gdd/05_level_design.md) §7.2: **no art work
-begins until the greybox map has been playtested and the loop is fun on it.** Art is the most
+begins until the greybox map has been playtested and the loop is fun on it.**
+
+> **CROSSED ON 2026-11-16 BY OWNER DECISION 18, AND NOT MET** (ADR-0026). The map has still never
+> been played by several humans. What made crossing it affordable is that the art is *derived*:
+> a wall the playtest moves takes its windows with it. §7.1 below binds exactly as before.
+
+*The gate's reasoning, as written:* Art is the most
 expensive and least reversible work in the project, and a map's quality here is a function of
 density, sightlines and metrics — none of which art changes.
 
@@ -265,7 +327,7 @@ density, sightlines and metrics — none of which art changes.
 | Every traversable surface height | `test_map_metrics.gd` re-run on art geometry |
 | Every navmesh boundary | Navmesh diff against the greybox bake |
 | Idle anchor and circuit waypoint positions | They are **data** in `MapData` — art cannot move them |
-| Named sightlines, ± 2 m | `test_map_sightlines.gd` |
+| Named sightlines, ± 2 m | `test_map_sightlines.gd` *(no such file)* |
 | Dead-end lengths, alley widths | `test_map_dead_ends.gd`, `test_map_widths.gd` |
 
 **Decorative geometry may not create new cover.** Every art prop is either inside the
@@ -281,7 +343,7 @@ Restated because they bind art harder than any other discipline.
 | Rule | |
 |---|---|
 | **No asset from a commercial game.** Ever, anywhere, for any reason | [`../00_meta/IP_GUARDRAILS.md`](../00_meta/IP_GUARDRAILS.md) §4.3 |
-| Third-party assets **CC0 or equivalent**, recorded in `ASSET_LICENSES.md` **in the same commit** | §4.2 |
+| Third-party assets **CC0 or CC BY 4.0**, recorded in `ASSET_LICENSES.md` **in the same commit** | §4.2 |
 | Reference photography is research; **importing it makes it an asset** needing a row | §4.4 |
 | Fonts are assets | §4.5 |
 | No AI-generated assets in shipping builds without an ADR | §4.7 |
@@ -302,23 +364,6 @@ Restated because they bind art harder than any other discipline.
 > ### [`../00_meta/IP_GUARDRAILS.md`](../00_meta/IP_GUARDRAILS.md) §5.
 
 If the answer is *yes*, *maybe*, or *I'd have to think about it* — rework it and ask again.
-
----
-
-## 9. Acceptance criteria
-
-- [ ] All four personas pass the §1.2 silhouette test with ≥ 90 % accuracy from five naive viewers.
-- [ ] The four `PersonaData.silhouette` values are mutually distinct.
-- [ ] Clone and player meshes, materials and animation sets are byte-identical references.
-- [ ] No per-instance variation exists on any clone.
-- [ ] No environment texture uses a reserved hue above the saturation threshold.
-- [ ] No material or widget names a colour literal; all come from `Palette`.
-- [ ] Environment art in the 1.4–1.9 m band meets the §4.1 quiet rule.
-- [ ] Persona meshes ≤ 8 000 tris with three LOD levels.
-- [ ] LOD silhouettes match across band boundaries inside 60 m.
-- [ ] `MAT-VOID` appears nowhere in a playtest build.
-- [ ] Every third-party asset has an `ASSET_LICENSES.md` row.
-- [ ] Art-pass invariants (§7.1) all re-verified on art geometry.
 
 ---
 

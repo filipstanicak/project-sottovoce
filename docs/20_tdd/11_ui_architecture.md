@@ -4,7 +4,7 @@ title: "TDD Chapter 11 — UI Architecture"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-04-NET, TDD-10-SCORING, GDD-06-UI-AUDIO, ADR-0006]
 ---
 
@@ -59,7 +59,7 @@ flowchart LR
 
 | # | Rule | Enforced by |
 |---|---|---|
-| 1 | **No widget reads a gameplay node.** A widget's entire input is its view model | `test_ui_no_gameplay_refs.gd` — source scan for `get_node` outside a widget's own subtree, and for any `scripts/systems/` or `scripts/mirrors/` identifier under `scripts/presentation/` |
+| 1 | **No widget reads a gameplay node.** A widget's entire input is its view model | `test_ui_no_gameplay_refs.gd` *(no such file)* — source scan for `get_node` outside a widget's own subtree, and for any `scripts/systems/` or `scripts/mirrors/` identifier under `scripts/presentation/` |
 | 2 | **No gameplay system reads a widget.** | Layer rule ([`01_architecture.md`](01_architecture.md) §1.2); the server export contains no UI at all |
 | 3 | **`EventBus` holds no state.** Signal declarations and comments only — no `var`, no `func` | `test_eventbus_is_stateless.gd` |
 | 4 | **Input flows the other way and does not use the bus.** Widget → input handler → network, as a direct call chain | Mixing input into the bus would make it bidirectional, which is the failure this ADR exists to prevent |
@@ -232,7 +232,7 @@ var kill_ready: bool      ## from snapshot.own_gameplay
 var stun_ready: bool          ## a swing would reach some figure, player or civilian (ADR-0022 A)
 ```
 
-`test_crosshair_truth.gd` asserts agreement with server-side **kill** validity across 500
+`test_crosshair_truth.gd` *(no such file)* asserts agreement with server-side **kill** validity across 500
 randomised poses. The stun brackets are deliberately not a validity flag since ADR-0022 A.
 
 ---
@@ -347,22 +347,22 @@ func replace(screen: PackedScene) -> void
 
 | Test | Asserts |
 |---|---|
-| `test_ui_no_gameplay_refs.gd` | No `scripts/presentation/` file references `scripts/systems/` or `scripts/mirrors/`; no `get_node` outside a widget's own subtree |
+| `test_ui_no_gameplay_refs.gd` *(no such file)* | No `scripts/presentation/` file references `scripts/systems/` or `scripts/mirrors/`; no `get_node` outside a widget's own subtree |
 | `test_eventbus_is_stateless.gd` | `event_bus.gd` contains only signals, comments and blank lines |
 | `test_eventbus_signals_documented.gd` | Every signal has a row in `SIGNAL_AND_EVENT_BUS.md` with a matching arity |
-| `test_widgets_have_view_models.gd` | Every `Widget` in `client_root.tscn` has a non-null `vm` after `_ready` |
+| `test_widgets_have_view_models.gd` *(no such file)* | Every `Widget` in `client_root.tscn` has a non-null `vm` after `_ready` |
 | `test_compass_vm.gd` | Pulse period matches the TUNABLES §4.2 sampled table at **every listed distance**, within 1 ms |
-| `test_compass_no_wobble_clientside.gd` | `CompassVm` applies no wobble of its own |
-| `test_compass_no_position.gd` | `CompassVm` has no field holding a world position |
+| `test_compass_no_wobble_clientside.gd` *(no such file)* | `CompassVm` applies no wobble of its own |
+| `test_compass_no_position.gd` *(no such file)* | `CompassVm` has no field holding a world position |
 | `test_prey_warning_signal_arity.gd` | **Exists.** `prey_warning_triggered` takes exactly `(bearing, bucket)` and nothing that names anybody (ADR-0013). *Was: "takes **zero** parameters".* |
 | `test_scorefeed_stagger.gd` | **Exists.** Four bonuses from one kill appear 0.12 s apart; two kills stagger independently; a penalty is marked and a zero-point marker is not |
 | `test_scorefeed_cap.gd` | **Exists.** Never more than `TUN-UI-SCOREFEED-MAX-LINES`; the **oldest** is dropped; a line's lifetime starts when it is *shown*, not when it was told |
-| `test_crosshair_truth.gd` | Ring state agrees with server kill validity across 500 randomised poses |
-| `test_tier_monochrome.gd` | All three tiers are distinguishable in a greyscale render |
+| `test_crosshair_truth.gd` *(no such file)* | Ring state agrees with server kill validity across 500 randomised poses |
+| `test_tier_monochrome.gd` *(no such file)* | All three tiers are distinguishable in a greyscale render |
 | `test_no_colour_literals.gd` | No widget names a colour literal; all come from `Palette` |
-| `test_hud_readability.gd` | Every HUD state renders parseably; screenshots archived for the manual 0.5 s test |
-| `test_captions_for_flagged_events.gd` | Every audio event flagged `Cap` emits `EVT-CAPTION` on the same frame |
-| `test_no_literal_strings_ui.gd` | No user-facing literal in any widget |
+| `test_hud_readability.gd` *(no such file)* | Every HUD state renders parseably; screenshots archived for the manual 0.5 s test |
+| `test_captions_for_flagged_events.gd` *(no such file)* | Every audio event flagged `Cap` emits `EVT-CAPTION` on the same frame |
+| `test_no_literal_strings.gd` | No user-facing literal in any widget |
 
 ---
 
@@ -391,5 +391,5 @@ continuously — which is why it carries the largest single allocation.
 |---|---|---|---|
 | 1 | Should `Audio` have a view model like widgets do, rather than subscribing to `EventBus` directly? | Direct for MVP. The dispatcher is a pure event→bus mapping with no interpolated state, so a view model would be an empty shell. Revisit if ducking acquires state | M5 |
 | 2 | The HUD is never unloaded mid-match, so a scene reload during a match loses view-model state including pulse phase. Should view models be able to rehydrate? | Not needed in MVP — there is no mid-match reload path. If hot-reloading UI is ever wanted for iteration, this becomes real | M5 |
-| 3 | Should `test_hud_readability.gd` do automated legibility scoring, or only archive screenshots for the manual 0.5 s test? | Archive only. Automated legibility scoring is a research problem; the manual test with real people is the actual measure ([`../30_bible/UI_UX_SPEC.md`](../30_bible/UI_UX_SPEC.md) §9) | M5 |
+| 3 | Should `test_hud_readability.gd` *(no such file)* do automated legibility scoring, or only archive screenshots for the manual 0.5 s test? | Archive only. Automated legibility scoring is a research problem; the manual test with real people is the actual measure ([`../30_bible/UI_UX_SPEC.md`](../30_bible/UI_UX_SPEC.md) §9) | M5 |
 | 4 | The stun lockout has no HUD indication when you are the stunned player ([`../10_gdd/06_ui_audio.md`](../10_gdd/06_ui_audio.md) open question 6). Being unable to act with no visible reason is the worst kind of opacity. | Add to `TierIndicator` at M5. Small addition, real cost if omitted | M5 |

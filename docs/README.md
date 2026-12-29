@@ -4,7 +4,7 @@ title: Project Sottovoce — Documentation Index
 version: 0.1.0
 status: draft
 owner: Documentation Architect
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: []
 ---
 
@@ -44,14 +44,9 @@ Read in this order. It is roughly 6 hours end to end.
 
 ### 1.2 If you are an AI agent starting a fresh session
 
-Read exactly these four files before doing anything else. This is the **context-recovery
-ritual** and it is specified in full in
+`/CLAUDE.md`, then the story file in `docs/40_backlog/stories/` you were asked to implement. Look terms up
+in `docs/00_meta/GLOSSARY.md` and numbers in `docs/50_tuning/TUNABLES.md` as they come up. In full:
 [`30_bible/AGENT_PLAYBOOK.md`](30_bible/AGENT_PLAYBOOK.md).
-
-1. `/CLAUDE.md` (repo root)
-2. `docs/00_meta/GLOSSARY.md`
-3. `docs/50_tuning/TUNABLES.md`
-4. The specific story file in `docs/40_backlog/stories/` you were asked to implement
 
 Then follow the routing table in §3 below to find the one or two documents that govern the
 system you are touching. Do not read the whole corpus; read the `depends_on` chain of the
@@ -84,7 +79,7 @@ depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-01-VISION]
 | **Form** | Tables for *what*, prose for *why*. If a sentence would not change an implementation decision, it is deleted. |
 | **Repetition** | Deliberate. Each document is written for a reader who has read only that file and its `depends_on` chain. Critical context is restated rather than cross-referenced with "as discussed above". |
 | **Tone** | No marketing language. No "revolutionary", "immersive", "AAA-quality". |
-| **GDD chapters end with** | Acceptance Criteria (observable, testable) · Failure Modes (how this feels bad if mistuned) · Open Questions. |
+| **GDD chapters end with** | Failure Modes (how this feels bad if mistuned) · Open Questions. **Acceptance criteria live in the stories and nowhere else**: 28 documents carried their own lists until 2026-12-28, 310 boxes of which almost none was ever ticked. |
 | **TDD chapters end with** | Interfaces (exact GDScript signatures) · Files Touched · Test Hooks · Performance Budget Contribution. |
 | **Naming** | Original names only. See [`00_meta/IP_GUARDRAILS.md`](00_meta/IP_GUARDRAILS.md) — this is non-negotiable and has a banned-terms list. |
 
@@ -132,6 +127,7 @@ Use this when you are about to modify code and need to know which document is au
 | [`DECISION_LOG.md`](00_meta/DECISION_LOG.md) | Append-only one-line log of every decision; also the ADR index. |
 | [`LOCAL_AUDIT_2026-09-06.md`](00_meta/LOCAL_AUDIT_2026-09-06.md) | Local mechanics, assets and HUD audit; implemented readability changes, evidence and remaining work. |
 | [`COVERAGE_MATRIX.md`](00_meta/COVERAGE_MATRIX.md) | SYS-ID → GDD chapter → TDD chapter → stories → tests. Any gap is a documentation bug. |
+| [`UNREAL_MIGRATION.md`](40_backlog/UNREAL_MIGRATION.md) | The move to Unreal: order, state and gate (ADR-0028). |
 | [`adr/`](00_meta/adr/) | One file per architectural decision record. |
 
 ### 4.2 `10_gdd/` — the Game Design Document
@@ -186,7 +182,7 @@ Operational documents, not essays. These are what make the project agent-legible
 | [`DATA_SCHEMA.md`](30_bible/DATA_SCHEMA.md) | Every Resource class: fields, types, ranges, defaults, `.tres` examples. |
 | [`NETWORK_PROTOCOL.md`](30_bible/NETWORK_PROTOCOL.md) | The message catalogue as a standalone lookup reference. |
 | [`ANIMATION_SPEC.md`](30_bible/ANIMATION_SPEC.md) | Animation list, durations, root-motion policy, blend times, the clone-parity table. |
-| [`ART_BIBLE.md`](30_bible/ART_BIBLE.md) | Silhouette-first persona design, the colour-language law, placeholder standards, budgets. |
+| [`ART_BIBLE.md`](30_bible/ART_BIBLE.md) | Silhouette-first persona design, the colour-language law, what art is made of, budgets. |
 | [`AUDIO_BIBLE.md`](30_bible/AUDIO_BIBLE.md) | Event table, buses, ducking, the information-vs-atmosphere split. |
 | [`UI_UX_SPEC.md`](30_bible/UI_UX_SPEC.md) | Layout grid, type scale, the Compass widget spec, colourblind palettes, the 0.5 s readability test. |
 | [`TEST_PLAN.md`](30_bible/TEST_PLAN.md) | The test pyramid, the headless 3-client harness, the 12 playtest questions, feel-regression tests. |

@@ -4,7 +4,7 @@ title: Agent Playbook
 version: 0.1.0
 status: draft
 owner: Documentation Architect
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [BIBLE-CLAUDE-SEED, BIBLE-DOD, DOC-DECISION-LOG]
 ---
 
@@ -19,19 +19,20 @@ depends_on: [BIBLE-CLAUDE-SEED, BIBLE-DOD, DOC-DECISION-LOG]
 
 ---
 
-## 1. The context-recovery ritual
-
-**On every fresh session, before touching anything, read exactly these four files:**
+## 1. What to read on a fresh session
 
 | # | File | Why |
 |---|---|---|
-| 1 | `/CLAUDE.md` | The six design laws, the never-do list, the routing table |
-| 2 | `docs/00_meta/GLOSSARY.md` | Every term has exactly one meaning. Reading this removes guessing |
-| 3 | `docs/50_tuning/TUNABLES.md` | Every number in the game, with its ID and rationale |
-| 4 | The story file in `docs/40_backlog/stories/US-####-*.md` you were asked to implement | The acceptance criteria you will be judged against |
+| 1 | `/CLAUDE.md` | The guiding sentence, the six design laws, the never-do list, the routing table. It is loaded for you |
+| 2 | The story file in `docs/40_backlog/stories/US-####-*.md`, if the task has one | The acceptance criteria you will be judged against |
 
 Then follow `/CLAUDE.md`'s routing table to the **one or two** documents governing the system you
 are touching.
+
+**Look up, do not read through**: `docs/00_meta/GLOSSARY.md` when a term is unfamiliar — each has exactly
+one meaning — and `docs/50_tuning/TUNABLES.md` for the numbers of the system at hand. *Both were
+required reading from end to end until 2026-12-28, at the cost of a large part of every session's
+context for a handful of rows.*
 
 ### 1.1 Do not read the whole corpus
 
@@ -190,7 +191,7 @@ responsibility:
 
 | Defence | What you do |
 |---|---|
-| `test_tuning_docs_sync.gd` | Never disable it. If it fails, the doc and the resource disagree, and one of them is a lie |
+| `test_tunables_match_the_document.gd` | Never disable it. If it fails, the doc and the resource disagree, and one of them is a lie |
 | The docs-sync DoD item | If your change makes a document wrong, fix the document **in the same commit**. Not in a follow-up |
 
 ---
@@ -227,14 +228,3 @@ A completed story leaves behind:
 - Documentation updated in the same commit if the change made it wrong.
 - No `test/arch/` test weakened, skipped or deleted.
 - An `implementation_plan.md` that matches what was actually built.
-
----
-
-## 7. Acceptance criteria for this document
-
-- [ ] The §1 ritual names exactly four files, and all four exist.
-- [ ] Every stop-and-ask condition in §3 is objective — a reader can tell whether it applies
-      without judgement.
-- [ ] The §2 loop matches the Definition of Done checklist with no contradictions.
-- [ ] `implementation_plan.md` is in `.gitignore`.
-- [ ] `test_claude_md_synced.gd` asserts `/CLAUDE.md` matches `CLAUDE.md_SEED.md`.

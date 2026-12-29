@@ -15,6 +15,9 @@ distance and commit. Matches are 8 minutes, free-for-all, decided by **score**, 
 is a game about restraint, observation, and the terror of being watched. **Speed is a resource
 that costs anonymity.**
 
+**And where a rule of ours and the reference disagree, the reference wins** (ADR-0013): in mechanics,
+look and feel. A departure is an owner decision with an ADR, never a default.
+
 ---
 
 ## The six design laws
@@ -42,8 +45,8 @@ Violating one of these is a blocker, not a discussion.
 
 | | |
 |---|---|
-| Engine | **Godot 4.7.1 stable**, Forward+ renderer. Version pinned in `.godot-version` |
-| Language | **GDScript**. C# only for a *profiled* hotspot, with an ADR |
+| Engine | **Moving to Unreal Engine 5.9** (ADR-0028); state and order in `docs/40_backlog/UNREAL_MIGRATION.md`. **What runs is still Godot 4.7.1 stable**, Forward+, pinned in `.godot-version`: the reference, repairs only |
+| Language | **C++20** under `unreal/`, and no rule in a Blueprint. **GDScript** in the Godot build |
 | Networking | Godot high-level multiplayer, `ENetMultiplayerPeer`, dedicated headless server, **server-authoritative** |
 | Netcode | Server tick **30 Hz**; client input **60 Hz**; prediction for the **local pawn only**; snapshot interpolation **100 ms** for remotes; lag compensation **100–200 ms** for kill/stun only |
 | Persistence | **None.** `IProfileStore` is stubbed |
@@ -67,6 +70,7 @@ scripts/debug/         Stripped from release.
 data/tuning/default/   THE gameplay values. Every number lives here.
 data/strings/en.csv    THE string table. No user-facing literal anywhere else.
 test/arch/             Architecture guards. Do not delete these.
+unreal/                THE UNREAL BUILD. Source/SottovoceCore is pure C++: no Unreal header, metres, y up.
 docs/                  The corpus. Start at docs/README.md.
 ```
 
@@ -93,6 +97,8 @@ reference anything in `scripts/presentation/`.
 ---
 
 ## Read these before touching that
+
+For any game-development task, load the `router` skill first and follow the skill it points to.
 
 | Touching… | Read first | Then |
 |---|---|---|
@@ -131,6 +137,11 @@ godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test/unit -ginclude_subd
 # Lint and format
 gdlint scripts/ test/ tools/
 gdformat --check scripts/ test/ tools/
+
+# The Unreal build's rule core against the Godot build (ADR-0028): record, then compare.
+# The second needs no Unreal: g++, or CXX=cl from a developer prompt.
+godot --headless --path . res://tools/parity_export.tscn
+.ci/test_unreal_core.sh
 
 # Import (what CI does first)
 godot --headless --editor --quit-after 200
@@ -174,6 +185,11 @@ godot --headless --path . -- --server --port 27015 --map sandbox --crowd 12
 
 # Look at a map from above, with its spawn points marked. Windowed only.
 godot --path . res://tools/map_probe.tscn -- --map sandbox
+
+# Photograph the dressed district from ten places a player sees it from (ADR-0026).
+# --bench prices each part of the look instead. Windowed only.
+godot --path . res://tools/look_probe.tscn
+godot --path . res://tools/look_probe.tscn -- --bench
 ```
 
 ---
@@ -220,7 +236,8 @@ Target branch lifetime ≤ 2 days, hard ceiling 5. Squash merge. **Never push di
    deterministic.
 10. **Never put a user-facing string in a script or scene.** It goes in `data/strings/en.csv`.
 11. **Never add an asset without a licence row** in `docs/00_meta/ASSET_LICENSES.md`, in the same
-    commit.
+    commit. CC0 or CC BY 4.0 only: the repository is public, so the licence must let us pass the
+    file on (ADR-0027). A CC BY credit is shown in the game.
 12. **Never add a minimap, a kill-cam, or a name or marker over a body you have no
     relationship with.** Each would convert an earned inference into a given fact.
     **Narrowed 2026-08-26 (ADR-0013):** the hit-direction ban is lifted — the prey warning
@@ -229,7 +246,7 @@ Target branch lifetime ≤ 2 days, hard ceiling 5. Squash merge. **Never push di
     (ADR-0024), by owner decision for reference fidelity:** the global kill feed, player names
     in the HUD (feed, portrait, death card, scoreboard) and your own placement on screen are
     lifted, because the reference has all three. Names over bodies stay banned — the reference
-    has none — and the kill-cam is an open question in ADR-0024, not lifted.
+    has none — and the kill-cam stays out until the first playtest with several humans decides.
 13. **Never weaken stun** to make hunting feel better. If hunters are frustrated, make the
     *Anonymous approach* more reliable instead. **One exception, decided 2026-08-26 for
     reference fidelity (ADR-0013): a committed kill is not interruptible.** Range advantage,
@@ -259,7 +276,7 @@ Full protocol: `docs/30_bible/AGENT_PLAYBOOK.md`.
 
 ## Where the work is right now
 
-*Updated 2026-09-30. **Kept short by rule**: a checkpoint adds at most a few lines here and
+*Updated 2026-11-16. **Kept short by rule**: a checkpoint adds at most a few lines here and
 moves anything older than about two weeks to `docs/00_meta/history/` (CHECKPOINT.md §3.1).
 This file is loaded into every agent request, so every line here is paid for on every turn.
 How each thing below was found is in
@@ -269,12 +286,66 @@ which also holds this manual's long form as it stood before the rewrite.*
 **THE GAME IS PLAYABLE END TO END BY THE OWNER AND BOTS, AND HAS NEVER HAD SEVERAL HUMANS IN
 ONE MATCH.** `play.bat` starts a server, walking bots and a client: a countdown, dealt personas
 and contracts, an eight-minute match with the Final Contract, kill, stun, escape, Cinderfall
-and the Lunge, every bonus rule (two of them dormant), the HUD and a results screen. **What it does not have**: animation
-clips (figures glide), any sound, a lobby screen, player names, a loadout, and a playtest with human hunters (US-0098). **The road from here to M6 — what the
+and the Lunge, every bonus rule (two of them dormant), the HUD and a results screen. **It looks like a place since 2026-11-16** (US-0108, US-0109): an island quarter in a lagoon, dressed procedurally over the greybox, with jointed figures that walk, sit and lean. **What it does not have**: any sound, a lobby screen, player names, a loadout, and a playtest with human hunters (US-0098). **The road from here to M6 — what the
 owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measured 2026-09-30.
 
 ### Recent, newest first
 
+- **2026-12-29 — in Unreal the stand-ins know what a player knows (ADR-0035).** `sv::Mind`: they hunt by Compass,
+  glow and face, can take the wrong one, fear runners and hide in companies. Hidden one dies 2.2 times a match,
+  running 5.0. Nobody walks through a wall or a tree any more. They stay on the ground.
+- **2026-12-29 — in Unreal one locks onto somebody, and nobody stops dead (ADR-0034).** `R` or middle mouse:
+  pressed it takes, held it aims; kill and stun then go to that figure or to nobody. *Identified* is gone, as in
+  the reference. `FSvHeft` draws a body 0.11 s after its rule: no rule changed, but the look now trails it.
+- **2026-12-29 — in Unreal a run is built from what is measured on people (`running.py`, ANIMATION_SPEC §12).** The
+  old one rocked 29° from side to side and hardly leaned; now 4°, and 15° ahead from the ankle. Walks waddle no more.
+- **2026-12-29 — in Unreal a body has weight.** `FSvSway`: it leans into a start, against a stop and into a
+  turn, arms come after, the head stays level. A foot that is down stays down. Two jolts found by measuring:
+  a walk whose arms swung a quarter round late, and stopping through every slower gait. No number changed.
+- **2026-12-29 — in Unreal a company walks you along, and the Compass points (US-0107).** `sv::follow`; only
+  who walked in joins. The ring had been full since it was built: degrees drawn as radians, hence
+  `arc_halfwidth_for`. The stroll no longer limps, the eye turns every frame, turning about never stands.
+- **2026-12-29 — in Unreal one sees where one can hide (#269–#274).** `sv::Crowd::nets` lays the net,
+  `USvNets` draws it, the hidden player's own group is greyed. Carts and stalls stop the body, a skirt lies
+  down with its wearer. `-SvStage=<folder>` photographs all nine figures through every clip: look there first. The smoke makes them cough, the
+  view opens in the shade, and the death card waits for the blade.
+- **2026-12-29 — Unreal has a match (owner decision 25, ADR-0033).** `unreal.bat`, Play: five stand-ins, 48
+  people, menus, HUD and results as the reference lays them out, Cinderfall and Second Face, the hunter
+  picks the figure (ADR-0025). `sv::Round` in the core holds it; one machine, no network, no sound, no Lunge.
+- **2026-12-29 — the figures move cleanly, and the score pays what the reference pays (owner decisions
+  24 and 25, ADR-0031, ADR-0032).** In Unreal a body turns to where it goes, legs go by the ground covered
+  and standing feet stay put. Eight new bonuses and variety over the match are the Unreal core's;
+  vendetta 50, focus 3 s and close call 10 m are both builds'.
+- **2026-12-29 — a jump at a wall takes hold, and a leap goes from window to window (owner decision
+  23, ADR-0030, Unreal only).** On the wall the stick and Space leap: up, aside, or with the stick at
+  rest backwards off it. Space kept down catches in a fall. Bare wall is leapt over, never glided over.
+- **2026-12-28 — a wall is climbed by what is on it (owner decision 22, ADR-0029, Unreal only).** Sills,
+  courses, grilles, pipes, hanging cloths: the district's builder writes each hold down as it builds it. A
+  runner reaches the first one higher than a walker; the stick at rest hangs. The late ledge grab works
+  in both builds, and an awning opens before the camera.
+- **2026-12-28 — the game moves to Unreal 5.9 (owner decision 20, ADR-0028).** Rule by rule into a
+  C++ core without a line of Unreal in it, each held to what the Godot build answers: the match's own
+  rules and traversal are over and agree on 7 803 cases. **Godot stays the playable build and
+  gets repairs only**; it got three: a climb and a drop ran through the wall, a way ended a step
+  short, a leap ignored its assist. `unreal.bat` starts it. Models
+  live in the private `sottovoce-content`, cloned into `unreal/Content/`: never commit one here.
+- **2026-12-28 — the rules were reviewed whole (owner decision 19, ADR-0027).** Figures may be files
+  under CC0 or CC BY 4.0, at three distances; the 60 % balance target is dropped until several humans
+  have played; wordless voices for filler townsfolk only; the integration budget is 220 s and fails
+  CI. **105 of 295 tests the documents named did not exist**, the guards for never-do 8 and 9 among
+  them: both are written, and `test_documented_tests_exist.gd` refuses the next ghost.
+- **2026-11-16 — the figures have bodies, and move (US-0109).** One procedural skeleton for
+  the local player, every other player and every civilian, in each persona's proportions;
+  the five fillers have shapes too. A pose is read from how the body moves, where it stands
+  (`FigurePlaces`: stopped on a seat it sits) and what it does (`FigureDirector`) — never
+  from who it is, so there is no second rig for parity to drift across. Another player's
+  pawn state had been on the wire since US-0029, read by nothing.
+- **2026-11-16 — the art pass begins, and the district is dressed (ADR-0026, US-0108).** Owner
+  decision 18: *make it look finished, every aspect polished*. GDD-05 §7.2's gate is crossed,
+  not met. All of it is code: `DistrictDressing` reads the generated scene on the client and
+  builds light, water, plaster, stone, facades, a market and a skyline on it, adding no
+  collider. Three art-bible rules got their first test; the first run found the canal in a
+  persona's hue. **And the reviewing agent is gone**: one agent builds, reviews and merges.
 - **2026-10-09 — a walking group walks you; the streets are grey again (US-0107).** As the
   reference: hands off, the client walks you in your slot facing your travel (`InputBits.FOLLOW`,
   `blend_slot` in the own block, `PROTOCOL_VERSION` 9); the stick hands it back. And every debug
@@ -336,15 +407,17 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### How the work runs
 
-- **Two agents.** Claude implements in `D:/Claude Code/sv-claude`, opens PRs and never merges;
-  Codex reviews in `sv-codex` and releases merges. The owner's `project-sottovoce` checkout
-  stays on `main` and is fast-forwarded (`--ff-only`, clean `main` only) after each merge. One
-  worktree per agent, because a shared `.godot/` is trap 16 as a standing condition.
+- **One agent since 2026-11-16.** Claude implements in `D:/Claude Code/sv-claude`, opens the
+  PR, and — the reviewer having gone — reviews it too: all three suites on the head, faults
+  planted one at a time, the repository swept, then a squash merge once the required checks
+  are green. The owner's `project-sottovoce` checkout stays on `main` and is fast-forwarded
+  (`--ff-only`, clean `main` only) after each merge. Its own worktree, because a shared
+  `.godot/` is trap 16 as a standing condition.
 - **`main` is protected**: seven required checks and a strict up-to-date rule, so two green
   branches from the same `main` cannot both land untested against each other. Squash merge.
   A stacked branch is moved with `git rebase --onto origin/main <old-base-head>` once its base
   lands.
-- **Every PR body ends with CHECKPOINT.md §9's handoff block.** `Commit` is the SHA the checks
+- **Every PR body ends with CHECKPOINT.md §9's three lines.** `Commit` is the SHA the checks
   passed on.
 - **Agent entry points are pointers.** `AGENTS.md`, `.claude/commands/save.md` and the Codex
   skill point at CHECKPOINT.md and hold no copy; `test_agent_entry_points_are_pointers.gd`.
@@ -373,7 +446,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | # | Question | State | Recommendation |
 |---|---|---|---|
 | 1 | `SYS-MATCH` to M5 | **Settled 2026-09-08: moved.** Whether US-0098 may run on the direct-IP launch is still open | yes — it answers the project's largest unknown |
-| 2 | The 180 s integration budget | **Open.** The suite reads ~192 s; three documents assert the budget and nothing enforces it | raise it to what is measured, then enforce it |
+| 2 | The 180 s integration budget | **Settled 2026-12-28: 220 s**, and `.ci/run_gut.sh` fails a CI run above it. CI reads 178 s | — |
 | 3 | A state for the staggers | **Settled 2026-09-01**, ADR-0017 | — |
 | 4 | A persona on `NET-S2C-PLAYER-JOINED` | **Closed 2026-09-22**, ADR-0021 | — |
 | 5 | The tags `m3-crowd` and `m4-the-loop` | **Open** | the owner's call |
@@ -389,6 +462,16 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 15 | How many pursuers a player may have (0–4, catch-up) | **Open.** A recorded match shows 0–3 on one HUD | after the first playtest with human hunters |
 | 16 | Cinderfall as a pure escape or the reference's | **Settled 2026-09-25: the reference's**, ADR-0023 | — |
 | 17 | Kill feed, names in the HUD, own placement | **Settled 2026-09-25: as the reference**, ADR-0024 | — |
+| 18 | Art before the playtest, and by what means | **Settled 2026-11-16: now, and procedurally** (ADR-0026). Files under CC0 or CC BY 4.0 since ADR-0027 | — |
+| 20 | Unreal instead of Godot | **Settled 2026-12-28: Unreal 5.9**, ADR-0028. MetaHuman heads: yes, in the private repository `sottovoce-content`. Open: UNREAL_MIGRATION §5 | — |
+| 21 | The late ledge grab, `TUN-TRAVERSE-MAGNET-WINDOW` 0.25 s | **Settled 2026-12-28: built as written**, both builds | — |
+| 22 | Climbing by holds instead of up bare walls | **Settled 2026-12-28**, ADR-0029, Unreal only. The four `TUN-TRAVERSE-HOLD-*` values: *"für den Anfang ist es ok"* | — |
+| 23 | Jumping at a wall, leaping between holds | **Settled 2026-12-29**, ADR-0030, Unreal only. Open: the two `TUN-TRAVERSE-LEAP-*` values, and what a leap costs in suspicion | charge it as running: it is faster than climbing |
+| 24 | Clean animation at the reference's speed | **Settled 2026-12-29**, ADR-0031, Unreal only. Open: are kill and stun judged from the look or from the body | the look, as the reference |
+| 25 | Scoring, HUD and menus as the reference | **Settled 2026-12-29**, ADR-0032, ADR-0033, Unreal only. Open: its ten-minute match with six to eight players against our eight minutes with four to six | after the first human playtest |
+| 26 | A lock instead of *Identified* | **Settled 2026-12-29**, ADR-0034, Unreal only. Open: braking slower in the rules too (`TUN-SPEED-DECEL` 24) | no: slow must stay always available (ADR-0012) |
+| 27 | Bots with believable ways | **Settled 2026-12-29**, ADR-0035, Unreal only. Open: roofs and climbing for them | after the first human playtest |
+| 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.
 
@@ -401,15 +484,15 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | | |
 |---|---|
 | CI | 9 jobs, of which 7 are required check contexts on `main`: the two suite partitions, `test / architecture + unit` and `test / integration`, run as well and are summarised by the required aggregator `test`. A job that starts and ends in the same second with zero steps is a **billing refusal, not a crash** — trap 6. `.ci/run_gut.sh` refuses a suite that ran fewer scripts than exist on disk |
-| Tests | **63 arch + 241 unit + 33 integration scripts**, holding 260 + 2 007 + 245 tests and 1 723 + 33 773 + 687 assertions (measured 2026-10-09 for US-0107's group follow, the grey streets and the reviews of #253; integration 192.6 s). **Nine are `pending` by design**, eight unit and one integration, each reporting a finding code cannot fix — among them upstream at 145 % and downstream at 112 % of budget, the crowd's wire cost, two spawn rules GDD-05 §2.7 is short of, the missing clip library, and an NPC aimed into the void. The script counts are guarded by `test_claude_md_counts_are_current.gd`; the rest is a snapshot. The 180 s integration budget is owner decision 2 |
-| Tuning | **306** tunables in 14 resource classes; **38** cross-field invariants, all asserting. Eight IDs deprecated and never reused (TUNABLES §19); three neutralised at 0 with their IDs live: `TUN-SCORE-RECKLESS` (ADR-0013), `TUN-SUSPICION-GAIN-OPEN` (ADR-0020) and `TUN-STUN-MIN-TIER` (ADR-0022 A). `test_tunables_match_the_document.gd` holds the shipped profile to TUNABLES |
+| Tests | **66 arch + 259 unit + 34 integration scripts**, holding 268 + 2 137 + 248 tests and 1 929 + 38 481 + 717 assertions (measured 2026-12-28; integration 192.3 s here, 178 s in CI). **Eight are `pending` by design**, seven unit and one integration, each reporting a finding code cannot fix — among them upstream at 145 % and downstream at 112 % of budget, the crowd's wire cost, two spawn rules GDD-05 §2.7 is short of, and an NPC aimed into the void. The script counts are guarded by `test_claude_md_counts_are_current.gd`; the rest is a snapshot. The integration budget is 220 s, enforced in CI |
+| Tuning | **326** tunables in 14 resource classes; **39** cross-field invariants, all asserting. Eight IDs deprecated and never reused (TUNABLES §19); three neutralised at 0 with their IDs live: `TUN-SCORE-RECKLESS` (ADR-0013), `TUN-SUSPICION-GAIN-OPEN` (ADR-0020) and `TUN-STUN-MIN-TIER` (ADR-0022 A). `test_tunables_match_the_document.gd` holds the shipped profile to TUNABLES |
 | Autoloads | Eight. `Tuning` precomputes durations into two tick tables, 30 Hz and 60 Hz — trap 9 |
-| Strings | `data/strings/en.csv`, 109 keys |
+| Strings | `data/strings/en.csv`, 228 keys, read by both builds |
 | Boot | Branches on `--server`; 8 CLI flags parsed in pure Core; 5 export presets. The server boots into `LOBBY` and **simulates nothing** below `TUN-LOBBY-MIN-PLAYERS` 4 — `--min-players` lowers it, and `sandbox.bat` passes 1 |
-| Map | `MAP-VETRAIO`, a lit greybox, 120 × 120 m; the navmesh is baked at build time and committed (281 polygons since the five benches, each carved out by an obstacle, 0.400 m above the street). `MAP-SANDBOX` is the 40 m debug bench. Both generated — trap 1 |
+| Map | `MAP-VETRAIO`, a greybox of 120 × 120 m **dressed on the client since US-0108** (`DistrictDressing`: 58 550 triangles, ten materials, no texture and no collider; `WorldLook` is the sun and sky); the generated scene is unchanged; the navmesh is baked at build time and committed (281 polygons since the five benches, each carved out by an obstacle, 0.400 m above the street). `MAP-SANDBOX` is the 40 m debug bench. Both generated — trap 1 |
 | Pawn | **17 states.** `PawnStateId.ALL`'s order is the wire and append-only (`Staggered` 14, `Lunging` 15, `Choking` 16), paired with `PROTOCOL_VERSION` by a test. `Blended` is declared and **unreachable** — its entry condition is server-only, so `SYS-BLEND` writes `blend_state` instead. Every living state can reach `Dead`. `Staggered` is interruptible and keeps the camera; `Choking` has no exit of its own and the server releases it |
 | Traversal | Complete: vault, mantle, climb, drop, gap jump and the case-7 hop. The action buffer arms on the press, not the hold |
-| Pawn body | `PersonaBody` for every figure, procedural, in its persona's hue once `Wardrobe` holds both the seed and the roster. **No animation clips on either rig** |
+| Pawn body | `PersonaBody` for every figure: one procedural skeleton (`FigureRig`, 14 joints) in a `FigureShape`'s proportions, 3 400–4 200 triangles, in its persona's hue once `Wardrobe` holds both the seed and the roster; fillers wear one of five trades. **Posed by `FigureAnimator` from movement, place and act, with no clip and no second rig** (ANIMATION_SPEC §12). Meshes and paints are shared by every figure. `DisplayGate`: a client with no screen animates nobody |
 | Camera | Spring arm 2.6 m, resting 13° down, pawn centred, occlusion pulls in and never sideways, `WORLD`-masked. The FOV ladder follows the **state**, never the velocity. Positive pitch lowers the arm |
 | Input | 20 actions from 14 live `INPUT-` IDs, KBM and pad. Sampled once per physics frame by `LocalPawnDriver` alone — trap 12. Only a mapped gamepad holds joypad bindings |
 | Net | Server-authoritative ENet: 30 Hz tick, 60 Hz input, local-pawn prediction only, 100 ms interpolation, lag compensation for kill and stun. **`PROTOCOL_VERSION` 9**, every bump's reason in `messages.gd`. **Upstream 145 % and downstream 112 % of budget** — fine on a LAN, a risk over the internet. `Messages.CHANNEL_FOR` is held to every `@rpc` |
@@ -431,8 +514,8 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 
 ## What is deliberately unticked
 
-**Fifty-three criteria**, regenerated 2026-09-30 after US-0050's countdown line and US-0037's
-below-the-floor line were found true and ticked. The story files are the source of truth;
+**Fifty-nine criteria**, regenerated 2026-11-16 after US-0108 and US-0109 added seven of their own and
+ticked four older ones that the art pass made true. The story files are the source of truth;
 regenerate rather than edit:
 
 ```bash
@@ -450,16 +533,20 @@ and US-0057's arc (the widget draws one now, but the half-width is no longer a f
 |---|---|---|
 | US-0105 | 6 | own placement and pursuer icons; the contract's placement (a field and a protocol bump); kill feed, names and the death card (player names, US-0078); the civilian-kill line (US-0106, ADR-0025) |
 | US-0048 | 6 | the M3 gate: client frame time, crowd bandwidth 112 %, animation and footstep parity, two human reads, the tag |
-| US-0046 | 5 | no animation clips, no rig, no audio |
-| US-0045 | 3 | no crowd mesh or `AnimationTree` to band |
+| US-0109 | 4 | the owner's eye on the figures; five naive viewers at 40 m; a figure on a seat sits whether it blended or not; animation LOD |
+| US-0108 | 3 | the owner's eye on the district; doors in the eye-height band; frame time on the reference machine |
+| US-0046 | 3 | a runtime assert for a clip nothing plays; layer 4 is US-0047's; footsteps need audio |
+| US-0045 | 3 | no animation or mesh LOD: every figure is posed every tick at every distance |
 | US-0038 | 3 | frame-rate independence cannot run headless; downstream bandwidth; the 180 ms feel check is the owner's |
 | US-0073 | 2 | the portrait's silhouette (no 2D counterpart of `PersonaBody`); ability slots (a loadout, US-0071) |
 | US-0077 | 2 | each player's persona, loadout and passive; killers by name — no persona in `MatchEndReport`, no player names |
 | US-0047 | 2 | "always two clones within 25 m" is unachievable by a walk (0.41 % short); the readable half needs rendered clones |
 | US-0035 | 2 | NPC transforms unrecorded because nothing would read them; memory 28.1 KB against 23 |
-| US-0024 | 2 | no animation frame to measure input against |
+| US-0024 | 2 | the harness does not yet read a pose change, and presenting one needs a display |
 | US-0059 | 2 | the client's rotation of the warning bearing; the mono sting (no audio) |
-| US-0019, US-0053 | 1 each | no animation clips |
+| US-0019 | 1 | no root motion: a traversal is a held pose |
+| US-0103 | 1 | walking apart: measured and parked |
+| US-0107 | 1 | the owner finds a blend by the net |
 | US-0023, US-0050 | 1 each | no audio: the duck, and the audible reassignment |
 | US-0022 | 1 | motion reduction's compensating indicator (US-0084) |
 | US-0025 | 1 | RTT proven over a real wire |
@@ -477,7 +564,7 @@ and US-0057's arc (the widget draws one now, but the half-width is no longer a f
 | US-0096 | 1 | the clone floor at every spawn point on the first tick: three of six have no room |
 
 Two things are owed and are **not** criteria: the navmesh bake note in US-0012, and
-`test_frame_rate_independence.gd`, which cannot exist headless.
+`test_frame_rate_independence.gd` *(no such file)*, which cannot exist headless.
 
 ## Nineteen things that will cost you an hour if you do not know them
 
@@ -610,12 +697,13 @@ linked here, and the guard refuses one that is not.
 the archive is where it was measured.
 
 
-## Fresh session? Read these four first
+## Fresh session? Read these two first
 
 1. This file.
-2. `docs/00_meta/GLOSSARY.md` — every term has exactly one meaning.
-3. `docs/50_tuning/TUNABLES.md` — every number.
-4. Your story file in `docs/40_backlog/stories/`.
+2. Your story file in `docs/40_backlog/stories/`, if the task has one.
+
+**Look up, do not read through**: `docs/00_meta/GLOSSARY.md` for a term, `docs/50_tuning/TUNABLES.md`
+for a number.
 
 Then the routing table above for the one or two documents governing your system. **Do not read
 the whole corpus** — read the `depends_on` chain of what you need.

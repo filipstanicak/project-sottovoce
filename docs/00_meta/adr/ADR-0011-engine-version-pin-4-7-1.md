@@ -2,14 +2,19 @@
 id: ADR-0011
 title: Engine version pin — Godot 4.7.1 stable
 version: 1.0.0
-status: accepted
+status: superseded
 owner: Technical Director
 last_updated: 2026-08-04
 depends_on: [ADR-0001]
 supersedes: ADR-0001
+superseded_by: ADR-0028
 ---
 
 # ADR-0011 — Engine version pin: Godot 4.7.1 stable
+
+> **SUPERSEDED by [ADR-0028](ADR-0028-the-game-moves-to-unreal.md)** (2026-12-28): the game moves to
+> Unreal Engine 5.9. The pin below stays in force for the Godot build for as long as that build is the
+> reference the move is measured against.
 
 ## Context
 

@@ -83,6 +83,8 @@ func step(ctx: PawnContext, _input: InputCommand, _delta: float) -> StringName:
 ## only visible by watching it.
 static func position_at(ctx: PawnContext, t: float) -> Vector3:
 	var clamped := clampf(t, 0.0, 1.0)
+	if ctx.traverse_case == TraversalResolver.Case.MANTLE:
+		return ClimbState.up_then_over(ctx.traverse_start, ctx.traverse_target, clamped)
 	var flat := ctx.traverse_start.lerp(ctx.traverse_target, clamped)
 	var line_y := flat.y
 	# Half-sine: zero at both ends, so the pawn arrives exactly on the plan and

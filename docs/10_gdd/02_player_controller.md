@@ -4,7 +4,7 @@ title: "GDD Part 2 — The Player: Input, States, Camera, Traversal, Accessibili
 version: 0.1.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-01-VISION]
 ---
 
@@ -50,7 +50,7 @@ depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-01-VISION]
 | **Blend / interact** | `INPUT-BLEND` | `E` | Press | Enter the highlighted blend action. |
 | **Ability 1** | `INPUT-ABILITY-1` | `Q` | Press | |
 | **Ability 2** | `INPUT-ABILITY-2` | `F` | Press | |
-| **Crowd-scan** | `INPUT-SCAN` | `Middle Mouse` | Hold | `TUN-CAM-CROWDSCAN-SPEED` 0.45×, `TUN-CAM-CROWDSCAN-FOV` 48°. |
+| **Crowd-scan** | `INPUT-SCAN` | `Middle Mouse` | Hold | `TUN-CAM-CROWDSCAN-SPEED` 0.45×, `TUN-CAM-CROWDSCAN-FOV` 48°. *In Unreal also `R`; pressed it locks onto somebody, held and let go it aims (ADR-0034).* |
 | ~~Shoulder swap~~ | `INPUT-SHOULDER` | — | — | **DEPRECATED 2026-08-12.** The camera has no lateral offset to swap; see §4.1. The ID is retained and never reused, and it is bound to nothing. |
 | Scoreboard | `INPUT-SCORE` | `Tab` | Hold | |
 | Menu | `INPUT-MENU` | `Escape` | Press | Also **releases the mouse**. It is captured on launch, and a click takes it back — without capture the cursor stops at the window edge and the camera stops turning with it. |
@@ -134,6 +134,9 @@ response. Sprint is for *planned* speed; Lunge is for *unplanned* speed.
 ## 2. Speed states and transition rules
 
 #### The frame the stick is read in
+
+**In the Unreal build the body turns to where it goes and the camera is free (ADR-0031).** What follows
+about strafing and `TUN-SPEED-BACKPEDAL-MULT` is the Godot build's.
 
 **MOVEMENT IS CAMERA-RELATIVE, AND THE PAWN FACES THE CAMERA.** `InputCommand.move` is an
 intention — forward, back, left, right *as the player sees it* — and the world direction is that
@@ -441,6 +444,10 @@ Standard spring-arm collision, with two additions specific to this game:
    pulls *in* rather than sideways. This is a fairness rule: camera position must not be an
    information channel.
 
+**In the Unreal build, cloth and leaves are not walls to the camera.** Where an awning or a branch hangs
+between the eye and the player's own figure, a soft round opens in it and its shadow stays. It opens
+towards the player's own figure alone, so what shows through it is what that figure has before it.
+
 ---
 
 ## 5. Feel budget
@@ -552,9 +559,35 @@ Evaluated in this order. **First match wins.** This ordering is normative and is
 | Traverse input buffer | `TUN-TRAVERSE-INPUT-BUFFER` | 0.20 s | Pressing traverse *early* — before the obstacle is in probe range. |
 | Gap-jump auto-align | `TUN-TRAVERSE-GAP-ALIGN-ARC` | ±20° | Not facing exactly across the gap. |
 
+*The late 0.25 s works since 2026-12-28 (owner decision 21): the ledge last in reach is remembered.*
+
 **Combined, a player has a ~0.45 s window (0.20 s early + 0.25 s late) around any traverse
 opportunity.** That is enormous by action-game standards, and it is correct: the player's
 attention should be on the *crowd*, not on their own footwork.
+
+### 7.3.1 Climbing by holds — the Unreal build (ADR-0029, ADR-0030)
+
+Row 6 above is the Godot build's. In Unreal **a wall is climbed by what is on it**: a sill, a course, a
+grille, a pipe, a creeper, a cloth hung from a window, an eave. Nothing there, no way up.
+
+| Asked | Happens |
+|---|---|
+| Traverse at a wall | **A jump up it**, one step on the wall, to the highest hold within `TUN-TRAVERSE-HOLD-FIRST` 2.9 m, or at a run `TUN-TRAVERSE-HOLD-FIRST-RUNNING` 3.7 m |
+| Traverse before a wall | The hop, and where it comes to the wall the hands take hold by themselves, while the stick points at it. No higher than from the ground |
+| Traverse kept down, running at a wall | The same, once there |
+| Stick at rest | **Hangs**, for as long as one likes |
+| Forward | The next hold up, within `TUN-TRAVERSE-HOLD-REACH-UP` 1.6 m; over an eave, onto the roof |
+| Aside | Hand over hand, within `TUN-TRAVERSE-HOLD-REACH-ASIDE` 1.2 m, and round a corner. **Over bare wall, a short leap** |
+| Back | The next hold down; from the last one a step to the ground, if the drop is safe |
+| Forward and traverse | **Leaps** to the highest hold within `TUN-TRAVERSE-LEAP-UP` 2.4 m. With none there, up and back to the same hold |
+| Aside and traverse | **Leaps** to the next hold within `TUN-TRAVERSE-LEAP-ASIDE` 2.8 m. With none there, off the wall that way |
+| Traverse, stick at rest | Pushes off the wall backwards, and comes down where that ends |
+| Back and traverse | Lets go, from any height |
+| Traverse in a fall | Catches a hold within `TUN-TRAVERSE-MAGNET-RADIUS`, up to 0.25 s late |
+| Traverse kept down in a fall | The same without a second press, but never the hold just let go |
+
+A leap lasts as long as gravity takes for it and cannot be steered (ADR-0030). A press in the last
+0.2 s of one is the next.
 
 ### 7.4 The level-design contract
 
@@ -651,27 +684,6 @@ channels that commonly fail: colour, sound, and sustained visual attention.
 | **Bonus name persistence** | Score-feed lines persist `TUN-UI-SCOREFEED-DURATION` 4 s, with an option to raise to 8 s. |
 | **Results screen has no timer pressure** | `TUN-MATCH-RESULTS-DURATION` 25 s, skippable only by *unanimous* input, so one impatient player cannot deny another the teaching moment. |
 | **A glossary is available in-game** | From the pause menu, listing every bonus and its condition, drawn from the same string table as the score feed. |
-
----
-
-## 10. Acceptance criteria
-
-- [ ] Every action in §1.2 and §1.3 is bound, rebindable, and present in the input map resource.
-- [ ] `INPUT-KILL` and `INPUT-STUN` cannot be bound to the same control; the binding UI refuses it.
-- [ ] All fourteen states in §3 exist as separate `PawnState` subclasses (ADR-0008). `Jog` was retired in US-0090 and is not among them.
-- [ ] `PawnStateMachine.TRANSITIONS` matches the §3 diagram edge for edge, asserted by `test_pawn_transitions.gd`.
-- [ ] `Any → BlendWalk` succeeds from every locomotion state within one tick, from any speed.
-- [ ] Measured input-to-animation latency ≤ `TUN-FEEL-INPUT-TO-ANIM-MAX` (80 ms) at 60 fps with prediction active.
-- [ ] No animation except `KillAnim` reaches `TUN-FEEL-MAX-COMMIT` (1.4 s).
-- [ ] `KillAnim` is stun-interruptible before 0.9 s and not after; covered by `test_kill_interrupt.gd`.
-- [ ] `Stunned` is uninterruptible for its full `TUN-STUN-FREEZE` duration.
-- [ ] Traversal resolution follows §7.2's priority order exactly; `test_traversal_resolution.gd` covers all seven cases including the no-match silence.
-- [ ] A traverse input pressed 0.20 s early or 0.25 s late still resolves.
-- [ ] FOV matches the §4.2 ladder within 1° at each steady speed state.
-- [ ] NPCs do not occlude the camera; verified by walking into a 6-NPC pocket with no arm pull-in.
-- [ ] Every animation marked "Yes, identical" in §8 exists in the clone-parity table with a matching NPC clip.
-- [ ] Every hold input in §9.3 has a working toggle mode.
-- [ ] With ambience muted and captions on, a player can complete a match without losing any gameplay information. Verified manually in playtest.
 
 ---
 

@@ -4,7 +4,7 @@ title: CLAUDE.md Seed — repo-root agent brief
 version: 0.1.0
 status: draft
 owner: Documentation Architect
-last_updated: 2026-08-07
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, DOC-SCOPE-FENCE, DOC-IP-GUARDRAILS]
 ---
 
@@ -48,6 +48,9 @@ distance and commit. Matches are 8 minutes, free-for-all, decided by **score**, 
 is a game about restraint, observation, and the terror of being watched. **Speed is a resource
 that costs anonymity.**
 
+**And where a rule of ours and the reference disagree, the reference wins** (ADR-0013): in mechanics,
+look and feel. A departure is an owner decision with an ADR, never a default.
+
 ---
 
 ## The six design laws
@@ -75,8 +78,8 @@ Violating one of these is a blocker, not a discussion.
 
 | | |
 |---|---|
-| Engine | **Godot 4.7.1 stable**, Forward+ renderer. Version pinned in `.godot-version` |
-| Language | **GDScript**. C# only for a *profiled* hotspot, with an ADR |
+| Engine | **Moving to Unreal Engine 5.9** (ADR-0028); state and order in `docs/40_backlog/UNREAL_MIGRATION.md`. **What runs is still Godot 4.7.1 stable**, Forward+, pinned in `.godot-version`: the reference, repairs only |
+| Language | **C++20** under `unreal/`, and no rule in a Blueprint. **GDScript** in the Godot build |
 | Networking | Godot high-level multiplayer, `ENetMultiplayerPeer`, dedicated headless server, **server-authoritative** |
 | Netcode | Server tick **30 Hz**; client input **60 Hz**; prediction for the **local pawn only**; snapshot interpolation **100 ms** for remotes; lag compensation **100–200 ms** for kill/stun only |
 | Persistence | **None.** `IProfileStore` is stubbed |
@@ -100,6 +103,7 @@ scripts/debug/         Stripped from release.
 data/tuning/default/   THE gameplay values. Every number lives here.
 data/strings/en.csv    THE string table. No user-facing literal anywhere else.
 test/arch/             Architecture guards. Do not delete these.
+unreal/                THE UNREAL BUILD. Source/SottovoceCore is pure C++: no Unreal header, metres, y up.
 docs/                  The corpus. Start at docs/README.md.
 ```
 
@@ -223,7 +227,8 @@ Target branch lifetime ≤ 2 days, hard ceiling 5. Squash merge. **Never push di
    deterministic.
 10. **Never put a user-facing string in a script or scene.** It goes in `data/strings/en.csv`.
 11. **Never add an asset without a licence row** in `docs/00_meta/ASSET_LICENSES.md`, in the same
-    commit.
+    commit. CC0 or CC BY 4.0 only: the repository is public, so the licence must let us pass the
+    file on (ADR-0027). A CC BY credit is shown in the game.
 12. **Never add a minimap, a kill-cam, or a name or marker over a body you have no
     relationship with.** Each would convert an earned inference into a given fact.
     **Narrowed 2026-08-26 (ADR-0013):** the hit-direction ban is lifted — the prey warning
@@ -232,7 +237,7 @@ Target branch lifetime ≤ 2 days, hard ceiling 5. Squash merge. **Never push di
     (ADR-0024), by owner decision for reference fidelity:** the global kill feed, player names
     in the HUD (feed, portrait, death card, scoreboard) and your own placement on screen are
     lifted, because the reference has all three. Names over bodies stay banned — the reference
-    has none — and the kill-cam is an open question in ADR-0024, not lifted.
+    has none — and the kill-cam stays out until the first playtest with several humans decides.
 13. **Never weaken stun** to make hunting feel better. If hunters are frustrated, make the
     *Anonymous approach* more reliable instead. **One exception, decided 2026-08-26 for
     reference fidelity (ADR-0013): a committed kill is not interruptible.** Range advantage,
@@ -262,12 +267,13 @@ Full protocol: `docs/30_bible/AGENT_PLAYBOOK.md`.
 
 ---
 
-## Fresh session? Read these four first
+## Fresh session? Read these two first
 
 1. This file.
-2. `docs/00_meta/GLOSSARY.md` — every term has exactly one meaning.
-3. `docs/50_tuning/TUNABLES.md` — every number.
-4. Your story file in `docs/40_backlog/stories/`.
+2. Your story file in `docs/40_backlog/stories/`, if the task has one.
+
+**Look up, do not read through**: `docs/00_meta/GLOSSARY.md` for a term, `docs/50_tuning/TUNABLES.md`
+for a number.
 
 Then the routing table above for the one or two documents governing your system. **Do not read
 the whole corpus** — read the `depends_on` chain of what you need.

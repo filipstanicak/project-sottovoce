@@ -42,7 +42,7 @@ func before_all() -> void:
 func _catalogue() -> PackedStringArray:
 	var text := SourceScanner.read(DOC)
 	var section := text.substr(text.find("## 8. Telemetry plan"))
-	section = section.substr(0, maxi(section.find("\n## 9."), 1))
+	section = section.substr(0, maxi(section.find("\n## "), 1))
 	var out: PackedStringArray = []
 	for chunk: String in section.split("`TEL-"):
 		var end := chunk.find("`")

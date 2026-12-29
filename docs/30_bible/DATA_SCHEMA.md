@@ -4,7 +4,7 @@ title: Data Schema — Resource Reference
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-05-DATA, TUN-INDEX, ADR-0005]
 ---
 
@@ -25,8 +25,8 @@ depends_on: [TDD-05-DATA, TUN-INDEX, ADR-0005]
 Every exported field in a `*Tuning` class obeys all three:
 
 1. An `@export_range` matching the **Range** column in TUNABLES.md.
-2. A `##` docstring whose **last token is the `TUN-` ID** — this is what `tuning_docs_sync.gd`
-   greps for.
+2. A `##` docstring whose **last token is the `TUN-` ID** — it names the row the field stands for. The
+   values are compared by `test_tunables_match_the_document.gd`.
 3. A one-line rationale, so a developer reading the resource never has to open the document.
 
 ```gdscript
@@ -128,6 +128,13 @@ block says what it used to get wrong.*
 | `traverse_gap_max` | float | 2.5–4 | 3.2 |
 | `traverse_magnet_window` | float | 0.15–0.4 | 0.25 |
 | `traverse_magnet_radius` | float | 0.4–0.9 | 0.6 |
+| `hold_first` | float | 2.5–3.2 | 2.9 |
+| `hold_first_running` | float | 3.2–4.2 | 3.7 |
+| `hold_reach_up` | float | 1.2–1.9 | 1.6 |
+| `hold_reach_aside` | float | 0.8–1.5 | 1.2 |
+| `hold_aside_speed` | float | 1–2.4 | 1.6 |
+| `leap_up` | float | 1.8–2.8 | 2.4 |
+| `leap_aside` | float | 2.0–3.4 | 2.8 |
 | `probe_count` | int | — | 3 |
 | `probe_height_chest` | float | — | 1.35 |
 | `probe_height_waist` | float | — | 0.85 |
@@ -264,7 +271,7 @@ block says what it used to get wrong.*
 | `pursuit_duration` | float | 8–16 | 10.72 |
 | `pursuit_sight_range` | float | 16–40 | 25 |
 | `pursuit_sight_cone` | float | 60–120 | 90 |
-| `pursuit_closecall_radius` | float | 3–8 | 5 |
+| `pursuit_closecall_radius` | float | 3–12 | 10 |
 
 ### 3.6 `CrowdTuning` — TUNABLES §9
 
@@ -341,7 +348,7 @@ reckless −50), called `variety` `variety_per_type`, and left out `patient_spee
 | `halfseen` | float | 25–100 | 50 |
 | `masked` | float | 100–200 | 150 |
 | `focus` | float | 100–200 | 150 |
-| `focus_window` | float | 4–10 | 6 |
+| `focus_window` | float | 2–10 | 3 |
 | `focus_break_grace` | float | 0.2–0.8 | 0.4 |
 | `fromabove` | float | 75–150 | 100 |
 | `fromabove_height` | float | 2.5–4.5 | 3 |
@@ -351,8 +358,21 @@ reckless −50), called `variety` `variety_per_type`, and left out `patient_spee
 | `longhunt_2` | float | 100–200 | 150 |
 | `longhunt_t1` | float | 15–30 | 20 |
 | `longhunt_t2` | float | 35–70 | 45 |
-| `vendetta` | float | 75–150 | 100 |
+| `vendetta` | float | 25–150 | 50 |
 | `variety` | float | 25–75 | 50 |
+| `firstblood` | float | 25–100 | 50 |
+| `acrobatic` | float | 50–150 | 100 |
+| `grounded` | float | 25–100 | 50 |
+| `poacher` | float | 25–100 | 50 |
+| `savior` | float | 25–100 | 50 |
+| `near_radius` | float | 6–15 | 10 |
+| `chain` | float | 25–100 | 50 |
+| `chain_window` | float | 6–15 | 10 |
+| `lure` | float | 50–100 | 100 |
+| `shaken` | float | 25–100 | 50 |
+| `variety_five` | float | 100–300 | 200 |
+| `variety_ten` | float | 200–600 | 400 |
+| `variety_fifteen` | float | 300–900 | 600 |
 | `reckless` | float | −100–0 | 0 |
 | `stun` | float | 75–250 | 200 |
 | `escape` | float | 75–150 | 100 |
@@ -525,7 +545,7 @@ Built in US-0046; `data/personas/*.tres`.
 | `silhouette` | enum | `LOW_BROAD` · `FLOOR_TRIANGLE` · `TALL_THIN` · `ROUND_MID`. **The four MVP personas must be mutually distinct** |
 | `stand_height` | `float` | ART_BIBLE §6.1's drawn height. **Added in US-0046, not in the original table.** Deliberately *not* the collider: every persona shares one 1.8 m capsule so no clone is findable by walking into it, and these differ so none is findable by looking — the same anonymity rule from opposite ends |
 | `width_scale` | `float` | Horizontal scale of the drawn capsule. Vetraio's ×1.4 and Lucerna's ×0.8 *are* their silhouette claim. Added in US-0046 |
-| `mesh` | `PackedScene` | **Null on all four, and expected to stay so.** IP_GUARDRAILS §4 forbids a downloaded model entering this repository, so `PersonaBody` builds §6.1's constructions from primitives at runtime instead |
+| `mesh` | `PackedScene` | **Null on all four today**: `PersonaBody` builds the figures from primitives at runtime. Modelled figures are allowed since ADR-0027 and come with US-0110 |
 | `animation_library` | `AnimationLibrary` | **Null on all four.** There are no animation clips in this project on either rig, which is what leaves parity layer 2's library half reporting rather than asserting |
 | `identity_hue` | `Color` | Reserved by the colour-language law. Asserted mutually distinct |
 | `anonymous_clip_names` | `PackedStringArray` | **The clone-parity set.** Every entry must exist in the clone's library. The canonical fourteen live as `PersonaData.PARITY_SET` — one `const`, not four copies, because ANIMATION_SPEC §7.1's table has a tick in every cell and four copies is four places to drift invisibly |
@@ -590,18 +610,3 @@ Twenty invariants beyond per-field ranges, asserted at load by `validate()` and 
 | 6 | `combat.stun_range > combat.kill_range` | The prey's reach must exceed the hunter's |
 | 8 | `combat.stun_min_tier <= compass.warn_min_tier` | Anyone the prey was warned about is stunnable. Was `==` until 2026-10-01; ADR-0022 A lowered the stun floor to 0, so any pursuer can be stunned |
 | 18 | `scoring.blended > scoring.patient > scoring.silent` | The bonus hierarchy encodes the design thesis. If a tuning change inverts it, the change is wrong |
-
----
-
-## 7. Acceptance criteria
-
-- [ ] Every `TUN-` ID in TUNABLES.md maps to exactly one `@export`, and vice versa (`test_tuning_docs_sync.gd`).
-- [ ] Every `@export_range` matches TUNABLES.md's Range column.
-- [ ] Every `*Tuning` `@export` docstring ends with its `TUN-` ID.
-- [ ] `validate()` implements all 20 invariants.
-- [ ] `compute_hash()` is stable across files with identical values.
-- [ ] `deserialise(serialise(p))` round-trips field-for-field.
-- [ ] Every `AbilityData` fills ≥ 2 tell channels with ≥ 1 environmental/audio.
-- [x] The four `PersonaData` have four distinct `silhouette` values. Asserted by `test_clone_animation_parity.gd`, US-0046, along with four distinct identity hues.
-- [ ] Every `FeatureFlags` field names its removal story.
-- [ ] Every `display_key` resolves in `data/strings/en.csv`.

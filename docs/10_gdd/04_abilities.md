@@ -4,7 +4,7 @@ title: "GDD Part 4 — Abilities, Passives and Loadouts"
 version: 0.2.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-08-27
+last_updated: 2026-12-28
 depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-01-VISION, GDD-03-SOCIAL-STEALTH]
 ---
 
@@ -481,33 +481,6 @@ The process, so it is not improvised:
 6. Write an ADR if it is outside the scope fence (all post-MVP abilities are).
 7. Implementation is ≤ 3 files by design — see
    [`../20_tdd/09_ability_system.md`](../20_tdd/09_ability_system.md) §5.
-
----
-
-## 10. Acceptance criteria
-
-- [ ] All four MVP abilities are implemented as `AbilityData` resources with every §2 template field populated.
-- [ ] No ability has a hardcoded constant; every value traces to a `TUN-` ID.
-- [ ] Every ability's tell fills at least two channels from §6, with at least one environmental or audio.
-- [ ] Cinderfall holds everyone inside it but the caster, late entrants included, and stuns the caster's pursuer (ADR-0023); `test_cinderfall_catch.gd`. *Was: "`TUN-CINDERFALL-BLOCKS-KILL` applies to the caster" — that switch is off, and `test_cinderfall_self_block.gd` holds it with the switch back on.*
-- [ ] Cinderfall startles NPCs within `TUN-CINDERFALL-STARTLE-RADIUS` 9 m.
-- [ ] Whisperbolt forces Exposed for wind-up + `TUN-WHISPERBOLT-EXPOSED-TAIL`, on hit **and** on miss.
-- [ ] Whisperbolt cannot be released below `TUN-WHISPERBOLT-RANGE-MIN` 3.0 m (invariant §17.11: greater than `TUN-KILL-RANGE`).
-- [ ] A Whisperbolt caster can be stunned during wind-up if the target reaches 3.0 m.
-- [ ] Second Face selects `nearest_clone`, never a player choice; falls back to a random other persona when no clone is visible.
-- [ ] Second Face breaks on sprint, on damage, and *after* kill resolution so `SCORE-MASKED` still applies.
-- [ ] Second Face's morph and un-morph are both visible at 20 m.
-- [ ] Second Face never affects the Compass: a hunter's bearing to a disguised contract is unchanged. Asserted by `test_secondface_compass_unaffected.gd`.
-- [ ] Lunge is stunnable for its entire wind-up and dash (`TUN-STUN-VS-LUNGE-WINDOW`).
-- [ ] Lunge's direction locks at wind-up and cannot be steered.
-- [ ] Lunge auto-initiates the kill only against the caster's contract, never against another player.
-- [ ] All three passives are implemented and none affects what another player perceives.
-- [ ] `PASV-SECONDWIND` reduces `TUN-STUN-LOCKOUT` only, never `TUN-STUN-FREEZE`.
-- [ ] Loadouts are immutable from match start through every respawn; `test_loadout_lock.gd` asserts a death does not reopen selection.
-- [ ] Cooldowns reset on death.
-- [ ] `TUN-ABILITY-GLOBAL-COOLDOWN` 0.5 s prevents two abilities resolving within half a second.
-- [ ] Other players' loadouts are not visible in the lobby; persona selection is.
-- [ ] `TEL-SECONDFACE-IN-CLOUD` and `TEL-KILLS-BY-METHOD` are logged, so §7's two monitored combinations are measurable.
 
 ---
 

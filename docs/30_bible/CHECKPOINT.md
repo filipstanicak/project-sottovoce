@@ -136,34 +136,23 @@ Then tell me, briefly:
 
 ---
 
-## 9. The handoff block, when more than one agent works this repo
+## 9. What a pull request says at its end
 
-Two agents cannot see each other's session. **The repository is the only channel
-between them**, so a checkpoint that reads well to a human and says nothing
-specific is a checkpoint the other agent cannot act on. Close every checkpoint
-with this block, in the PR body and in the chat:
+Three lines, for whoever opens the next session:
 
 ```
-Story      US-0000, or the slug if there is no story
-Branch/PR  the branch, and the PR number if one is open
 Commit     the exact SHA the checks passed on
-Changed    the systems touched, not the file list
-Tests      which suites ran, where, and what they read
+Tests      which suites ran, and what they read
 Open       what is unfinished, blocked, or was got wrong and not yet fixed
-Next       the one thing the next session should do first
 ```
 
-**`Commit` is the load-bearing line.** "Green" means the checks passed on *one
-tree*; a later commit on the same branch has not been checked until its own run
-finishes. Naming the SHA is what stops the next agent inheriting a claim that was
-true of a tree that no longer exists.
+**`Commit` is the load-bearing line.** "Green" means the checks passed on *one tree*; a later commit
+on the same branch has not been checked until its own run finishes.
 
-**And "green" is not "compatible".** The suites assert what somebody thought to
-assert. `NET-C2S-ABILITY-REQUEST` had its RPC, its authority row, its channel, its
-router hop, its server wiring and five validations — and **no caller**, under three
-completed stories, with every suite green. Q and F did nothing at all. A green run
-says the tests passed; it never says the feature is reachable.
+**And "green" is not "compatible".** The suites assert what somebody thought to assert.
+`NET-C2S-ABILITY-REQUEST` had its RPC, its authority row, its channel, its router hop, its server
+wiring and five validations — and **no caller**, under three completed stories, with every suite green.
+Q and F did nothing at all. A green run says the tests passed; it never says the feature is reachable.
 
-**One agent checkpoints per piece of work.** Both writing "Where the work is right
-now" in the same window is a guaranteed conflict at the same anchor line, and
-resolving it by hand is how a real finding gets dropped from one of the two.
+*Until 2026-12-28 this was a seven-line block for handing work between two agents. There is one agent
+since 2026-11-16.*

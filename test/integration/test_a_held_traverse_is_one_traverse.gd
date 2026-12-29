@@ -50,6 +50,8 @@ func _release_everything() -> void:
 ## the flight path, one entry per physics frame after the press.
 func _fly(hold: bool) -> Array:
 	var traverse: StringName = InputActions.action_names(Ids.INPUT_TRAVERSE)[0]
+	# The context is where a pawn is, and the body follows it, as at a spawn.
+	_driver.ctx.position = START
 	_driver.ctx.body.global_position = START
 	_driver.ctx.velocity = Vector3.ZERO
 	for _i: int in 20:

@@ -1,7 +1,7 @@
 ## The contract cycle, respawn and spawn points. TUNABLES §7.
 ##
 ## GENERATED FROM TUNABLES.md. Every field's docstring ends with its TUN- ID,
-## which is what test_tuning_docs_sync greps for. Never reorder these: the order
+## so a reader can go from the field to its row. Never reorder these: the order
 ## is the .tres property order, and reordering rewrites every file unreviewably.
 class_name ContractTuning
 extends Resource
@@ -79,8 +79,9 @@ extends Resource
 ## TUN-PURSUIT-SIGHT-CONE
 @export_range(60.0, 120.0, 0.1) var pursuit_sight_cone: float = 90.0
 
-## How near the hunter must still be when the bar empties for SCORE-CLOSECALL to fire. Inside
-## TUN-STUN-RANGE 3.0 × 1.5 — near enough that the prey could have been reached, so the bonus
-## pays for escaping under pressure rather than for having walked away early.
+## 5.0 → 10.0 on 2026-12-29 (ADR-0032), the reference's own distance. How near the hunter must
+## still be when the bar empties for SCORE-CLOSECALL to fire. It was 5.0, inside TUN-STUN-RANGE
+## 3.0 × 1.5 — near enough that the prey could have been reached, so the bonus pays for escaping
+## under pressure rather than for having walked away early.
 ## TUN-PURSUIT-CLOSECALL-RADIUS
-@export_range(3.0, 8.0, 0.1) var pursuit_closecall_radius: float = 5.0
+@export_range(3.0, 12.0, 0.1) var pursuit_closecall_radius: float = 10.0

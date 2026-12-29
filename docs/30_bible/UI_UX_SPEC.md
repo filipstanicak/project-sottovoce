@@ -4,7 +4,7 @@ title: UI/UX Specification
 version: 0.2.0
 status: draft
 owner: Lead Game Designer
-last_updated: 2026-09-06
+last_updated: 2026-12-29
 depends_on: [GDD-06-UI-AUDIO, TDD-11-UI, BIBLE-ART, ADR-0006]
 ---
 
@@ -36,6 +36,11 @@ depends_on: [GDD-06-UI-AUDIO, TDD-11-UI, BIBLE-ART, ADR-0006]
 | Ultrawide | Elements anchor to a centred 16:9 band; the Compass never leaves it |
 
 ### 1.1 Element placement
+
+**The Unreal build is laid out as the reference is** ([ADR-0033](../00_meta/adr/ADR-0033-a-match-on-one-machine.md)):
+one's own place top left, the contract top right, the tricks bottom left, the news above the Compass. Of its
+Compass only the arc that points is bright; a whole bright ring says he is within `TUN-COMPASS-LOCK-RANGE`.
+What follows is the Godot build.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -87,7 +92,7 @@ Debug overlays start hidden; F3 restores them, and their map clears the portrait
 
 **The portrait is still incomplete.** The real client has no persona source yet: players have
 no persona server-side until US-0078's lobby. Unknown uses a featureless bust; a completed lock
-shows a check and the localized word `Identified`. This reports only the received lock fact,
+shows a check and the localized word `Identified`. (Not in Unreal: ADR-0034.) This reports only the received lock fact,
 never a guessed persona. The persona silhouette and name — **from assignment, since
 [ADR-0021](../00_meta/adr/ADR-0021-the-hunter-knows-the-face.md) voided ASM-0030 on 2026-09-22** — remain US-0073's open criterion.
 
@@ -292,7 +297,7 @@ Fed by server-computed `kill_ready` / `stun_ready` flags in the snapshot — **n
 client-side range check, which would disagree with lag-compensated validation.
 
 Part 2's failure mode 7 is "kill feels unresponsive". A lying crosshair is worse than no
-crosshair, and `test_crosshair_truth.gd` asserts agreement across 500 randomised poses.
+crosshair, and `test_crosshair_truth.gd` *(no such file)* asserts agreement across 500 randomised poses.
 
 ---
 
@@ -314,7 +319,9 @@ reference draws it — `Palette.blend_net`, with a fainter dark seam beside each
 (`blend_net_seam`), because on the greybox's sunlit floor a white line alone vanished. Its colours
 reach the shader as uniforms from the palette, so a shader string cannot become the literal the
 guard is blind to. **The blender's own group is greyed** on their screen alone (GDD-03 §4.1.6);
-that grey is a body's, half way to `PersonaBody.GREY`, and keeps the persona readable.
+that grey is a body's, half way to `PersonaBody.GREY`, and keeps the persona readable. **In Unreal**
+`USvNets` lays the net as a decal under every company large enough to hide in, walking ones too: a
+player who goes at their pace stays hidden. `sv::Crowd::nets` keeps the promise at every point of it.
 
 ### 7.1 The four palettes
 
@@ -402,7 +409,7 @@ The chapter's gate. Run at every UI milestone.
 
 ### 9.3 Automation boundary
 
-`test_hud_readability.gd` renders and **archives** every state for the manual test. It does not
+`test_hud_readability.gd` *(no such file)* renders and **archives** every state for the manual test. It does not
 score legibility — automated legibility scoring is a research problem, and the manual test with
 real people is the actual measure. The automation exists so no state is forgotten.
 
@@ -434,29 +441,6 @@ Loadouts are locked for 8 minutes across every respawn. A player choosing blind 
 with a bad pick for the whole match, and the mitigation is not to unlock loadouts — it is to make
 the choice informed. **Every ability's tell is stated in one sentence in the lobby**, so a player
 can choose without having used it.
-
----
-
-## 11. Acceptance criteria
-
-- [ ] Every element sits on the 8 px grid within the 5 % safe area.
-- [ ] No element occupies the centre 60 % of the screen except the 3 px crosshair.
-- [ ] All text ≥ 15 px at reference, ≥ 7:1 contrast, on a plate or outlined.
-- [ ] All numerals tabular.
-- [ ] The Compass renders a **cone**, never a needle, and shows no numeric distance.
-- [ ] `CompassVm` holds no world position and applies no wobble.
-- [ ] Pulse period matches the TUNABLES §4.2 table at every listed distance within 1 ms.
-- [ ] The tier indicator encodes shape **and** colour **and** word.
-- [ ] The active-source list appears whenever any source contributes.
-- [ ] The Exposed vignette is the only full-screen effect.
-- [ ] Score-feed bonuses arrive staggered; penalties visually distinct.
-- [ ] The crosshair ring agrees with server kill validity across 500 poses.
-- [ ] All four palettes exist; no widget names a colour literal.
-- [ ] All three tiers distinguishable in `MONOCHROME`.
-- [ ] Motion-reduction adds the compensating speed indicator.
-- [ ] Every HUD state passes the §9 test at ≥ 90 % across ≥ 5 testers, in every palette.
-- [ ] The lobby states every ability's cooldown, suspicion cost and tell.
-- [ ] No user-facing string literal in any widget.
 
 ---
 

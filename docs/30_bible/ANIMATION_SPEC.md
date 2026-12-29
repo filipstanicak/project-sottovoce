@@ -1,10 +1,10 @@
 ---
 id: BIBLE-ANIMATION-SPEC
 title: Animation Specification
-version: 0.1.0
+version: 0.2.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [GDD-02-PLAYER, GDD-03-SOCIAL-STEALTH, TDD-06-PAWN, TDD-08-CROWD]
 ---
 
@@ -20,6 +20,13 @@ depends_on: [GDD-02-PLAYER, GDD-03-SOCIAL-STEALTH, TDD-06-PAWN, TDD-08-CROWD]
 >
 > > **Any animation a player can perform while Anonymous that their clones cannot is an
 > > anonymity leak, and is a release blocker.**
+
+> **HOW THIS DOCUMENT IS BUILT, SINCE 2026-11-16 (ADR-0026, US-0109).** It was written for two
+> rigs and about 195 clips. **There is one rig and no clip.** Every figure — the local player,
+> every other player, every civilian — is the same procedural skeleton, posed each frame by
+> arithmetic from three things: how its body is moving, where it is standing, and what it is
+> doing. §12 says what each part of this document became. **§1's boundary is unchanged and is
+> still the law**; what changed is that §7's four layers have nothing left to compare.
 
 ---
 
@@ -165,7 +172,7 @@ Beyond the parity set. These are player-only and need no clone equivalent.
 | `ANIM-STARTLE-FLEE` | 0.5 s | | **NPC clip** |
 | `ANIM-GAWK` | 4.0 s | | **NPC clip**, looping |
 
-**Bold durations are driven by a tunable and must match it.** `test_anim_durations_match_tunables.gd`
+**Bold durations are driven by a tunable and must match it.** `test_anim_durations_match_tunables.gd` *(no such file)*
 asserts every one, because an animation that outlasts its tunable produces a window where the
 player is visually committed but mechanically free — which reads as the game being unresponsive.
 
@@ -211,7 +218,7 @@ It says which layer is authoritative when the two disagree, which the table did 
 | `SYS-CROWD` | When the Startle wave and Gawk tokens fire |
 
 **If the animator moves the contact frame, gameplay changes.** The clip's metadata must carry a
-comment saying so, and `test_anim_durations_match_tunables.gd` covers it.
+comment saying so, and `test_anim_durations_match_tunables.gd` *(no such file)* covers it.
 
 ---
 
@@ -337,7 +344,7 @@ against.
 - [ ] Does it need root motion? (Traversal only — §4.)
 - [ ] Does it have a blend time in §6?
 - [ ] Does it change a contact frame any system reads? (§4.1)
-- [ ] Run `test_clone_animation_parity.gd` and `test_anim_durations_match_tunables.gd`.
+- [ ] Run `test_clone_animation_parity.gd` and `test_anim_durations_match_tunables.gd` *(no such file)*.
 
 ---
 
@@ -363,18 +370,123 @@ not be rough** — it is the one animation property with no acceptable MVP-quali
 
 ---
 
-## 9. Acceptance criteria
+## 12. The procedural rig (ADR-0026, US-0109)
 
-- [ ] `PersonaData.anonymous_clip_names` lists exactly the §2 clips for all four personas.
-- [ ] `test_clone_animation_parity.gd` passes for all four personas.
-- [ ] `test_anim_durations_match_tunables.gd` passes for every bold duration in §3.
-- [ ] `ANIM-KILL`'s contact frame is at `TUN-KILL-CORPSE-SPAWN-DELAY`, verified in the clip metadata.
-- [ ] `ANIM-BLENDWALK-LOOP` stride cycle is identical on player and clone rigs.
-- [ ] The idle-variation cycler graph and weights are identical on both rigs.
-- [ ] Root motion appears only on traversal clips (`test_root_motion_policy.gd`).
-- [ ] `ANIM-KILL-WHIFF` exists — a rejected kill is never silence.
-- [ ] The `AnimationTree` reads `state_id` and never writes it.
-- [ ] Debug builds assert that Anonymous-state clips are in the parity set.
+*Numbered 12 and placed here so §10 and §11 keep their numbers.*
+
+`scripts/presentation/pawn_visuals/`. A figure is a `FigureRig` — pelvis, trunk, head, two arms
+and two legs of two bones each — in a `FigureShape`'s proportions, and `FigureAnimator` poses it
+sixty times a second.
+
+### 12.1 What the pose is read from
+
+| Read from | Gives | The same for a player and a clone because |
+|---|---|---|
+| **How the body moved** since the last frame | Standing or stepping; the stride's reach and speed; a run's lean | It is measured off the body's own position, not told |
+| **Where it is standing** (`FigurePlaces`) | Seated on a bench; leaning on a counter | The place decides, never the occupant: a client is not told another player's blend, so nothing else could |
+| **What it is doing** (`FigureDirector`) | Climbing, striking, shoving, reeling, choking, dead, lunging; a civilian's flinch and stare | Every one is past §1's boundary |
+
+**No state reachable while Anonymous is told to a figure.** Idle, blend-walk, stroll, and all four
+blend-action idles are read from movement and place. `test_figure_director.gd` holds the line:
+every pawn state is either walked or acted, and none that a civilian could be mistaken for is an
+act.
+
+### 12.2 What each part of this document became
+
+| Section | Was | Is |
+|---|---|---|
+| §2, the parity set | 14 clips on each of two rigs | Poses of one rig. The stride cycles are §2's and §3.1's numbers: 1.15 s at `TUN-SPEED-BLENDWALK`, 0.78 s at stroll, 0.54 s at run, 0.44 s at sprint, interpolated between (`FigureMotion.cycle_seconds`) |
+| §2.2, the stride constraint | A duration in a clip | The same number, in `FigureMotion`. **The stride follows the ground**: it advances by distance covered, so feet do not slide |
+| §2.1, the per-persona gesture | `ANIM-IDLE-VAR-C` | **Not built.** What a persona carries is held instead — the Lucerna's pole arm and the Pesatore's ledger arm do not swing, on player and clone alike |
+| §5.1, the idle cycler | A graph on each rig | One function; each figure's offset into it is the next step of one sequence, so no two stand in step and the offset says nothing of who it is |
+| §4, root motion | On traversal clips | **None.** The pawn moves the figure; a traversal is a held pose |
+| §6, blend times | Per transition | One easing toward the wanted pose, for everything |
+| §7, enforcement | Four layers comparing two libraries | `test_the_clone_moves_as_the_player_does.gd`: one figure built as another player's pawn is and one as `NpcView` builds a civilian, walked down the same line and sat on the same bench, joint for joint. And nothing that poses a figure names a player, a slot or a persona |
+
+### 12.3 What it is not
+
+A pose rather than a performance. No turn-in-place, no start and stop steps, no whiff, no contact
+frame authored into a strike, no animation LOD (US-0045) — and nothing that a captured clip gives
+that arithmetic does not: weight, anticipation, a hand that actually closes on a ledge. **§1 has
+no MVP-quality degradation and has not been given one**; everything else here is what §8 calls
+rough.
+
+### 12.4 In the Unreal build (ADR-0028)
+
+Clips on a skeleton, chosen from the same two sources: how the body moved, and what it is doing.
+`sv::figure::acting` answers the second for a way over, up or down: which act, and how far through
+it. **The act is sampled by that part and never played by the clock**, so a hand is on the ledge when
+the body is, whatever the wall's height. A climb is counted from the top, one reach every 0.90 m, so
+its last reach always meets the pull-up. It is for drawing only: no rule reads it.
+
+**Hand over hand (ADR-0029)** the clip gives the body and the hold gives the hands. `Hang` is sampled for
+the reach from one hold to the next, and `sv::figure::hands` says where each hand is and how firmly; the
+arms are bent to it afterwards by two-bone IK. The clip is made to the lengths in `sv/holds.h`, so the
+bend is small. The feet push against the wall and are not placed: a foot may stand on nothing.
+
+**Through the air (ADR-0030)** there are `LeapUp`, `LeapLeft`, `LeapRight` and `WallRun`, sampled by how
+much of the flight is over. Each begins and ends in the hanging pose. Both hands let go in the first
+eighth of it and close one after the other in its last third. A foot set on the wall in `WallRun` goes
+down as the body goes up, so it stays where it was set. Off the wall the figure turns at 12 rad/s: the
+rule turns it at once, which is drawn as a turn and not as a jump.
+
+**On the ground (ADR-0031)** walk, stroll, run and sprint share one phase, and it goes by the ground covered
+over the stride each of them measures. Loops are whole frames at 60 a second, or each round begins with a
+jerk. A change of clip is not a blend: the new one plays at once, and the difference to the old pose dies away
+with its own momentum (`FSvEase`). Standing feet are planted in the world, each at its own height, and step
+under the body when it has turned or moved (`FSvFeet`). Whoever turns about goes through no standing pose:
+it stands only after 0.09 s of not moving. The stroll is one recorded man halfway to his own mirror image,
+because a loop of somebody who limps limps for ever: his feet lifted 31 cm and 14 cm, and now 25 and 25.
+
+**A body has weight (`FSvSway`).** The rules start and stop a pawn within about a tenth of a second and that
+stays: what is asked for happens at once, and what is drawn is a body to which it happens. Three speeds are kept: that of
+the feet, a trunk that comes after them and comes to rest without going past, and arms that come after the trunk
+and swing a little past. Their difference is the lean: ahead into a start, back against a stop, towards
+the new way when it turns about, into every curve. The trunk is thrown on when the feet stop, the arms swing
+once more, the knees give up to 6 cm, and three quarters of it is taken back at the neck, so the head stays
+level. At an even pace straight ahead nothing of it is left, and it is read from movement alone, for everybody.
+
+**A run is built from what is measured on people** (`running.py` with the figures' sources), one joint after
+another, and no longer an animator's from the hips up: his trunk went 29 degrees from side to side, his shoulders
+turned 84 and his hips 1. From end to end of a round, for a run at 4.5 m/s and a sprint at 6.2:
+
+| | Run | Sprint | Measured on people |
+|---|---|---|---|
+| Trunk ahead | 15° | 19° | 7° ± 4° at 3.4 m/s, more when faster. **Ours is more than the average runner's**: the game looks from behind and above, where 12° did not read |
+| Trunk from side to side | 4° | 4° | 6° to 7° in a recorded jog |
+| Shoulders turn | 31° | 34° | 34° to 38° at 3.0 to 4.75 m/s |
+| Hips turn, against them | 17° | 19° | 16° to 19° |
+| A foot stands | 0.17 s | 0.12 s | 0.17 to 0.18 s near 4.5 m/s |
+| The hips rise and fall | 6 cm | 5 cm | 10 cm at a slower beat; ours follows from the flight and the fall of it |
+
+The whole line from the ankle leans, hips and all; the head stays upright and looks ahead. **Walks do not waddle**
+(`captured.steadier`, `captured.narrower`): the trunk goes 2.4° from side to side, the hips turn 9° at most and go 4.3 cm
+aside, which is what people do at 1.4 m/s; a slow recording played faster had kept the 6 to 7 cm of slow walkers.
+Who walks with a stick keeps his sway. The lean into a curve comes to rest without going past.
+
+**A foot that is down stays down**, in a walk as in a stand: from where the clip begins to carry with it until
+the clip lifts it, or until the body is 16 cm from where it should be. Out of standing the foot left behind goes
+first, else the one on the side it turns to. And **every walk swings its
+arms against its legs**: one recording did it a quarter of a round late, and any blend with it was a jolt.
+
+**Nobody stops dead** (`FSvHeft`). The rules have a sprinter standing after 0.26 s, and that stays so. The figure
+is drawn 0.11 s after the place the rules have it at, which makes 0.36 s of the same stop, and a turn about goes
+through standing instead of bouncing. Slower than a walk **the steps get shorter and not slower**: the walk is
+laid over standing by how slow it is. Whoever climbs, strikes or falls closes up within 0.3 s. A kill and a stun are judged
+where the rules have somebody, which at a run is half a metre ahead of where one sees them.
+
+**The eye** turns with the mouse in every drawn frame and never waits for a 60 Hz step. It sets off a moment
+after the body and comes to rest a moment after it (`FSvTrail`); at an even pace nothing is left of that.
+
+| | Speed | Round |
+|---|---|---|
+| Walk | 1.4 m/s | 1.05 s |
+| Stroll | 2.2 m/s | 0.87 s |
+| Run | 4.5 m/s | 0.62 s |
+| Sprint | 6.2 m/s | 0.53 s |
+
+A fall faster than 6.5 m/s flails, a round every 6 m. Out of the air the knees give by how fast it came down,
+and at a run and faster than 8.5 m/s it goes over the shoulder. Both are drawn only: no rule waits for them.
 
 ---
 
@@ -397,5 +509,5 @@ merged ID outlives the thing it named.
 |---|---|---|---|
 | 1 | Should the four blend-action idles be persona-specific, or shared across personas? Shared quarters the cost (4 clips instead of 16) but makes a blending player's *pose* identical regardless of persona — which is fine, since clones would share it too. | **Shared for MVP.** Revisit only if it reads as robotic in a dense pocket | M3 |
 | 2 | `ANIM-BLENDWALK-LOOP`'s 1.15 s stride cycle is a gameplay-relevant number living in an animation, and `TUN-COMPASS-LOCK-FILL-TIME` is tuned against it. Should it be a tunable that the animation is authored to match? | Yes in principle, but Godot has no clean way to retime a clip from a resource. For now: flag it in the clip metadata and cover it with a test | M3 |
-| 3 | Does animation LOD ([`../20_tdd/08_crowd_system.md`](../20_tdd/08_crowd_system.md) §4.2) risk breaking parity at band boundaries — a Mid-band clone using a reduced blend tree while a Near-band player uses the full one? | **Real risk.** The mitigation is that LOD must never change silhouette or gait inside `TUN-COMPASS-RANGE-MAX`, asserted by `test_anim_lod_silhouette.gd`. Worth re-measuring at M3 with real clips | M3 |
+| 3 | Does animation LOD ([`../20_tdd/08_crowd_system.md`](../20_tdd/08_crowd_system.md) §4.2) risk breaking parity at band boundaries — a Mid-band clone using a reduced blend tree while a Near-band player uses the full one? | **Real risk.** The mitigation is that LOD must never change silhouette or gait inside `TUN-COMPASS-RANGE-MAX`, asserted by `test_anim_lod_silhouette.gd` *(no such file)*. Worth re-measuring at M3 with real clips | M3 |
 | 4 | Should players see their *own* character with the full idle-variation set, or a reduced one, given they are looking at their own back constantly? | Full set, identical. Any divergence between what you see of yourself and what others see of you is a bug factory | — |

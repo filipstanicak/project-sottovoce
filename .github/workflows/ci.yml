@@ -120,6 +120,11 @@ jobs:
         run: bash .ci/run_gut.sh test/arch "architecture guards"
       - name: Unit tests
         run: bash .ci/run_gut.sh test/unit "unit tests"
+      # Recorded afresh, so the C++ core is held to this commit's Godot build and not to a file.
+      - name: Unreal rule core against the Godot build
+        run: |
+          godot --headless --path . res://tools/parity_export.tscn
+          bash .ci/test_unreal_core.sh
 
   test-integration:
     name: test / integration

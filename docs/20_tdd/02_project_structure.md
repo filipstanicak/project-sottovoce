@@ -4,7 +4,7 @@ title: "TDD Chapter 2 — Project Structure"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, ADR-0005, ADR-0009]
 ---
 
@@ -129,8 +129,8 @@ depends_on: [TDD-01-ARCHITECTURE, ADR-0005, ADR-0009]
 │   └── arch/                      Layer-rule and inventory guards (TDD-01 §7).
 │
 ├── tools/                         Editor scripts. Never shipped.
-│   ├── local_playtest.gd          One-click 3-client local playtest (TDD-12 §5).
-│   └── tuning_docs_sync.gd        Bidirectional TUNABLES.md <-> .tres ID check.
+│   ├── tuning_codegen/            Generates ids.gd and the tuning classes from the corpus.
+│   └── *_probe.tscn, generate_*   Probes that show one thing, and the map and tuning generators.
 │
 └── docs/                          This corpus.
 ```
@@ -156,7 +156,7 @@ depends_on: [TDD-01-ARCHITECTURE, ADR-0005, ADR-0009]
 
 | Folder | Owns | Note |
 |---|---|---|
-| `data/tuning/default/` | **The shipping gameplay values.** One `.tres` per TUNABLES section | The single source of runtime truth; TUNABLES.md is the single source of *documented* truth, kept in sync by `tuning_docs_sync.gd` |
+| `data/tuning/default/` | **The shipping gameplay values.** One `.tres` per TUNABLES section | The single source of runtime truth; TUNABLES.md is the single source of *documented* truth, kept in sync by `test_tunables_match_the_document.gd` |
 | `data/tuning/local/` | Personal experimentation | **Gitignored.** Refused in networked matches by hash comparison |
 | `data/personas/` | `PersonaData` — silhouette class, mesh, animation set | Four files. Adding a fifth is a scope-fence question |
 | `data/maps/` | `MapData` — spawns, idle anchors, circuits, zone volumes, blend props | Authoring data, not geometry. **Art cannot move these** (GDD-05 §7.3) |
@@ -280,7 +280,7 @@ The layer rule is enforced at build time as well as by tests. Export presets
 **The server exclusion list is the architecture's proof.** If the server build fails to run a
 match with `scripts/presentation/` excluded, a dependency has leaked upward and
 [`01_architecture.md`](01_architecture.md) §1.2 has been violated. That is checked by
-`test_headless_server_runs_without_presentation.gd`.
+`test_server_root_has_no_presentation.gd`.
 
 ---
 
@@ -329,7 +329,7 @@ const PERSONA_VETRAIO  : StringName = &"PERSONA-VETRAIO"
 | The tree in §1 | Every folder, with a `.gdkeep` where empty |
 | `scripts/core/ids.gd` | ID constants (§7) |
 | `test/arch/README.md` | Why the architecture guards exist and why they must not be deleted |
-| `tools/tuning_docs_sync.gd` | Bidirectional TUNABLES.md ↔ `.tres` ID check |
+| `test/unit/core/tuning/test_tunables_match_the_document.gd` | Bidirectional TUNABLES.md ↔ `.tres` ID check |
 | `export_presets.cfg` | The five presets in §6 |
 
 ---
@@ -341,13 +341,13 @@ const PERSONA_VETRAIO  : StringName = &"PERSONA-VETRAIO"
 | `test_folder_structure.gd` | Every folder in §1 exists; no script sits outside a defined folder |
 | `test_file_naming.gd` | Every `.gd` file's name matches its `class_name` in snake_case; every `.tscn` matches its root node |
 | `test_no_utils_files.gd` | No file named `utils`, `helpers`, `common`, `misc` or `shared` exists |
-| `test_no_gameplay_literals.gd` | No bare numeric literal (excluding 0, 1, −1 and array indices) under `scripts/systems/` or `scripts/pawn/` (ADR-0005) |
+| `test_no_gameplay_literals.gd` *(no such file)* | No bare numeric literal (excluding 0, 1, −1 and array indices) under `scripts/systems/` or `scripts/pawn/` (ADR-0005) |
 | `test_no_literal_strings.gd` | No user-facing string literal outside `data/strings/` (ASM-0023) |
 | `test_ids_match_glossary.gd` | Every constant in `ids.gd` appears in GLOSSARY.md Appendix A, and vice versa |
-| `test_tuning_docs_sync.gd` | Every `TUN-` ID in TUNABLES.md has exactly one `@export` docstring, and vice versa (ADR-0005 compliance) |
-| `test_test_mirrors_source.gd` | Every file under `scripts/core/` and `scripts/systems/` has a corresponding test file |
+| `test_tunables_match_the_document.gd` | Every `TUN-` ID in TUNABLES.md has exactly one `@export` docstring, and vice versa (ADR-0005 compliance) |
+| `test_test_mirrors_source.gd` *(no such file)* | Every file under `scripts/core/` and `scripts/systems/` has a corresponding test file |
 | `test_export_excludes.gd` | The server preset excludes every path in §6; parsed from `export_presets.cfg` |
-| `test_local_tuning_ignored.gd` | `data/tuning/local/` is matched by `.gitignore` |
+| `test_local_tuning_ignored.gd` *(no such file)* | `data/tuning/local/` is matched by `.gitignore` |
 
 ---
 

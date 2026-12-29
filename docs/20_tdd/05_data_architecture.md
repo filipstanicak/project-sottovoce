@@ -4,7 +4,7 @@ title: "TDD Chapter 5 — Data Architecture"
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-08-03
+last_updated: 2026-12-28
 depends_on: [TDD-01-ARCHITECTURE, TDD-02-STRUCTURE, TUN-INDEX, ADR-0005]
 ---
 
@@ -104,7 +104,7 @@ small enough to hash and re-send cheaply (§6).
 | `TUN-KILL-CONTEST-WINDOW` | `CombatTuning.kill_contest_window` |
 | `TUN-SCORE-BLENDED` | `ScoringTuning.blended` |
 
-**No judgement, no exceptions.** This is what makes `test_tuning_docs_sync.gd` possible: the
+**No judgement, no exceptions.** This is what makes `test_tunables_match_the_document.gd` possible: the
 mapping is a pure string transform in both directions, so a missing field or an undocumented
 ID is mechanically detectable.
 
@@ -356,7 +356,7 @@ var _cached_flee_speed: float
 var _cached_group_spacing: float
 ```
 
-Any other cache requires a new ADR. `test_no_tuning_caching.gd` scans for assignments from
+Any other cache requires a new ADR. `test_no_tuning_caching.gd` *(no such file)* scans for assignments from
 `Tuning.*` into member variables outside this file.
 
 ---
@@ -467,7 +467,7 @@ static func TuningProfile.deserialise(bytes: PackedByteArray) -> TuningProfile
 | `data/tuning/default/abilities/*.tres` | 4 abilities + 3 passives |
 | `data/personas/*.tres` | 4 personas |
 | `data/maps/vetraio.tres` | `MAP-VETRAIO` authoring data |
-| `tools/tuning_docs_sync.gd` | Bidirectional TUNABLES.md ↔ `.tres` ID check |
+| `test/unit/core/tuning/test_tunables_match_the_document.gd` | Bidirectional TUNABLES.md ↔ `.tres` ID check |
 
 ---
 
@@ -476,17 +476,17 @@ static func TuningProfile.deserialise(bytes: PackedByteArray) -> TuningProfile
 | Test | Asserts |
 |---|---|
 | `test_tuning_ranges.gd` | Every field is inside its `@export_range`, **plus all 20 cross-field invariants** in TUNABLES §17 |
-| `test_tuning_docs_sync.gd` | Every `TUN-` ID in TUNABLES.md has exactly one `@export` docstring, and every `@export` has a `TUN-` ID. **The primary defence against `RISK-AGENT-DRIFT`** |
-| `test_tuning_ranges_match_docs.gd` | Every `@export_range` matches the Range column in TUNABLES.md |
-| `test_no_gameplay_literals.gd` | No bare numeric literal (excluding 0, 1, −1, array indices) under `scripts/systems/` or `scripts/pawn/` |
-| `test_no_tuning_caching.gd` | No assignment from `Tuning.*` into a member variable, outside the §4.3 exception file |
+| `test_tunables_match_the_document.gd` | Every `TUN-` ID in TUNABLES.md has exactly one `@export` docstring, and every `@export` has a `TUN-` ID. **The primary defence against `RISK-AGENT-DRIFT`** |
+| `test_tuning_ranges_match_docs.gd` *(no such file)* | Every `@export_range` matches the Range column in TUNABLES.md |
+| `test_no_gameplay_literals.gd` *(no such file)* | No bare numeric literal (excluding 0, 1, −1, array indices) under `scripts/systems/` or `scripts/pawn/` |
+| `test_no_tuning_caching.gd` *(no such file)* | No assignment from `Tuning.*` into a member variable, outside the §4.3 exception file |
 | `test_tuning_hash_stable.gd` | The same values in two different `.tres` files produce the same hash; a single changed value changes it |
 | `test_tuning_serialise_roundtrip.gd` | `deserialise(serialise(p))` equals `p` field-for-field |
 | `test_tuning_reload_rejects_invalid.gd` | A reload whose profile fails `validate()` is rejected and the previous profile is retained |
 | `test_ability_has_tell.gd` | Every `AbilityData` fills ≥ 2 tell channels with ≥ 1 environmental/audio (legibility law) |
-| `test_persona_silhouettes_distinct.gd` | The four MVP personas have four different `silhouette` values |
+| `test_persona_silhouettes.gd` | The four MVP personas have four different `silhouette` values |
 | `test_clone_animation_parity.gd` | Every clip in `PersonaData.anonymous_clip_names` exists in the clone's animation library |
-| `test_mapdata_completeness.gd` | 6 spawns, 4 circuits, ≥ 2 theatre spaces, ≥ 5 concealment props |
+| `test_mapdata_completeness.gd` *(no such file)* | 6 spawns, 4 circuits, ≥ 2 theatre spaces, ≥ 5 concealment props |
 | `test_no_literal_strings.gd` | Every `display_key` resolves in `data/strings/en.csv`; no user-facing literal anywhere |
 
 ---

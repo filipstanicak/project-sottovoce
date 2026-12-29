@@ -17,6 +17,12 @@
 *.yaml      text eol=lf
 *.sh        text eol=lf
 
+# C++ and project files of the Unreal build.
+*.h         text eol=lf
+*.cpp       text eol=lf
+*.cs        text eol=lf
+*.uproject  text eol=lf
+
 # Windows-only scripts keep CRLF.
 *.bat       text eol=crlf
 *.ps1       text eol=crlf

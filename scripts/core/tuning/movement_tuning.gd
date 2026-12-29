@@ -1,7 +1,7 @@
 ## Speed states, traversal and the feel budget. TUNABLES §2.
 ##
 ## GENERATED FROM TUNABLES.md. Every field's docstring ends with its TUN- ID,
-## which is what test_tuning_docs_sync greps for. Never reorder these: the order
+## so a reader can go from the field to its row. Never reorder these: the order
 ## is the .tres property order, and reordering rewrites every file unreviewably.
 class_name MovementTuning
 extends Resource
@@ -153,6 +153,46 @@ extends Resource
 ## Lateral snap distance to a ledge. Same reasoning.
 ## TUN-TRAVERSE-MAGNET-RADIUS
 @export_range(0.4, 0.9, 0.1) var traverse_magnet_radius: float = 0.6
+
+## The highest hold a standing or walking player takes from the ground: arm's reach and a short
+## jump (ADR-0029). The top bar of a ground-floor grille and most door heads are inside it, the
+## first string course is not.
+## TUN-TRAVERSE-HOLD-FIRST
+@export_range(2.5, 3.2, 0.1) var hold_first: float = 2.9
+
+## The same at a run or a sprint: one step up the wall. The first string course, 3.6 m up, is
+## inside it, so a wall without a low hold is open only to somebody who has already spent the
+## anonymity of running (law 1).
+## TUN-TRAVERSE-HOLD-FIRST-RUNNING
+@export_range(3.2, 4.2, 0.1) var hold_first_running: float = 3.7
+
+## From one hold up or down to the next. A long pull and a lunge. Measured on the district's
+## fronts: at 1.3 m most of them end under the first floor's windows.
+## TUN-TRAVERSE-HOLD-REACH-UP
+@export_range(1.2, 1.9, 0.1) var hold_reach_up: float = 1.6
+
+## From one hold sideways to the next, hand over hand. Two windows stand further apart than this,
+## so between them something has to run along the wall.
+## TUN-TRAVERSE-HOLD-REACH-ASIDE
+@export_range(0.8, 1.5, 0.1) var hold_reach_aside: float = 1.2
+
+## How fast a body goes along a wall hand over hand (ADR-0031). It was the climbing speed, 2.8
+## m/s, which is six hand changes a second: nobody's arms do that, and in the reference going
+## along a ledge is plainly slower than going up.
+## TUN-TRAVERSE-HOLD-ASIDE-SPEED
+@export_range(1.0, 2.4, 0.1) var hold_aside_speed: float = 1.6
+
+## How far up a leap from one hold carries to another: pressed for, with the stick up (ADR-0030).
+## A flight and not a pull, so it is over in the 0.7 s gravity takes for it. It must be longer
+## than TUN-TRAVERSE-HOLD-REACH-UP, or pressing buys nothing.
+## TUN-TRAVERSE-LEAP-UP
+@export_range(1.8, 2.8, 0.1) var leap_up: float = 2.4
+
+## The same to either side: from one window to the next. Measured on the district, the bare wall
+## between two of them is mostly 1.0 to 2.5 m wide. It must be longer than TUN-TRAVERSE-HOLD-
+## REACH-ASIDE.
+## TUN-TRAVERSE-LEAP-ASIDE
+@export_range(2.0, 3.4, 0.1) var leap_aside: float = 2.8
 
 ## Chest, waist, foot. Fixed at three; the resolution priority list in
 ## ../10_gdd/02_player_controller.md §7 assumes exactly these.
