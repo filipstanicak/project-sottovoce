@@ -182,6 +182,12 @@ bool smoke_holds_the_hunter() {
 	bool good = check(round.clouds().size() == 1 && round.player(hunter).body.doing == Doing::Chokes, "the smoke holds nobody");
 	good &= check(round.player(sv::kYou).body.doing == Doing::Moves, "the smoke holds whoever threw it");
 	good &= check(sv::score::count_of(round.log(), sv::kYou, sv::ScoreKind::Stun) == 1, "a hunter in the smoke is no stun");
+	// A second of it is half a round of the clip and more: whoever stands in it is seen to cough.
+	const sv::Figure& held = round.player(hunter).body;
+	const sv::figure::Acting now = sv::figure::acting(held, round.age(), kTuning);
+	const sv::figure::Acting later = sv::figure::acting(held, round.age() + 30, kTuning);
+	good &= check(now.act == sv::figure::Act::Cough && later.act == now.act && now.part >= 0.0 && now.part < 1.0, "nobody is seen to cough");
+	good &= check(std::abs(std::abs(later.part - now.part) - 0.5) < 0.05, "a cough stands still");
 	you.trick[0] = true;
 	for (int i = 0; i < 200; ++i) round.tick(you);
 	good &= check(round.clouds().empty() && round.player(hunter).body.doing != Doing::Chokes, "the smoke never lets go");

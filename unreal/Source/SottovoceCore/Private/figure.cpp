@@ -20,12 +20,15 @@ constexpr double kClosing = 0.22;
 /// Of the striker's clip: where the blade and where the hand arrives (tools/blender/moves.py).
 constexpr double kBladeArrives = 0.36;
 constexpr double kHandArrives = 0.34;
-/// Seconds that dying, going down, getting up and a round of talking take.
+/// Seconds that dying, going down, getting up and a round of talking or of coughing take.
 constexpr double kDies = 1.7;
 constexpr double kFalls = 1.1;
 constexpr double kGetsUp = 1.5;
 constexpr double kTalks = 5.0;
-constexpr double kCoughs = 1.1;
+constexpr double kCoughs = 1.9;
+
+/// How far through a round of it.
+double turned(double rounds) { return rounds - std::floor(rounds); }
 
 double flat(Vec3 a, Vec3 b) { return std::hypot(double(b.x) - a.x, double(b.z) - a.z); }
 
@@ -147,14 +150,13 @@ Acting acting(const Figure& body, double now, const Tuning& t) {
 		if (since >= c.stun_freeze - kGetsUp) return played(Act::Rise, c.stun_freeze - kGetsUp, kGetsUp);
 		return played(Act::Fall, kHandArrives * c.stun_anim_duration, kFalls);
 	case Doing::Chokes:
-		// Bent double and up again, over and over.
-		return {Act::Cough, 0.38 - 0.16 * std::cos(since * kTau / kCoughs + body.id), body.yaw};
+		// Round and round, and no two of them in step.
+		return {Act::Cough, turned(since / kCoughs + body.id * 0.37), body.yaw};
 	default: break;
 	}
 	if (!body.talks) return {Act::None, 0.0, body.yaw};
 	// No two of them in step.
-	const double at = now / t.net.server_tick / kTalks + body.id * 0.37;
-	return {Act::Talk, at - std::floor(at), body.yaw};
+	return {Act::Talk, turned(now / t.net.server_tick / kTalks + body.id * 0.37), body.yaw};
 }
 
 Hands hands(const Pawn& p, const Tuning& t) {
