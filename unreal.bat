@@ -9,6 +9,7 @@ REM
 REM  WASD walk, mouse look, Shift run (tap, then hold: sprint), Ctrl blend-walk,
 REM  middle mouse scan the crowd. Left button kills, right button stuns, Q smoke, F another
 REM  face, Tab the standings, Esc pause. The menus take mouse, arrows and pad.
+REM  Walk into a company and let go of the keys: it takes you along until you walk out.
 REM
 REM  Space vaults, and run or walk at a wall it jumps up and takes hold. On a wall:
 REM    W A S D            climbs, hand over hand; letting go of them hangs

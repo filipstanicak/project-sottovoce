@@ -15,6 +15,9 @@ constexpr float kEyes = 1.55f;
 /// From one middle to the next, and how much of it is made up for in one tick.
 constexpr float kElbowRoom = 0.68f;
 constexpr float kGivesWay = 0.035f;
+/// Seconds. Whoever has walked into a company this lately has joined it; whoever only stood there
+/// while it came by has not.
+constexpr double kWalkedIn = 1.0;
 
 Vec3 eyes(Vec3 feet) { return feet + Vec3{0.0f, kEyes, 0.0f}; }
 
@@ -88,6 +91,7 @@ void Round::tick(const Local& you) {
 		if (p.body.id != kYou || plays_itself) StandIn(*this, p).step(dt);
 	}
 	for (Player& p : players_) heat_up(p, dt);
+	walk_along(you);
 	for (Player& p : players_) hunt(p);
 	drain_chases();
 	if (you.kill) press_kill(kYou);
@@ -163,6 +167,14 @@ void Round::heat_up(Player& p, double dt) {
 	p.tier = suspicion::evaluate_tier(p.heat.value, p.tier, tuning_.suspicion);
 	windows_.sample_tier(p.body.id, p.tier);
 	windows_.sample_speed(p.body.id, p.body.pace, net_ticks(tuning_.scoring.patient_window, tuning_));
+}
+
+/// As in the reference, whoever walks into a company is taken along by it, until they walk out.
+void Round::walk_along(const Local& you) {
+	if (you.hands_on) walked_ = clock_;
+	const bool may = free(kYou) && player(kYou).heat.blending && !you.hands_on && !plays_itself;
+	if (!may || !crowd_.keeps(guest_, age_)) guest_ = {};
+	if (may && !guest_.any() && clock_ - walked_ <= net_ticks(kWalkedIn, tuning_)) guest_ = crowd_.welcome(player(kYou).body.at, age_);
 }
 
 /// One hunter and whom they hunt: sight, the chase, the lock and the warning.

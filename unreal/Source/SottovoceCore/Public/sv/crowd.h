@@ -2,6 +2,7 @@
 // together and walk on. A player hides among them, so nothing here knows who is a player.
 #pragma once
 
+#include <optional>
 #include <vector>
 
 #include "sv/api.h"
@@ -66,6 +67,15 @@ struct Net {
 	double radius = 0.0;
 };
 
+/// The place somebody walking along has among a company, and how it moves.
+struct Slot { Vec3 at; Vec3 velocity; };
+/// Whose guest somebody is: which company, and which place behind its own people.
+struct Guest {
+	int company = -1;
+	int index = 0;
+	bool any() const { return company >= 0; }
+};
+
 class SV_API Crowd {
 public:
 	Crowd(const Streets& streets, Rng& rng, const Tuning& tuning, int people);
@@ -79,6 +89,12 @@ public:
 	/// street alone: a net that moved for a player would be a marker over them (never-do 12).
 	std::vector<Net> nets() const;
 	Figure* find(int id);
+	/// The company somebody at `at` is among, if it is large enough to hide them all by itself.
+	Guest welcome(Vec3 at, int tick) const;
+	/// Nothing while the company stands.
+	std::optional<Slot> slot_of(const Guest& guest) const;
+	/// Nobody runs from a corpse in step with it.
+	bool keeps(const Guest& guest, int tick) const;
 
 private:
 	struct Company {

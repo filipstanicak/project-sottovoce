@@ -45,6 +45,12 @@ void ASvWalkProbe::Read()
 		{
 			Stands.Add(Asked.Num(), FVector(FCString::Atod(*Words[1]), FCString::Atod(*Words[2]), FCString::Atod(*Words[3])));
 		}
+		if (Count == 2 && Words[0] == TEXT("join"))
+		{
+			// One step in the middle of a company, on its own feet: as many lines as steps.
+			Joins.Add(Asked.Num(), FCString::Atoi(*Words[1]));
+			Asked.Append({0.0, 0.01, 0.0, 0.0, 0.0});
+		}
 		if (Count != Numbers)
 		{
 			continue;
@@ -166,6 +172,13 @@ sv::Command ASvWalkProbe::Ask(ASvPawn& Pawn)
 	if (const FVector* Feet = Stands.Find(Next))
 	{
 		Pawn.StandAt({float(Feet->X), float(Feet->Y), float(Feet->Z)});
+	}
+	const ASvHud* Hud = GetWorld()->GetFirstPlayerController()->GetHUD<ASvHud>();
+	const sv::Round* Round = Hud != nullptr ? Hud->Match()->Round() : nullptr;
+	const int32* Joined = Joins.Find(Next);
+	if (Joined != nullptr && Round != nullptr && !Round->nets().empty())
+	{
+		Pawn.StandAt(Round->nets()[size_t(*Joined) % Round->nets().size()].at);
 	}
 	const double* N = &Asked[Next];
 	Next += Numbers;

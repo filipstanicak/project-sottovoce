@@ -173,19 +173,21 @@ void SSvHudView::Contract(FSvPaint& P) const
 void SSvHudView::Compass(FSvPaint& P) const
 {
 	P.Arc(RingAt, Ring, 0.0, UE_DOUBLE_TWO_PI, 9.0, SvColour::Faded(SvColour::Deep, 0.55));
-	P.Arc(RingAt, Ring, 0.0, UE_DOUBLE_TWO_PI, 2.0, SvColour::Faded(SvColour::Paper, 0.55));
+	P.Arc(RingAt, Ring, 0.0, UE_DOUBLE_TWO_PI, 1.5, SvColour::Faded(SvColour::Paper, 0.30));
 	if (!View->bContract)
 	{
 		return;
 	}
 	P.Above();
 	const double Beats = FMath::Frac(View->Now / FMath::Max(View->Beat, 0.05));
-	const FLinearColor Glow = View->bSeen ? SvColour::Paper : FLinearColor(0.86f, 0.56f, 0.18f);
+	const FLinearColor Glow = View->bSeen ? SvColour::Paper : FLinearColor(1.0f, 0.62f, 0.16f);
 	const double Bright = 0.45 + 0.40 * FMath::Exp(-5.0 * Beats);
 	const double Half = FMath::Min(View->HalfWidth, UE_DOUBLE_PI);
 	P.Wedge(RingAt, Ring * 1.02, View->Bearing - Half, View->Bearing + Half, 0.52, SvColour::Faded(Glow, View->bSeen ? 0.95 : Bright));
+	// What points is all that is bright: a whole ring in this colour says he is in reach.
+	P.Arc(RingAt, Ring, View->Bearing - Half, View->Bearing + Half, 8.0, SvColour::Faded(Glow, 0.70 + 0.30 * FMath::Exp(-5.0 * Beats)));
 	const FVector2D Wave = Ring * (1.0 + 0.16 * Beats);
-	P.Arc(RingAt, Wave, 0.0, UE_DOUBLE_TWO_PI, 2.0, SvColour::Faded(Glow, 0.5 * (1.0 - Beats)));
+	P.Arc(RingAt, Wave, View->Bearing - Half, View->Bearing + Half, 2.5, SvColour::Faded(Glow, 0.5 * (1.0 - Beats)));
 	if (View->Lock > 0.0 && !View->bSure)
 	{
 		P.Arc(RingAt, Ring * 1.13, 0.0, UE_DOUBLE_TWO_PI * View->Lock, 6.0, SvColour::Paper);

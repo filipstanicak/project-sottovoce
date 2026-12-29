@@ -150,6 +150,7 @@ Otherwise a log line is sufficient.
 | 2026-12-29 | ADR-0031 | **Accepted: a body turns to where it goes, and moves as fast as its legs — owner decision 24.** *"Saubere Animationen sind das A und O."* The pawn strafed, which no civilian does and no walk can show without sliding. Unreal only. New: `TUN-TRAVERSE-HOLD-ASIDE-SPEED` 1.6 m/s. |
 | 2026-12-29 | ADR-0032 | **Accepted: every bonus the reference pays, at the reference's price — owner decision 25.** Vendetta 100 → 50, focus 6 → 3 s, close call 5 → 10 m in both builds; eight new bonuses and variety over the whole match in the Unreal core. Thirteen new tunables. |
 | 2026-12-29 | ADR-0033 | **Accepted: a match on one machine, with the reference's menus and HUD — owner decision 25.** `sv::Round` plays a whole match in the core against five stand-ins. Menus, HUD and results carry what the reference's carry, in a look of our own. Second Face is built for the first time. Unreal only. |
+| 2026-12-29 | US-0107 | **In Unreal too a company walks a player along, until they walk out.** Only somebody who has walked into it within the last second joins: whoever just stands there while a company comes by is not swept off. A guest's place is behind the company's own people, so no civilian makes room for a player and gives them away. `sv::follow::steer` writes the command, as in Godot; the same `TUN-BLEND-FOLLOW-*`. |
 
 ---
 

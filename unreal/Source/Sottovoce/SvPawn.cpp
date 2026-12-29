@@ -9,10 +9,12 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "SvBody.h"
+#include "SvEase.h"
 #include "SvFigure.h"
 #include "SvSpace.h"
 #include "sv/camera_arm.h"
 #include "sv/figure.h"
+#include "sv/follow.h"
 #include "sv/traversal.h"
 #include "sv/vetraio.gen.h"
 #include "sv/vetraio_holds.gen.h"
@@ -25,6 +27,7 @@ namespace
 	constexpr double ShowFrom = 0.8;
 	/// Radians a second. Off a wall and onto it the rule turns a body round at once; a body cannot.
 	constexpr double TurnsAt = 12.0;
+	constexpr double FacingHalf = 0.03;
 	const double PitchLimit = sv::deg_to_rad(70.0);
 
 	sv::Vec3 Between(sv::Vec3 A, sv::Vec3 B, double Part) { return A + (B - A) * float(Part); }
@@ -112,6 +115,11 @@ void ASvPawn::Step(const sv::Command& Asked)
 {
 	Before = Now;
 	sv::Command Command = Asked;
+	if (Led && !sv::follow::hands_on(Asked))
+	{
+		Command = sv::follow::steer(Asked, Now.position, *Led, LedFor, Tuning);
+	}
+	LedFor += StepSeconds();
 	if (Held.bHeld)
 	{
 		Command.right = Command.ahead = 0.0;
@@ -186,7 +194,7 @@ void ASvPawn::Tick(float DeltaSeconds)
 	HoldTheMouse();
 	if (bMouseHeld)
 	{
-		Hands.Look(*Player);
+		Hands.Look(*Player, DeltaSeconds, Tuning);
 	}
 	Owed = FMath::Min(Owed + DeltaSeconds, MostStepsAFrame * StepSeconds());
 	while (Owed >= StepSeconds())
@@ -194,17 +202,31 @@ void ASvPawn::Tick(float DeltaSeconds)
 		Owed -= StepSeconds();
 		Step(Script ? Script() : Hands.Sample(*Player, StepSeconds(), Tuning));
 	}
+	if (!Script)
+	{
+		Looks = Hands.LooksAt();
+		LooksUp = Hands.LooksUp();
+	}
 	Draw(Owed / StepSeconds(), DeltaSeconds);
 }
 
 void ASvPawn::Draw(double Part, double DeltaSeconds)
 {
+	if (Script || bCarried || bMenu)
+	{
+		Looks = Last.look_yaw;
+		LooksUp = Last.look_pitch;
+	}
 	const sv::Vec3 Feet = Between(Before.position, Now.position, Part);
 	const sv::figure::Acting Was = sv::figure::acting(Before, Tuning);
 	const sv::figure::Acting Is = Held.bHeld ? Held.Looks : sv::figure::acting(Now, Tuning);
 	const double Turn = Was.yaw + FMath::FindDeltaAngleRadians(Was.yaw, Is.yaw) * Part;
+	// It begins to turn and it ends turning: at one even rate a body turns like a door.
+	const double From = Facing;
+	double Off = FMath::FindDeltaAngleRadians(Turn, Facing);
+	SvSpring::Rest(Off, FacingSpeed, FacingHalf, DeltaSeconds);
 	const double Most = TurnsAt * DeltaSeconds;
-	Facing += FMath::Clamp(FMath::FindDeltaAngleRadians(Facing, Turn), -Most, Most);
+	Facing = FMath::UnwindRadians(From + FMath::Clamp(FMath::FindDeltaAngleRadians(From, Turn + Off), -Most, Most));
 	SetActorLocationAndRotation(SvSpace::ToUnreal(Feet), SvSpace::FigureTurn(Facing));
 	Figure->SetPace(FMath::Sqrt(FMath::Square(double(Now.velocity.x)) + FMath::Square(double(Now.velocity.z))));
 	Figure->SetAct(Is.act, Is.part);
@@ -228,14 +250,15 @@ void ASvPawn::Draw(double Part, double DeltaSeconds)
 void ASvPawn::PlaceCamera(sv::Vec3 Feet, double DeltaSeconds)
 {
 	const sv::CameraTuning& T = Tuning.camera;
-	const double Pitch = sv::camera_arm::view_pitch(Last.look_pitch, PitchLimit, T);
-	const FVector Pivot = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Last.look_yaw, Pitch, 0.0, T));
-	const FVector Ideal = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Last.look_yaw, Pitch, T.arm_length, T));
+	const double Pitch = sv::camera_arm::view_pitch(LooksUp, PitchLimit, T);
+	Feet = Trail.After(Feet, DeltaSeconds);
+	const FVector Pivot = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Looks, Pitch, 0.0, T));
+	const FVector Ideal = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Looks, Pitch, T.arm_length, T));
 	FHitResult Hit;
 	const bool bWall = GetWorld()->LineTraceSingleByChannel(Hit, Pivot, Ideal, SvWorldChannel);
 	const double Wanted = sv::camera_arm::occluded_distance(T.arm_length, bWall ? Hit.Distance / 100.0 : sv::kInf, T);
 	Arm = sv::camera_arm::step_distance(Arm, Wanted, DeltaSeconds, T);
-	const FVector At = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Last.look_yaw, Pitch, Arm, T));
+	const FVector At = SvSpace::ToUnreal(sv::camera_arm::position_at(Feet, Looks, Pitch, Arm, T));
 	Camera->SetWorldLocationAndRotation(At, (Pivot - Ideal).Rotation());
 	if (SeeThrough != nullptr)
 	{

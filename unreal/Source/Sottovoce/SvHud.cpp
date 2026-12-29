@@ -176,7 +176,7 @@ void ASvHud::Tick(float DeltaSeconds)
 	const bool bPlays = Menu->Shown() == ESvScreen::None;
 	if (Game->Round() != nullptr && bPlays)
 	{
-		Reader.Read(*Game, *Player, Pawn->LastCommand().look_yaw, DeltaSeconds);
+		Reader.Read(*Game, *Player, Pawn->LooksAt(), DeltaSeconds);
 	}
 	if (bPlays && Reader.View().Phase == sv::Phase::Results && !bToldTheEnd)
 	{

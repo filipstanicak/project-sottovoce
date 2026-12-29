@@ -1,8 +1,12 @@
 #pragma once
 
+#include <optional>
+
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "SvInput.h"
+#include "SvTrail.h"
+#include "sv/crowd.h"
 #include "sv/figure.h"
 #include "sv/gait.h"
 #include "SvPawn.generated.h"
@@ -43,6 +47,10 @@ public:
 		double Seconds = 0.0;
 	};
 	void Hold(const FHeld& How) { Held = How; }
+	/// The place a company has for it, from the round. It is walked there while no hand is on the stick.
+	void Lead(const std::optional<sv::Slot>& Place) { Led = Place; LedFor = 0.0; }
+	/// Where the player looks, as of this frame and not of the last step.
+	double LooksAt() const { return Looks; }
 	void Wear(const FString& Who);
 	/// Carried by the round and not by hands: where it was, where it is, and how far in between.
 	void Carry(sv::Vec3 From, const sv::Figure& Body, double Part);
@@ -76,8 +84,15 @@ private:
 	sv::Command Last;
 	FSvInput Hands;
 	double Owed = 0.0;
+	std::optional<sv::Slot> Led;
+	double LedFor = 0.0;
+	double Looks = 0.0;
+	double LooksUp = 0.0;
+	/// What the camera has yet to make up after the body has set off or stopped.
+	FSvTrail Trail;
 	/// Where the figure is drawn facing, a little behind where the rule has it.
 	double Facing = 0.0;
+	double FacingSpeed = 0.0;
 	double Arm = 0.0;
 	double Fov = 0.0;
 	bool bMouseHeld = false;

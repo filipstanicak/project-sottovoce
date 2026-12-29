@@ -31,6 +31,8 @@ double period_for(double distance, const CompassTuning& t) {
 	return t.pulse_min + (t.pulse_max - t.pulse_min) * std::pow(normalised, 1.0 / std::max(t.pulse_exp, 0.001));
 }
 
+double arc_halfwidth_for(double distance, const CompassTuning& t) { return deg_to_rad(cone_halfwidth_for(distance, t)); }
+
 double cone_halfwidth_for(double distance, const CompassTuning& t) {
 	if (distance <= 0.0) return 180.0;
 	return clamp(180.0 * std::pow(t.cone_full_radius / distance, falloff(t)), t.cone_halfwidth, 180.0);

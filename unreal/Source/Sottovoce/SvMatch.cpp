@@ -17,6 +17,7 @@
 #include "SvSpace.h"
 #include "UObject/UObjectIterator.h"
 #include "sv/figure.h"
+#include "sv/follow.h"
 #include "sv/ticks.h"
 #include "sv/vetraio.gen.h"
 
@@ -234,6 +235,7 @@ void ASvMatch::TickOnce(ASvPawn& Pawn)
 	You.speed = FMath::Sqrt(FMath::Square(double(Body.velocity.x)) + FMath::Square(double(Body.velocity.z)));
 	You.state = Body.state;
 	You.grounded = Body.grounded;
+	You.hands_on = sv::follow::hands_on(Pawn.LastCommand());
 	You.kill = bKill;
 	You.stun = bStun;
 #if !UE_BUILD_SHIPPING
@@ -278,6 +280,7 @@ void ASvMatch::Told(ASvPawn& Pawn, const sv::Player& You, bool bWasDead)
 		How.Seconds = 0.3 - double(Now->age() - Body.since) / Rules.net.server_tick;
 	}
 	Pawn.Hold(How);
+	Pawn.Lead(Now->led());
 	Pawn.Wear(Folder(Body.face));
 }
 
