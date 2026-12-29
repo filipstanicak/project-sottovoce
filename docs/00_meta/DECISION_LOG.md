@@ -192,6 +192,7 @@ Otherwise a log line is sufficient.
 | [ADR-0031](adr/ADR-0031-a-body-turns-to-where-it-goes.md) | A body turns to where it goes, and moves as fast as its legs — owner decision 24 | Accepted | — | 2026-12-29 |
 | [ADR-0032](adr/ADR-0032-the-reference-prices-the-kill.md) | Every bonus the reference pays, at the reference's price — owner decision 25 | Accepted | — | 2026-12-29 |
 | [ADR-0033](adr/ADR-0033-a-match-on-one-machine.md) | A match on one machine, with the reference's menus and HUD — owner decision 25 | Accepted | — | 2026-12-29 |
+| [ADR-0034](adr/ADR-0034-a-lock-is-a-choice.md) | A lock is the player's own choice, and confirms nothing — owner decision 26 | Accepted | — | 2026-12-29 |
 
 **Three rows were missing from this table until 2026-08-26** — ADR-0012, ADR-0013 and ADR-0014
 existed as files and as §1 log lines while this index stopped at ADR-0011. Nothing was wrong
