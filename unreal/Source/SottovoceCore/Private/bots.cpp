@@ -8,35 +8,60 @@
 namespace sv {
 namespace {
 
-/// Seconds between two looks at the Compass, seconds it hesitates before a blow, and the like.
-constexpr double kLooksAgain = 1.6;
-constexpr double kHesitates = 0.9;
-constexpr double kSeesThrough = 7.0;
-constexpr double kTurnsRound = 0.8;
-constexpr double kRunsFor = 5.0;
-constexpr double kHurriesFrom = 34.0;
-constexpr double kSlowsAt = 14.0;
-constexpr double kCloseEnough = 1.3;
-constexpr double kFeelsIt = 0.6;
-constexpr int kFeltOutOfAHundred = 30;
-constexpr int kFaceOutOfAHundred = 4;
+/// Seconds. A thought five times a second is quicker than a hand, and slow enough to be surprised.
+constexpr double kThinks = 0.2;
+constexpr double kStaysLeast = 9.0;
+constexpr double kStaysMost = 24.0;
+/// Metres to a company that is worth walking to, and how near one steps up to it.
+constexpr float kWorthTheWay = 45.0f;
+constexpr float kAlreadyThere = 4.0f;
+/// Whoever is behind their company steps out this much for every metre.
+constexpr double kStepsOut = 1.4;
+constexpr double kLosesThem = 1.2;
+/// Between two looks a company has not gone further than this.
+constexpr float kTheSame = 3.5f;
+constexpr double kLooksAgain = 1.0;
+constexpr double kLastMinutes = 0.5;
 
 }  // namespace
 
-void StandIn::go(Vec3 to, double pace) {
-	me_.wants = pace;
-	me_.feet.go(round_.streets_.way(me_.body.at, to));
+int StandIn::ticks(double seconds) const { return net_ticks(seconds, round_.tuning_); }
+
+/// With the end in sight nobody waits as long.
+double StandIn::patience() const { return mind_.is.patience * (round_.phase_ == Phase::Final ? kLastMinutes : 1.0); }
+
+double StandIn::off(const Figure& one) const {
+	return std::abs(compass::angle_between(me_.body.yaw, compass::bearing_to(me_.body.at, one.at)));
+}
+
+bool StandIn::sees(const Figure& one) const {
+	return compass::distance_to(me_.body.at, one.at) <= round_.tuning_.contract.pursuit_sight_range && round_.sees(me_.body.at, one.at);
+}
+
+/// What the Compass glows for, if it is the contract.
+bool StandIn::in_view(const Figure& one) const {
+	return off(one) <= deg_to_rad(round_.tuning_.contract.pursuit_sight_cone) * 0.5 && sees(one);
+}
+
+/// False when there is no way there.
+bool StandIn::go(Vec3 to, double pace, const Shun* shun) {
+	mind_.wants = pace;
+	mind_.guest = {};
+	std::vector<Vec3> way = round_.streets_.way(me_.body.at, to, shun);
+	const bool any = !way.empty();
+	mind_.feet.go(std::move(way));
+	return any;
 }
 
 void StandIn::step(double dt) {
 	Figure& body = me_.body;
 	if (body.doing == Doing::Moves) {
-		tricks();
-		if (!looks_round() && !escapes()) {
-			if (round_.living(me_.contract)) hunt();
-			else wander();
-		}
-		me_.feet.step(body, me_.wants, dt, round_.tuning_.movement);
+		if ((round_.clock_ + body.id) % ticks(kThinks) == 0) think();
+		const Vec3 before = body.at;
+		if (body.doing == Doing::Moves) walk(dt);
+		body.at = round_.streets_.step(before, body.at);
+	} else {
+		mind_.guest = {};
 	}
 	me_.heat.speed = body.pace;
 	const MovementTuning& m = round_.tuning_.movement;
@@ -44,95 +69,83 @@ void StandIn::step(double dt) {
 		: body.pace > (m.stroll + m.run) * 0.5 ? suspicion::Gait::Run : suspicion::Gait::Calm;
 }
 
-void StandIn::strike_back(int hunter) {
-	me_.body.yaw = compass::bearing_to(me_.body.at, round_.player(hunter).body.at);
-	round_.press_stun(me_.body.id);
+void StandIn::walk(double dt) {
+	const MovementTuning& m = round_.tuning_.movement;
+	if (!round_.crowd_.keeps(mind_.guest, round_.age_)) mind_.guest = {};
+	if (!mind_.guest.any()) return mind_.feet.step(me_.body, mind_.wants, dt, m);
+	const std::optional<Slot> slot = round_.crowd_.slot_of(mind_.guest);
+	// They have stopped to talk: one stands with them.
+	if (!slot) return carry(me_.body, me_.body.at, 0.0, dt, m);
+	const double behind = (slot->at - me_.body.at).length();
+	if (behind > kLosesThem && !round_.streets_.straight(me_.body.at, slot->at)) {
+		mind_.guest = {};
+		return;
+	}
+	carry(me_.body, slot->at, std::min(double(slot->velocity.length()) + behind * kStepsOut, m.stroll), dt, m);
 }
 
-/// Smoke for a hunter who has shown himself close by, another face now and then on the way.
-bool StandIn::tricks() {
-	const int now = round_.clock_;
-	const int hunter = round_.hunter_of(me_.body.id);
-	const bool close = me_.warned_until > now && round_.living(hunter)
-		&& compass::distance_to(me_.body.at, round_.player(hunter).body.at) < round_.tuning_.cinderfall.radius * 0.7;
-	if (close && !me_.dares) round_.press_trick(me_.body.id, Trick::Cinderfall);
-	const bool idles = now % net_ticks(kLooksAgain, round_.tuning_) == me_.body.id;
-	if (idles && round_.rng_.range(1, 100) <= kFaceOutOfAHundred) round_.press_trick(me_.body.id, Trick::SecondFace);
-	return close;
+void StandIn::think() {
+	watch();
+	if (fears()) return;
+	if (round_.living(me_.contract)) hunt();
+	else stroll();
 }
 
-/// Even a patient hunter stands beside one in the end. Now and then somebody feels it.
-bool StandIn::looks_round() {
-	const int hunter = round_.hunter_of(me_.body.id);
-	const bool beside = round_.living(hunter) && round_.free(hunter)
-		&& compass::distance_to(me_.body.at, round_.player(hunter).body.at) < stun::reach(round_.tuning_.combat) * 0.9;
-	if (!beside) {
-		me_.beside_since = round_.clock_;
-		me_.looks_round = false;
+/// Takes a place in the company one stands among. With `towards` only if it walks that way.
+bool StandIn::walks_along(const Vec3* towards) {
+	const auto leads_there = [&](const Guest& guest) {
+		const std::optional<Slot> slot = round_.crowd_.slot_of(guest);
+		if (towards == nullptr) return true;
+		if (!slot || slot->velocity.length() < 0.5f) return false;
+		const Vec3 way = {towards->x - me_.body.at.x, 0.0f, towards->z - me_.body.at.z};
+		return way.normalized().dot(slot->velocity.normalized()) > 0.6f;
+	};
+	if (mind_.guest.any() && leads_there(mind_.guest)) return true;
+	const Guest found = round_.crowd_.welcome(me_.body.at, round_.age_);
+	if (!found.any() || !leads_there(found)) {
+		if (towards != nullptr) mind_.guest = {};
 		return false;
 	}
-	if (me_.looks_round || round_.clock_ - me_.beside_since < net_ticks(kFeelsIt, round_.tuning_)) return false;
-	me_.looks_round = true;
-	if (round_.rng_.range(1, 100) > kFeltOutOfAHundred) return false;
-	strike_back(hunter);
+	mind_.guest = found;
 	return true;
 }
 
-/// Hunted by somebody careless it turns on them if it dares, and runs if it does not.
-bool StandIn::escapes() {
+/// On to a company within `most` metres and into it. It walks on meanwhile, so one keeps an eye on it
+/// and steps out a little. False when there is none.
+bool StandIn::seeks_company(float most) {
 	const int now = round_.clock_;
-	const int hunter = round_.hunter_of(me_.body.id);
-	if (now < me_.runs_until) return true;
-	if (me_.warned_until <= now || !round_.living(hunter)) return false;
-	const Vec3 there = round_.player(hunter).body.at;
-	const double metres = compass::distance_to(me_.body.at, there);
-	const int since = now - (me_.warned_until - net_ticks(round_.tuning_.compass.warn_duration, round_.tuning_));
-	if (since < net_ticks(kTurnsRound, round_.tuning_)) return false;
-	if (me_.dares && metres < stun::reach(round_.tuning_.combat) * 0.9) {
-		strike_back(hunter);
-		me_.dares = false;
-		return true;
+	if (now < mind_.plans) return true;
+	const Vec3 here = me_.body.at;
+	const Net* best = nullptr;
+	float least = most;
+	const std::vector<Net> nets = round_.crowd_.nets();
+	for (const Net& net : nets) {
+		const bool same = mind_.joins && net.at.distance_to(mind_.company) < kTheSame;
+		const float far = same ? 0.0f : net.at.distance_to(here) + float(round_.rng_.range(0, 8));
+		if (far >= least || (!mind_.joins && net.at.distance_to(here) < kAlreadyThere)) continue;
+		least = far;
+		best = &net;
 	}
-	me_.dares = !me_.dares;
-	Vec3 best = me_.body.at;
-	for (int i = 0; i < 5; ++i) {
-		const Vec3 to = round_.streets_.somewhere(round_.rng_);
-		if (to.distance_to(there) > best.distance_to(there)) best = to;
-	}
-	go(best, round_.tuning_.movement.run);
-	me_.runs_until = now + net_ticks(kRunsFor, round_.tuning_);
+	mind_.joins = best != nullptr;
+	if (best == nullptr) return false;
+	mind_.company = best->at;
+	mind_.plans = now + ticks(kLooksAgain);
+	go(best->at, best->at.distance_to(here) > kAlreadyThere ? round_.tuning_.movement.stroll : round_.tuning_.crowd.npc_speed_stroll);
 	return true;
 }
 
-void StandIn::hunt() {
-	const Tuning& t = round_.tuning_;
+/// Nobody to hunt and nobody to fear: from company to company, as the street does.
+void StandIn::stroll() {
 	const int now = round_.clock_;
-	const Player& prey = round_.player(me_.contract);
-	const double metres = compass::distance_to(me_.body.at, prey.body.at);
-	const bool near_it = metres < kill::reach(t.combat) * 0.85 && round_.sees(me_.body.at, prey.body.at);
-	me_.near_since = near_it ? me_.near_since : now;
-	// Somebody hidden among others is not picked out at once.
-	const double hesitates = prey.heat.blending ? kSeesThrough : kHesitates;
-	if (near_it && now - me_.near_since >= net_ticks(hesitates, t)) {
-		me_.body.yaw = compass::bearing_to(me_.body.at, prey.body.at);
-		if (round_.free(me_.body.id) && round_.lockouts_.protection_remaining(me_.contract, now) == 0) round_.begin(me_.body.id, me_.contract);
+	if (mind_.guest.any() && now < mind_.leaves) return;
+	if (!mind_.guest.any() && now >= mind_.leaves && me_.heat.blending && walks_along(nullptr)) {
+		mind_.joins = false;
+		mind_.leaves = now + round_.rng_.range(ticks(kStaysLeast), ticks(kStaysMost));
 		return;
 	}
-	if (near_it && metres < kCloseEnough) {
-		me_.feet.stop();
-		return;
-	}
-	if (now < me_.thinks) return;
-	me_.thinks = now + net_ticks(kLooksAgain, t);
-	const bool hurries = metres > kHurriesFrom && me_.dares;
-	const double pace = hurries ? t.movement.run : metres > kSlowsAt ? t.movement.stroll : t.movement.blend_walk * 1.15;
-	go(prey.body.at, pace);
-}
-
-void StandIn::wander() {
-	if (!me_.feet.there() || round_.clock_ < me_.thinks) return;
-	me_.thinks = round_.clock_ + net_ticks(4.0, round_.tuning_);
-	go(round_.streets_.somewhere(round_.rng_), round_.tuning_.movement.blend_walk);
+	mind_.guest = {};
+	if (seeks_company(kWorthTheWay) || !mind_.feet.there()) return;
+	go(round_.streets_.somewhere(round_.rng_), round_.tuning_.crowd.npc_speed_stroll);
 }
 
 }  // namespace sv

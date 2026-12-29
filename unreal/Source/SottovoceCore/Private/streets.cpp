@@ -11,6 +11,8 @@ namespace {
 /// Half a body and a hand's breadth.
 constexpr float kElbow = 0.42f;
 constexpr float kDiagonal = 1.4142f;
+/// How many times as long a step seems right beside somebody one shuns.
+constexpr float kDread = 6.0f;
 
 bool room_for_a_body(Solids solids, Vec3 at) {
 	const auto floor = cast_ray(solids, at + Vec3{0.0f, 0.9f, 0.0f}, at - Vec3{0.0f, 0.6f, 0.0f});
@@ -79,6 +81,17 @@ bool Streets::open(Vec3 at) const {
 	return here >= 0 && free_[here] != 0;
 }
 
+Vec3 Streets::step(Vec3 from, Vec3 to) const {
+	// Whoever is outside already may come back in.
+	if (open(to) || !open(from)) return to;
+	const Vec3 along_x = {to.x, to.y, from.z};
+	const Vec3 along_z = {from.x, to.y, to.z};
+	const bool rather_x = std::abs(to.x - from.x) > std::abs(to.z - from.z);
+	const Vec3 first = rather_x ? along_x : along_z;
+	const Vec3 second = rather_x ? along_z : along_x;
+	return open(first) ? first : open(second) ? second : Vec3{from.x, to.y, from.z};
+}
+
 int Streets::nearest_open(Vec3 at) const {
 	int best = -1;
 	float least = std::numeric_limits<float>::max();
@@ -105,7 +118,7 @@ bool Streets::straight(Vec3 from, Vec3 to) const {
 	return true;
 }
 
-std::vector<Vec3> Streets::unwind(const std::vector<int>& came, int from, int to, Vec3 end) const {
+std::vector<Vec3> Streets::unwind(const std::vector<int>& came, int from, int to, Vec3 end, const Shun* shun) const {
 	std::vector<Vec3> back{open(end) ? Vec3{end.x, 0.0f, end.z} : middle(to)};
 	for (int at = to; at != from; at = came[at]) back.push_back(middle(at));
 	std::reverse(back.begin(), back.end());
@@ -114,7 +127,9 @@ std::vector<Vec3> Streets::unwind(const std::vector<int>& came, int from, int to
 	for (std::size_t i = 0; i < back.size();) {
 		// The furthest one that can be walked to without turning.
 		std::size_t next = i;
-		for (std::size_t j = i; j < back.size() && j < i + 40; ++j) {
+		// Straight across is what the way round was found to avoid.
+		const std::size_t most = shun != nullptr && here.distance_to(shun->at) < shun->metres * 1.5f ? 4 : 40;
+		for (std::size_t j = i; j < back.size() && j < i + most; ++j) {
 			if (straight(here, back[j])) next = j;
 		}
 		corners.push_back(back[next]);
@@ -124,7 +139,7 @@ std::vector<Vec3> Streets::unwind(const std::vector<int>& came, int from, int to
 	return corners;
 }
 
-std::vector<Vec3> Streets::way(Vec3 from, Vec3 to) const {
+std::vector<Vec3> Streets::way(Vec3 from, Vec3 to, const Shun* shun) const {
 	const int start = open(from) ? cell(from) : nearest_open(from);
 	const int goal = open(to) ? cell(to) : nearest_open(to);
 	if (start < 0 || goal < 0) return {};
@@ -133,18 +148,22 @@ std::vector<Vec3> Streets::way(Vec3 from, Vec3 to) const {
 	using Row = std::pair<float, int>;
 	std::priority_queue<Row, std::vector<Row>, std::greater<Row>> open_rows;
 	const auto left = [&](int at) { return (middle(at) - middle(goal)).length(); };
+	const auto dread = [&](Vec3 at) {
+		const float far = shun == nullptr ? 1.0f : std::min(at.distance_to(shun->at) / shun->metres, 1.0f);
+		return 1.0f + kDread * (1.0f - far);
+	};
 	cost[start] = 0.0f;
 	open_rows.push({left(start), start});
 	while (!open_rows.empty()) {
 		const int at = open_rows.top().second;
 		open_rows.pop();
-		if (at == goal) return unwind(came, start, goal, to);
+		if (at == goal) return unwind(came, start, goal, to, shun);
 		for (const Step& step : kSteps) {
 			const Vec3 here = middle(at);
 			const int next = cell(here + Vec3{float(step.by_x), 0.0f, float(step.by_z)});
 			// No cutting of corners: both neighbours of a diagonal must be free as well.
 			if (next < 0 || !free_[next] || !open(here + Vec3{float(step.by_x), 0.0f, 0.0f}) || !open(here + Vec3{0.0f, 0.0f, float(step.by_z)})) continue;
-			const float much = cost[at] + step.far;
+			const float much = cost[at] + step.far * dread(here);
 			if (much >= cost[next]) continue;
 			cost[next] = much;
 			came[next] = at;

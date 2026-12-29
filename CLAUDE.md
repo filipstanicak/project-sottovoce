@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-29 — in Unreal the stand-ins know what a player knows (ADR-0035).** `sv::Mind`: they hunt by Compass,
+  glow and face, can take the wrong one, fear runners and hide in companies. Hidden one dies 2.4 times a match,
+  running 6.2. Nobody walks through a wall or a tree any more. They stay on the ground.
 - **2026-12-29 — in Unreal one locks onto somebody, and nobody stops dead (ADR-0034).** `R` or middle mouse:
   pressed it takes, held it aims; kill and stun then go to that figure or to nobody. *Identified* is gone, as in
   the reference. `FSvHeft` draws a body 0.11 s after its rule: no rule changed, but the look now trails it.
@@ -467,6 +470,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 24 | Clean animation at the reference's speed | **Settled 2026-12-29**, ADR-0031, Unreal only. Open: are kill and stun judged from the look or from the body | the look, as the reference |
 | 25 | Scoring, HUD and menus as the reference | **Settled 2026-12-29**, ADR-0032, ADR-0033, Unreal only. Open: its ten-minute match with six to eight players against our eight minutes with four to six | after the first human playtest |
 | 26 | A lock instead of *Identified* | **Settled 2026-12-29**, ADR-0034, Unreal only. Open: braking slower in the rules too (`TUN-SPEED-DECEL` 24) | no: slow must stay always available (ADR-0012) |
+| 27 | Bots with believable ways | **Settled 2026-12-29**, ADR-0035, Unreal only. Open: roofs and climbing for them | after the first human playtest |
 | 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.

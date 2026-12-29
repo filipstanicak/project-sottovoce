@@ -98,6 +98,7 @@ bool goes_where_they_go() {
 		good &= joins(w, true, true);
 		int led = 0;
 		int hidden = 0;
+		int lost = 0;
 		double far = 0.0;
 		for (int i = 0; i < 240; ++i) {
 			const Vec3 from = w.pawn.position;
@@ -106,7 +107,9 @@ bool goes_where_they_go() {
 			far += w.pawn.position.distance_to(from);
 			++led;
 			hidden += w.hidden() ? 1 : 0;
-			if (led > 60) good &= check(w.round.led()->at.distance_to(w.pawn.position) < 0.8f, "falls out of its place");
+			// Round a corner they draw in, and whoever is outside has a second and a half to catch up.
+			lost = w.round.led()->at.distance_to(w.pawn.position) < 0.8f ? 0 : lost + 1;
+			if (led > 60) good &= check(lost < 45, "falls out of its place");
 		}
 		if (led < 90) continue;
 		++walks;

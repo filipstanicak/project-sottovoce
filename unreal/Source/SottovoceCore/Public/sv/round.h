@@ -13,6 +13,7 @@
 #include "sv/contract_cycle.h"
 #include "sv/crowd.h"
 #include "sv/match_clock.h"
+#include "sv/mind.h"
 #include "sv/pawn.h"
 #include "sv/pursuit.h"
 #include "sv/score.h"
@@ -84,15 +85,8 @@ struct Player {
 	/// One's own face while another is worn, and until when.
 	int own_face = -1;
 	int worn_until = 0;
-	/// A stand-in's own mind: bots.h.
-	Feet feet;
-	double wants = 0.0;
-	int thinks = 0;
-	int near_since = 0;
-	int runs_until = 0;
-	bool dares = false;
-	int beside_since = 0;
-	bool looks_round = false;
+	/// Of whoever has no hands on the controls: bots.h.
+	Mind mind;
 };
 
 class SV_API Round {

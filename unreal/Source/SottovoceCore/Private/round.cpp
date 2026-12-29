@@ -45,7 +45,7 @@ Round::Round(const Streets& streets, Solids solids, std::vector<Vec3> spawns, co
 		p.body.player = true;
 		p.body.face = id == kYou ? your_face : (your_face + id - 1) % kPersonas;
 		p.body.at = spawns_[std::size_t(first + id - 1) % spawns_.size()];
-		p.dares = rng_.range(0, 1) == 1;
+		p.mind.is = {rng_.range(0, 100) / 100.0, rng_.range(0, 100) / 100.0, rng_.range(35, 100) / 100.0};
 		players_.push_back(p);
 		ids.push_back(id);
 	}
@@ -82,9 +82,8 @@ void Round::tick(const Local& you) {
 	if (!plays_itself) follow(you);
 	crowd_.step(age_, dt);
 	keep_apart();
-	std::vector<Vec3> eyes_open;
-	for (const Player& p : players_) eyes_open.push_back(p.body.at);
-	crowd_.bury(age_, eyes_open);
+	// Nobody minds a stand-in seeing it: only whoever sits at a screen would see a body vanish.
+	crowd_.bury(age_, {at(kYou).body.at});
 	if (phase_ != Phase::Active && phase_ != Phase::Final) return;
 	++clock_;
 	for (Player& p : players_) {
@@ -260,7 +259,6 @@ void Round::follow_the_ring() {
 		if (p.contract == kNobody) pursuit_.close(me);
 		if (p.contract != kNobody || now == kNobody || clock_ < p.contract_due) continue;
 		p.contract = now;
-		p.near_since = 0;
 		windows_.break_focus(me);
 		windows_.begin_hunt(me, clock_);
 		say(Happened::NewContract, me, now);
@@ -288,7 +286,9 @@ void Round::come_back() {
 		take_off(p);
 		p.casts = -1;
 		p.tier = suspicion::Tier::Anonymous;
-		p.feet.stop();
+		const Character stays = p.mind.is;
+		p.mind = {};
+		p.mind.is = stays;
 		p.contract_due = clock_ + net_ticks(tuning_.contract.reassign_delay, tuning_);
 		lockouts_.protect(p.body.id, clock_ + net_ticks(tuning_.contract.respawn_invuln, tuning_));
 		ring_.insert(p.body.id, killer);

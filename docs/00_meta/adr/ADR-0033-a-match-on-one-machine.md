@@ -59,7 +59,8 @@ that none of the three needs.
 - Second Face makes *Masked* a bonus that can be earned.
 
 ### Negative — stated honestly
-- **The stand-ins are no measure of balance.** They know where their contract is and choose to be patient.
+- **The stand-ins are no measure of balance.** *(Until ADR-0035 they knew where their
+  contract was. Now they know what a player knows, and are still no measure.)*
 - The kill and the stun are judged from where the camera looks and not from the body: owner decision 24.
 - Carts, stalls and pots stop the player's body in the engine only: the core's solids do not hold them, so a
   server would not know them.
