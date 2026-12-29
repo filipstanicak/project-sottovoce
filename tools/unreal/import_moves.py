@@ -9,7 +9,7 @@ import unreal
 
 FROM = os.environ["SV_MOVES"]
 # WallRun before Run: a clip is known by how its name ends.
-CLIPS = ("Idle", "Walk", "Stroll", "Kill", "Stun", "Fall", "Rise", "Die", "Stagger", "SitDown", "StandUp",
+CLIPS = ("Idle", "Walk", "Stroll", "Kill", "Stun", "Fall", "Rise", "Die", "Stagger", "Cough", "SitDown", "StandUp",
          "Talk", "Work", "Sit", "WallRun", "Run", "Sprint", "Climb", "TopOut", "Vault", "Air", "Land", "Hang", "LeapUp", "Plunge", "Roll", "LeapLeft", "LeapRight")
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()

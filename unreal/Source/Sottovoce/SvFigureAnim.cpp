@@ -20,7 +20,7 @@ namespace
 		Kill, Stun, Die, Fall, Rise, Talk, Cough, Roll };
 	const TCHAR* const Names[] = {TEXT("Idle"), TEXT("Walk"), TEXT("Stroll"), TEXT("Run"), TEXT("Sprint"), TEXT("Climb"),
 		TEXT("TopOut"), TEXT("Vault"), TEXT("Air"), TEXT("Land"), TEXT("Hang"), TEXT("LeapUp"), TEXT("LeapLeft"), TEXT("LeapRight"),
-		TEXT("WallRun"), TEXT("Plunge"), TEXT("Kill"), TEXT("Stun"), TEXT("Die"), TEXT("Fall"), TEXT("Rise"), TEXT("Talk"), TEXT("Stagger"), TEXT("Roll")};
+		TEXT("WallRun"), TEXT("Plunge"), TEXT("Kill"), TEXT("Stun"), TEXT("Die"), TEXT("Fall"), TEXT("Rise"), TEXT("Talk"), TEXT("Cough"), TEXT("Roll")};
 	static_assert(UE_ARRAY_COUNT(Names) == USvFigureAnim::ClipCount);
 
 	/// The paces the gaits were made at, by the metre a second (tools/blender: motion.py, moves.py),
