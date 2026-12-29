@@ -25,12 +25,14 @@ constexpr double kReactsLeast = 0.35;
 constexpr double kReactsMost = 1.1;
 constexpr double kFlees = 1.6;
 constexpr double kLiesLow = 6.0;
+constexpr double kBelievesIt = 4.0;
 constexpr float kFarEnough = 28.0f;
 
 }  // namespace
 
-void StandIn::alarm(Vec3 from) {
-	mind_.danger = from;
+void StandIn::alarm(const Figure& by) {
+	mind_.danger = by.at;
+	mind_.feared = by.id;
 	if (mind_.reacts > round_.clock_ || round_.clock_ < mind_.flees_until) return;
 	mind_.reacts = round_.clock_ + ticks(kReactsMost - (kReactsMost - kReactsLeast) * mind_.is.eye);
 	mind_.warned = mind_.reacts;
@@ -54,7 +56,7 @@ void StandIn::watch() {
 		const bool behind = off(one) > 1.9;
 		if ((behind && !chance(0.25 + 0.4 * mind_.is.eye)) || !round_.sees(me_.body.at, one.at)) return;
 		// Nobody of the street runs at anybody.
-		if (one.pace > runs && closer && at_me < kStraightAt && chance(0.3 + 0.7 * mind_.is.eye)) alarm(one.at);
+		if (one.pace > runs && closer && at_me < kStraightAt && chance(0.3 + 0.7 * mind_.is.eye)) alarm(one);
 		if (metres > kNotices || now - who.near_since > ticks(kUsedToThem)) who.unease = 0.0;
 		else if (closer && at_me < kStraightAt) who.unease += kGrowsUneasy * (0.5 + mind_.is.eye) * (one.pace > street ? 1.0 : kOneOfTheStreet);
 		else who.unease = std::max(who.unease - kGrowsUneasy * 0.4, 0.0);
@@ -63,7 +65,7 @@ void StandIn::watch() {
 	for (const Figure& one : round_.crowd_.people()) look(one);
 	const int hunter = round_.hunter_of(me_.body.id);
 	// The warning says from where (ADR-0013), and is no secret to whoever gets it.
-	if (me_.warned_until > now && round_.living(hunter)) alarm(round_.player(hunter).body.at);
+	if (me_.warned_until > now && round_.living(hunter)) alarm(round_.player(hunter).body);
 }
 
 /// Aims at whoever it is: a wrong one costs what a wrong one costs.
@@ -100,14 +102,18 @@ Vec3 StandIn::refuge() const {
 	return best;
 }
 
+bool StandIn::told() const { return me_.warned_until > round_.clock_ - ticks(kBelievesIt); }
+
 /// Runs while they can see it and walks once they cannot: whoever still runs then is found again.
-bool StandIn::flee(const Figure* hunter) {
+bool StandIn::flee(const Figure* feared) {
 	const Tuning& t = round_.tuning_;
 	const int now = round_.clock_;
 	const double metres = compass::distance_to(me_.body.at, mind_.danger);
-	const bool seen = hunter != nullptr && sees(*hunter);
-	if (seen) mind_.danger = hunter->at;
-	if (seen && metres < 20.0) mind_.flees_until = now + ticks(kFlees);
+	const bool seen = feared != nullptr && sees(*feared);
+	if (seen) mind_.danger = feared->at;
+	// A stranger who has run by, or has stopped, was nobody.
+	const bool still = told() || (feared != nullptr && feared->pace > t.movement.stroll * 1.15 && metres < kRunnerIsSeen * 0.5);
+	if (seen && still && metres < 20.0) mind_.flees_until = now + ticks(kFlees);
 	if (now >= mind_.flees_until) return false;
 	mind_.hides_until = now + ticks(kLiesLow + 6.0 * patience());
 	const double pace = metres < 9.0 || mind_.is.nerve < 0.3 ? t.movement.sprint : t.movement.run;
@@ -126,9 +132,8 @@ bool StandIn::fears() {
 	const Tuning& t = round_.tuning_;
 	const int now = round_.clock_;
 	const int me = me_.body.id;
-	const int hunter = round_.hunter_of(me);
-	const bool there = round_.free(hunter);
-	const Figure* const he = there ? &round_.player(hunter).body : nullptr;
+	const Figure* they = round_.somebody(mind_.feared);
+	if (they != nullptr && they->doing != Doing::Moves) they = nullptr;
 	const double metres = compass::distance_to(me_.body.at, mind_.danger);
 	for (const auto& [who, one] : mind_.strangers) {
 		if (one.unease < kHadEnough || one.metres > stun::reach(t.combat) * 0.85) continue;
@@ -138,20 +143,20 @@ bool StandIn::fears() {
 	}
 	if (now < mind_.flees_until) {
 		if (metres < t.cinderfall.radius * 0.7) round_.press_trick(me, Trick::Cinderfall);
-		return flee(he);
+		return flee(they);
 	}
 	if (mind_.warned > 0 && now >= mind_.warned) {
 		mind_.warned = 0;
-		const bool reaches = he != nullptr && sees(*he) && compass::distance_to(me_.body.at, he->at) < stun::reach(t.combat) * 0.9;
-		if (reaches && now >= me_.next_press && chance(0.25 + 0.7 * mind_.is.nerve)) {
-			strike_back(hunter);
+		const bool reaches = they != nullptr && sees(*they) && compass::distance_to(me_.body.at, they->at) < stun::reach(t.combat) * 0.9;
+		if (reaches && now >= me_.next_press && chance(told() ? 0.25 + 0.7 * mind_.is.nerve : 0.25 * mind_.is.nerve)) {
+			strike_back(mind_.feared);
 			return true;
 		}
 		// Hidden and not yet found: whoever runs now has told them who it is.
 		if (me_.heat.blending && metres > 5.0 && chance(patience())) return false;
 		mind_.flees_until = now + ticks(kFlees);
 		mind_.plans = 0;
-		return flee(he);
+		return flee(they);
 	}
 	if (now >= mind_.hides_until) return false;
 	if (mind_.is.patience > 0.4 && chance(0.05)) round_.press_trick(me, Trick::SecondFace);

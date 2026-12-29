@@ -46,6 +46,8 @@ struct Mind {
 	/// THE FEAR. Who has come close, how close and how suspiciously.
 	struct Stranger { double metres = 0.0; double unease = 0.0; int near_since = 0; int seen = 0; };
 	std::map<int, Stranger> strangers;
+	/// Whom they fear, which need not be who hunts them.
+	int feared = 0;
 	Vec3 danger;
 	int warned = 0;
 	int reacts = 0;

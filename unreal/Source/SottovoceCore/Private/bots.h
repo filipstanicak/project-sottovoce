@@ -45,8 +45,10 @@ private:
 	bool fears();
 	void watch();
 	void strike_back(int who);
-	void alarm(Vec3 from);
-	bool flee(const Figure* hunter);
+	void alarm(const Figure& by);
+	/// Whether the game itself has just told them of a hunter, and not only their own nerves.
+	bool told() const;
+	bool flee(const Figure* feared);
 	Vec3 refuge() const;
 
 	Round& round_;

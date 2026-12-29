@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <future>
+#include <map>
 
 #include "cases.h"
 #include "sv/round.h"
@@ -242,6 +243,32 @@ bool they_keep_to_the_streets() {
 	return good & check(!alike, "two of them have one character");
 }
 
+/// Whoever is startled by a stranger does not learn from it who hunts them: what they run from is
+/// where the one they fear was seen, and nobody else.
+bool they_fear_whom_they_saw() {
+	bool good = true;
+	int fled = 0;
+	for (std::uint64_t seed = 41; seed <= 43; ++seed) {
+		Round round = match(seed);
+		round.plays_itself = true;
+		std::map<int, Vec3> before;
+		for (int i = 0; i < 6000; ++i) {
+			round.tick({});
+			for (const sv::Player& p : round.players()) {
+				const Vec3 was = before[p.body.id];
+				before[p.body.id] = p.mind.danger;
+				if (p.mind.danger.distance_to(was) < 0.01f || p.mind.feared == sv::kNobody || p.mind.flees_until <= round.now()) continue;
+				float off = sv::kInf;
+				for (const sv::Player& o : round.players()) if (o.body.id == p.mind.feared) off = o.body.at.distance_to(p.mind.danger);
+				for (const sv::Figure& o : round.people()) if (o.id == p.mind.feared) off = o.at.distance_to(p.mind.danger);
+				++fled;
+				good &= off < 0.6f;
+			}
+		}
+	}
+	return check(good, "they run from somebody they were never told of") & check(fled > 50, "hardly anybody ever fled");
+}
+
 float nearest(const std::vector<Vec3>& way, Vec3 from, Vec3 to) {
 	float least = sv::kInf;
 	for (const Vec3& corner : way) {
@@ -279,6 +306,7 @@ bool stand_ins_play_fair() {
 	bool good = a_way_leads_round_somebody();
 	good &= a_runner_startles_them();
 	good &= they_keep_to_the_streets();
+	good &= they_fear_whom_they_saw();
 	good &= hiding_beats_running();
 	return good & walking_up_beats_running_up();
 }

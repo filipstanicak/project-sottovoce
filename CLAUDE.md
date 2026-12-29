@@ -292,8 +292,8 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 ### Recent, newest first
 
 - **2026-12-29 — in Unreal the stand-ins know what a player knows (ADR-0035).** `sv::Mind`: they hunt by Compass,
-  glow and face, can take the wrong one, fear runners and hide in companies. Hidden one dies 2.4 times a match,
-  running 6.2. Nobody walks through a wall or a tree any more. They stay on the ground.
+  glow and face, can take the wrong one, fear runners and hide in companies. Hidden one dies 2.2 times a match,
+  running 5.0. Nobody walks through a wall or a tree any more. They stay on the ground.
 - **2026-12-29 — in Unreal one locks onto somebody, and nobody stops dead (ADR-0034).** `R` or middle mouse:
   pressed it takes, held it aims; kill and stun then go to that figure or to nobody. *Identified* is gone, as in
   the reference. `FSvHeft` draws a body 0.11 s after its rule: no rule changed, but the look now trails it.

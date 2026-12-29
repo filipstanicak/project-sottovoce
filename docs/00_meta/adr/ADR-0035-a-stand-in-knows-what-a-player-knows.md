@@ -34,8 +34,8 @@ of design law 4. Measured over 24 matches of six: 43.6 kills a match, none of th
    Somebody among others is made out far worse, and that is asked of everybody alike. It strikes when it is
    sure, or when it is tired of waiting, and then it can be a civilian.
 3. **It fears.** A stranger who runs at it, or who closes in on it for a while, makes it act before any warning
-   does. Then it turns and strikes, or leaves by a way that shuns them, out of their sight, and goes to ground
-   in a company.
+   does. It fears whom it saw, who need not be its hunter. Then it turns and strikes, or leaves by a way that
+   shuns them, out of their sight, and goes to ground in a company.
 4. **It walks as the street walks**: from company to company, and along inside one. It runs when the contract is
    far and it is not yet noticed, when it chases, and when it flees.
 5. **Three traits make each one different**: nerve, patience and eye, drawn once for the match.
@@ -51,9 +51,9 @@ of design law 4. Measured over 24 matches of six: 43.6 kills a match, none of th
 ## Consequences
 
 ### Positive
-- **Patience wins.** Over 24 matches against them somebody who hides dies 2.4 times, alone at a walk 5.1 times,
-  at a run 6.2 times. The same hunter earns 7 285 points at a walk and 3 335 at a run.
-- 17.4 kills a match, 0.6 civilians, 30 s a hunt, 12.8 escapes against 2.0 before.
+- **Patience wins.** Over 24 matches against them somebody who hides dies 2.2 times, alone at a walk 4.9 times,
+  at a run 5.0 times. The same hunter earns 8 469 points at a walk and 3 700 at a run.
+- 20.1 kills a match, 1.0 civilians, 28 s a hunt, 12.2 escapes against 2.0 before.
 - **Nobody stands in a wall any more.** Companies drew their people through corners; stand-ins that walk along
   made it plain. Now everybody goes round (`Streets::step`), and where it is narrow a company draws in.
 - A tree is in the way as far as its kerb, so no way leads through one.
@@ -64,7 +64,7 @@ of design law 4. Measured over 24 matches of six: 43.6 kills a match, none of th
 - **Two things they know better than a player.** Their pace follows the true distance, which a player reads
   off a cone. And once warned, they know their hunter in sight, where a player only gets the direction.
 - They stay on the ground: no roofs, no climbing, no Lunge.
-- They take a civilian in about one kill of thirty. People will do so more often.
+- They take a civilian in about one kill of twenty. People will do so more often.
 
 ### Neutral
 - A body is taken away when the player is far, whether or not a stand-in is near.
@@ -73,8 +73,9 @@ of design law 4. Measured over 24 matches of six: 43.6 kills a match, none of th
 
 - `unreal/Tests/test_bots.cpp`: ways that lead round somebody; a runner startles them and a walker does not;
   they and the street stay out of walls; they go to ground after a flight; hiding beats running, and a crowd
-  hides one from them; they take the wrong one at times; a walking hunter beats a running one.
-- Twelve faults planted one at a time, each found.
+  hides one from them; they take the wrong one at times; they run from whom they
+  saw and not from a hunter they were never told of; a walking hunter beats a running one.
+- Thirteen faults planted one at a time, each found.
 
 ## Revisit trigger
 
