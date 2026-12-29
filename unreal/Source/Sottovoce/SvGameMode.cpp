@@ -4,6 +4,7 @@
 #include "SvDistrict.h"
 #include "SvHud.h"
 #include "SvPawn.h"
+#include "SvStage.h"
 #include "SvWalkProbe.h"
 
 ASvGameMode::ASvGameMode()
@@ -17,6 +18,10 @@ void ASvGameMode::InitGame(const FString& MapName, const FString& Options, FStri
 	Super::InitGame(MapName, Options, ErrorMessage);
 	GetWorld()->SpawnActor<ASvDistrict>();
 #if !UE_BUILD_SHIPPING
+	if (ASvStage::IsAskedFor())
+	{
+		GetWorld()->SpawnActor<ASvStage>();
+	}
 	if (ASvWalkProbe::IsAskedFor())
 	{
 		GetWorld()->SpawnActor<ASvWalkProbe>();

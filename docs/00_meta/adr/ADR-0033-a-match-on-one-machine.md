@@ -61,8 +61,8 @@ that none of the three needs.
 ### Negative — stated honestly
 - **The stand-ins are no measure of balance.** They know where their contract is and choose to be patient.
 - The kill and the stun are judged from where the camera looks and not from the body: owner decision 24.
-- The player's own body is not blocked by carts and stalls: the core's solids do not hold them. The others
-  walk round them.
+- Carts, stalls and pots stop the player's body in the engine only: the core's solids do not hold them, so a
+  server would not know them.
 - A net under a group, the Lunge, sound and a lobby are missing here. Godot has the first two.
 
 ### Neutral

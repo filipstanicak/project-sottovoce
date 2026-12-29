@@ -6,6 +6,9 @@ public class SottovoceCore : ModuleRules
 	public SottovoceCore(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.NoPCHs;
+		// Every file on its own. Joined, two files' private names meet - and only once they are
+		// committed, so whoever wrote them builds and whoever pulls them does not.
+		bUseUnity = false;
 		PrivateDependencyModuleNames.Add("Core");
 		if (Target.LinkType == TargetLinkType.Modular)
 		{

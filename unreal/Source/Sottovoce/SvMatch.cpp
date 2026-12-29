@@ -9,6 +9,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "SvBody.h"
 #include "SvFigure.h"
 #include "SvPawn.h"
@@ -40,8 +41,28 @@ ASvMatch::ASvMatch()
 
 FString ASvMatch::Folder(int32 Face) { return Folders[FMath::Clamp(Face, 0, sv::kFaces - 1)]; }
 
+/// By its own triangles: a tree is as wide as its trunk where a body meets it, and not as its crown.
+void ASvMatch::StandInTheWay(UStaticMeshComponent& Thing)
+{
+	UBodySetup* Setup = Thing.GetStaticMesh()->GetBodySetup();
+	if (Setup == nullptr)
+	{
+		return;
+	}
+	if (Setup->CollisionTraceFlag != CTF_UseComplexAsSimple)
+	{
+		Setup->CollisionTraceFlag = CTF_UseComplexAsSimple;
+		Setup->InvalidatePhysicsData();
+		Setup->CreatePhysicsMeshes();
+	}
+	Thing.SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Thing.SetCollisionResponseToAllChannels(ECR_Ignore);
+	Thing.SetCollisionResponseToChannel(SvThingChannel, ECR_Block);
+	Thing.RecreatePhysicsState();
+}
+
 /// The solid world and, on top of it, what the art has put on the ground: nobody walks through a
-/// cart. Only the ways go round it, because a rule may not depend on the art.
+/// cart. The ways go round it and the player's body is stopped by it; no rule asks for it.
 void ASvMatch::LayStreets()
 {
 	Streets = MakeUnique<sv::Streets>(sv::vetraio::kSolid, 120);
@@ -54,8 +75,11 @@ void ASvMatch::LayStreets()
 		{
 			Streets->block(SvSpace::FromUnreal(Is.Min), SvSpace::FromUnreal(Is.Max));
 			++Things;
+			return true;
 		}
+		return false;
 	};
+	TArray<UStaticMeshComponent*> Solid;
 	for (TObjectIterator<UStaticMeshComponent> It; It; ++It)
 	{
 		if (It->GetWorld() != GetWorld() || It->GetStaticMesh() == nullptr)
@@ -65,15 +89,27 @@ void ASvMatch::LayStreets()
 		const FBox Mesh = It->GetStaticMesh()->GetBoundingBox();
 		if (const UInstancedStaticMeshComponent* Many = Cast<UInstancedStaticMeshComponent>(*It))
 		{
+			bool bAny = false;
 			for (int32 I = 0; I < Many->GetInstanceCount(); ++I)
 			{
 				FTransform Where;
 				Many->GetInstanceTransform(I, Where, true);
-				Block(Mesh.TransformBy(Where));
+				bAny |= Block(Mesh.TransformBy(Where));
+			}
+			if (bAny)
+			{
+				Solid.Add(*It);
 			}
 			continue;
 		}
-		Block(Mesh.TransformBy(It->GetComponentTransform()));
+		if (Block(Mesh.TransformBy(It->GetComponentTransform())))
+		{
+			Solid.Add(*It);
+		}
+	}
+	for (UStaticMeshComponent* Thing : Solid)
+	{
+		StandInTheWay(*Thing);
 	}
 	Streets->open_from(sv::vetraio::kSpawns[0]);
 	UE_LOG(LogTemp, Display, TEXT("SVSTREETS %d things on the ground, %d square metres to walk on"), Things, Streets->count());
