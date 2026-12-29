@@ -434,12 +434,17 @@ rule turns it at once, which is drawn as a turn and not as a jump.
 over the stride each of them measures. Loops are whole frames at 60 a second, or each round begins with a
 jerk. A change of clip is not a blend: the new one plays at once, and the difference to the old pose dies away
 with its own momentum (`FSvEase`). Standing feet are planted in the world, each at its own height, and step
-under the body when it has turned or moved (`FSvFeet`).
+under the body when it has turned or moved (`FSvFeet`). Whoever turns about goes through no standing pose:
+it stands only after 0.09 s of not moving. The stroll is one recorded man halfway to his own mirror image,
+because a loop of somebody who limps limps for ever: his feet lifted 31 cm and 14 cm, and now 25 and 25.
+
+**The eye** turns with the mouse in every drawn frame and never waits for a 60 Hz step. It sets off a moment
+after the body and comes to rest a moment after it (`FSvTrail`); at an even pace nothing is left of that.
 
 | | Speed | Round |
 |---|---|---|
-| Walk | 1.4 m/s | 1.17 s |
-| Stroll | 2.2 m/s | 0.75 s |
+| Walk | 1.4 m/s | 1.05 s |
+| Stroll | 2.2 m/s | 0.87 s |
 | Run | 4.5 m/s | 0.62 s |
 | Sprint | 6.2 m/s | 0.53 s |
 

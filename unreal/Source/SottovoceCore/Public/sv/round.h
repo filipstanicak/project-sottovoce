@@ -32,6 +32,8 @@ struct Local {
 	double speed = 0.0;
 	PawnState state = PawnState::Idle;
 	bool grounded = true;
+	/// Do they walk of their own accord? Whoever is walked along by a company does not.
+	bool hands_on = false;
 	bool kill = false;
 	bool stun = false;
 	/// The two tricks of the kit, by Trick.
@@ -106,6 +108,8 @@ public:
 	const CompassLock& lock() const { return lock_; }
 	const std::vector<Cloud>& clouds() const { return clouds_; }
 	std::vector<Net> nets() const { return crowd_.nets(); }
+	/// Where the company one has joined would have one walk. Nothing once a hand is on the stick.
+	std::optional<Slot> led() const { return crowd_.slot_of(guest_); }
 	/// Is this one of the people somebody is hidden among right now?
 	bool hides(const Figure& civilian, int id) const;
 	/// 0 is ready, 1 just used.
@@ -135,6 +139,7 @@ private:
 	void heat_up(Player& p, double dt);
 	bool close_by(const Figure& civilian, const Player& p) const;
 	void hide(Player& p);
+	void walk_along(const Local& you);
 	void hunt(Player& p);
 	void drain_chases();
 	void press_kill(int killer);
@@ -183,6 +188,9 @@ private:
 	int age_ = 0;
 	int groups_ = 0;
 	int leader_ = kNobody;
+	Guest guest_;
+	/// When a hand was last on the stick.
+	int walked_ = -1000;
 };
 
 }  // namespace sv

@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-29 — in Unreal a company walks you along, and the Compass points (US-0107).** `sv::follow`; only
+  who walked in joins. The ring had been full since it was built: degrees drawn as radians, hence
+  `arc_halfwidth_for`. The stroll no longer limps, the eye turns every frame, turning about never stands.
 - **2026-12-29 — in Unreal one sees where one can hide (#269–#274).** `sv::Crowd::nets` lays the net,
   `USvNets` draws it, the hidden player's own group is greyed. Carts and stalls stop the body, a skirt lies
   down with its wearer. `-SvStage=<folder>` photographs all nine figures through every clip: look there first. The smoke makes them cough, the

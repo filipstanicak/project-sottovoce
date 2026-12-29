@@ -11,7 +11,10 @@ namespace sv::compass {
 SV_API double period_for(double distance, const CompassTuning& t);
 
 /// Half the drawn cone, in degrees. A whole ring at the lock range, narrowing with distance.
+/// In degrees, as the tunables are.
 SV_API double cone_halfwidth_for(double distance, const CompassTuning& t);
+/// The same in radians, which is what a ring is drawn with: taken for each other, it is always full.
+SV_API double arc_halfwidth_for(double distance, const CompassTuning& t);
 
 SV_API double bearing_to(Vec3 from, Vec3 to);
 

@@ -27,7 +27,8 @@ namespace
 	/// which are the paces of the game. All of them begin with the left foot furthest ahead.
 	constexpr double MadeAt[] = {0.0, 1.4, 2.2, 4.5, 6.2};
 	constexpr double Moves = 0.25;           // Below this it stands,
-	constexpr double Stops = 0.15;           // and from walking it stands below this.
+	constexpr double Stops = 0.15;           // and from walking it stands below this,
+	constexpr double StopsAfter = 0.09;      // for so many seconds: whoever turns about does not stand.
 	constexpr double SlowestStep = 0.45;     // Rounds a second: nobody walks in slow motion.
 	constexpr double FeetTogether = 0.20;    // Of a round: where a stride out of standing begins.
 	constexpr double PaceHalf = 0.05;        // Seconds; see SvSpring.
@@ -98,7 +99,8 @@ namespace
 			Land(Doing);
 			const bool bActs = Doing != INDEX_NONE && Clips[Doing] != nullptr;
 			const bool bWalked = Now == Walk;
-			const int32 Next = bActs ? Doing : FMath::Min(Pace, WantedPace) > (bWalked ? Stops : Moves) ? int32(Walk) : int32(Idle);
+			Slow = FMath::Min(Pace, WantedPace) > (bWalked ? Stops : Moves) ? 0.0 : Slow + Dt;
+			const int32 Next = bActs ? Doing : Slow <= (bWalked ? StopsAfter : 0.0) ? int32(Walk) : int32(Idle);
 			bCut = Next != Now;
 			Half = Next == Talk || Now == Talk || Now == Cough ? TalkHalf : bActs || Now >= Climb ? ActHalf : GaitHalf;
 			if (bCut && Next == Walk && Now == Idle)
@@ -327,6 +329,7 @@ namespace
 		double WantedPace = 0.0;
 		double Pace = 0.0;
 		double PaceSpeed = 0.0;
+		double Slow = 1.0;
 		/// The pace whose gait it wears.
 		double Mix = 0.0;
 		double MixSpeed = 0.0;

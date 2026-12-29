@@ -25,21 +25,30 @@ namespace
 	{
 		return double(Hands.IsInputKeyDown(Plus)) - double(Hands.IsInputKeyDown(Minus));
 	}
+
+	bool Scans(const APlayerController& Hands)
+	{
+		return Hands.IsInputKeyDown(EKeys::MiddleMouseButton) || Hands.IsInputKeyDown(EKeys::Gamepad_RightThumbstick);
+	}
 }
 
-void FSvInput::Look(const APlayerController& Hands)
+void FSvInput::Look(const APlayerController& Hands, double Dt, const sv::Tuning& Tuning)
 {
 	float X = 0.0f;
 	float Y = 0.0f;
 	Hands.GetInputMouseDelta(X, Y);
-	Mouse += FVector2D(X, Y);
+	const FVector2D Pad = Stick(Hands, EKeys::Gamepad_RightX, EKeys::Gamepad_RightY, Tuning.movement.stick_deadzone);
+	const FSvSettings& Likes = FSvSettings::Get();
+	const double Scale = (Scans(Hands) ? Tuning.camera.crowdscan_speed : 1.0) * Likes.LookSpeed;
+	const double Up = Likes.bInvertLook ? -Scale : Scale;
+	Yaw = FMath::UnwindRadians(Yaw - (X * MouseSensitivity + Pad.X * PadLookSpeed * Dt) * Scale);
+	Pitch = FMath::Clamp(Pitch + (Y * MouseSensitivity + Pad.Y * PadLookSpeed * Dt) * Up, -UE_DOUBLE_HALF_PI, UE_DOUBLE_HALF_PI);
 }
 
 sv::Command FSvInput::Sample(const APlayerController& Hands, double Dt, const sv::Tuning& Tuning)
 {
 	const double DeadZone = Tuning.movement.stick_deadzone;
 	const FVector2D PadMove = Stick(Hands, EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY, DeadZone);
-	const FVector2D PadLook = Stick(Hands, EKeys::Gamepad_RightX, EKeys::Gamepad_RightY, DeadZone);
 	FVector2D Move = PadMove + FVector2D(Axis(Hands, EKeys::D, EKeys::A), Axis(Hands, EKeys::W, EKeys::S));
 	if (Move.SizeSquared() > 1.0)
 	{
@@ -58,19 +67,11 @@ sv::Command FSvInput::Sample(const APlayerController& Hands, double Dt, const sv
 	Set(sv::buttons::kRun, bSprint || Want != sv::SpeedGate::Want::None);
 	Set(sv::buttons::kSprint, bSprint);
 	Set(sv::buttons::kTraverse, bPadJump || Hands.IsInputKeyDown(EKeys::SpaceBar));
-	Set(sv::buttons::kScan, Hands.IsInputKeyDown(EKeys::MiddleMouseButton) || Hands.IsInputKeyDown(EKeys::Gamepad_RightThumbstick));
+	Set(sv::buttons::kScan, Scans(Hands));
 	const double Tilt = Move.Size();
 	Set(sv::buttons::kSlow, Hands.IsInputKeyDown(EKeys::LeftControl) || Hands.IsInputKeyDown(EKeys::Gamepad_LeftThumbstick)
 		|| (Tilt > 0.0 && Tilt <= Tuning.movement.stick_blendwalk_max));
 
-	const FSvSettings& Likes = FSvSettings::Get();
-	const double Scale = (Command.has(sv::buttons::kScan) ? Tuning.camera.crowdscan_speed : 1.0) * Likes.LookSpeed;
-	const double Up = Likes.bInvertLook ? -Scale : Scale;
-	Yaw -= (Mouse.X * MouseSensitivity + PadLook.X * PadLookSpeed * Dt) * Scale;
-	Pitch += (Mouse.Y * MouseSensitivity + PadLook.Y * PadLookSpeed * Dt) * Up;
-	Pitch = FMath::Clamp(Pitch, -UE_DOUBLE_HALF_PI, UE_DOUBLE_HALF_PI);
-	Yaw = FMath::UnwindRadians(Yaw);
-	Mouse = FVector2D::ZeroVector;
 	Command.look_yaw = Yaw;
 	Command.look_pitch = Pitch;
 	return sv::quantised(Command);

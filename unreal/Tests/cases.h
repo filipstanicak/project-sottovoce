@@ -46,5 +46,6 @@ bool faces_its_own_way();
 bool pays_as_the_reference();
 /// A whole match by stand-ins: test_round.cpp.
 bool plays_a_round();
+bool walks_along();
 
 }  // namespace sv_test

@@ -40,6 +40,7 @@ private:
 	/// Five numbers a step: right, ahead, yaw, pitch, buttons.
 	TArray<double> Asked;
 	TMap<int32, FVector> Stands;
+	TMap<int32, int32> Joins;
 	int32 Next = 0;
 	int32 Pictures = 0;
 	double Seconds = 0.0;

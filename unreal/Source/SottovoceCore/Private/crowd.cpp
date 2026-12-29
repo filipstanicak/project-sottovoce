@@ -29,6 +29,15 @@ constexpr double kLies = 14.0;
 constexpr float kOutOfSight = 26.0f;
 constexpr double kStepsUp = 0.30;
 
+/// Two and two behind the one who leads.
+Vec3 walking_place(const Figure& lead, int index) {
+	const float right = index % 2 == 0 ? -kAbreast : kAbreast;
+	const float back = -kBehind * float(index / 2);
+	const float s = float(std::sin(lead.yaw));
+	const float c = float(std::cos(lead.yaw));
+	return {right * c + back * s, 0.0f, -right * s + back * c};
+}
+
 }  // namespace
 
 double turn_to(double from, double to, double most) {
@@ -112,11 +121,7 @@ Vec3 Crowd::place_of(const Company& company, int index) const {
 		const double turn = company.lead.yaw + kTau * (index + 0.5) / double(company.members.size());
 		place = Vec3{float(std::sin(turn)), 0.0f, float(std::cos(turn))} * float(tuning_.crowd.circle_radius);
 	} else {
-		const float right = index % 2 == 0 ? -kAbreast : kAbreast;
-		const float back = -kBehind * float(index / 2);
-		const float s = float(std::sin(company.lead.yaw));
-		const float c = float(std::cos(company.lead.yaw));
-		place = {right * c + back * s, 0.0f, -right * s + back * c};
+		place = walking_place(company.lead, index);
 	}
 	const Vec3 there = company.lead.at + place;
 	return streets_.open(there) ? there : company.lead.at + place * 0.3f;
@@ -173,6 +178,41 @@ std::vector<Net> Crowd::nets() const {
 		if (radius >= kSmallestNet) all.push_back({middle, radius});
 	}
 	return all;
+}
+
+Guest Crowd::welcome(Vec3 at, int tick) const {
+	Guest best;
+	float nearest = float(tuning_.suspicion.blend_pocket_radius);
+	for (std::size_t i = 0; i < companies_.size(); ++i) {
+		const Company& company = companies_[i];
+		int around = 0;
+		float near = nearest;
+		for (const int member : company.members) {
+			const Figure& one = people_[std::size_t(member)];
+			const float far = one.at.distance_to(at);
+			if (one.doing != Doing::Moves || far > float(tuning_.suspicion.blend_pocket_radius)) continue;
+			++around;
+			near = std::min(near, far);
+		}
+		if (around < tuning_.suspicion.blend_pocket_min_npc || near >= nearest || tick < company.flees_until) continue;
+		nearest = near;
+		const int first = int(company.members.size());
+		const auto away = [&](int index) { return (company.lead.at + walking_place(company.lead, index)).distance_to(at); };
+		best = {int(i), away(first) <= away(first + 1) ? first : first + 1};
+	}
+	return best;
+}
+
+bool Crowd::keeps(const Guest& guest, int tick) const {
+	return guest.any() && tick >= companies_[std::size_t(guest.company)].flees_until;
+}
+
+std::optional<Slot> Crowd::slot_of(const Guest& guest) const {
+	if (!guest.any()) return std::nullopt;
+	const Company& company = companies_[std::size_t(guest.company)];
+	if (company.stands_until > 0) return std::nullopt;
+	const Vec3 way = {float(std::sin(company.lead.yaw)), 0.0f, float(std::cos(company.lead.yaw))};
+	return Slot{place_of(company, guest.index), way * float(company.lead.pace)};
 }
 
 void Crowd::bury(int tick, const std::vector<Vec3>& eyes) {

@@ -38,8 +38,9 @@ depends_on: [GDD-06-UI-AUDIO, TDD-11-UI, BIBLE-ART, ADR-0006]
 ### 1.1 Element placement
 
 **The Unreal build is laid out as the reference is** ([ADR-0033](../00_meta/adr/ADR-0033-a-match-on-one-machine.md)):
-one's own place top left, the contract top right, the tricks bottom left, the news above the Compass. What
-follows is the Godot build.
+one's own place top left, the contract top right, the tricks bottom left, the news above the Compass. Of its
+Compass only the arc that points is bright; a whole bright ring says he is within `TUN-COMPASS-LOCK-RANGE`.
+What follows is the Godot build.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐

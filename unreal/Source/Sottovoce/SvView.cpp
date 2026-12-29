@@ -102,7 +102,7 @@ void FSvReader::ReadHunt(const sv::Round& Round, const ASvMatch& Match, double L
 	const double Shown = -sv::compass::angle_between(Look, sv::compass::shown_bearing(You.body.at, Prey.body.at, You.contract, Round.now(), T));
 	// The rule speaks thirty times a second, the eye asks for sixty.
 	Is.Bearing = bHad ? Is.Bearing + FMath::FindDeltaAngleRadians(Is.Bearing, Shown) * 0.35 : Shown;
-	const double Half = sv::compass::cone_halfwidth_for(Metres, T.compass);
+	const double Half = sv::compass::arc_halfwidth_for(Metres, T.compass);
 	Is.HalfWidth = bHad ? FMath::Lerp(Is.HalfWidth, Half, 0.2) : Half;
 	Is.Beat = sv::compass::period_for(Metres, T.compass);
 	const double Up = double(Prey.body.at.y) - You.body.at.y;

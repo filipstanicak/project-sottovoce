@@ -60,8 +60,8 @@ measured in two recordings of it: a walking round takes 0.90 to 1.03 s, a runnin
 ### Negative — stated honestly
 - **The kill and stun cones are open.** They read the body's facing, which the mouse no longer sets. No kill
   exists in this build yet. Recommended: judge both from the look, as the reference does.
-- The walk is 1.17 s a round at 1.4 m/s against the reference's 0.9 to 1.0: its walkers go faster. The
-  speed is a tunable the balance rests on, and is left alone.
+- The walk was 1.17 s a round at 1.4 m/s against the reference's 0.9 to 1.0; since 2026-12-29 it is 1.05 by
+  a shorter stride. Its walkers go faster still. The speed is a tunable the balance rests on, and is left alone.
 - The gaits come from a recorded library and from hand-made legs. They are not the reference's own.
 
 ## Compliance
