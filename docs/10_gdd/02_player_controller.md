@@ -50,7 +50,7 @@ depends_on: [DOC-GLOSSARY, TUN-INDEX, GDD-01-VISION]
 | **Blend / interact** | `INPUT-BLEND` | `E` | Press | Enter the highlighted blend action. |
 | **Ability 1** | `INPUT-ABILITY-1` | `Q` | Press | |
 | **Ability 2** | `INPUT-ABILITY-2` | `F` | Press | |
-| **Crowd-scan** | `INPUT-SCAN` | `Middle Mouse` | Hold | `TUN-CAM-CROWDSCAN-SPEED` 0.45×, `TUN-CAM-CROWDSCAN-FOV` 48°. |
+| **Crowd-scan** | `INPUT-SCAN` | `Middle Mouse` | Hold | `TUN-CAM-CROWDSCAN-SPEED` 0.45×, `TUN-CAM-CROWDSCAN-FOV` 48°. *In Unreal also `R`; pressed it locks onto somebody, held and let go it aims (ADR-0034).* |
 | ~~Shoulder swap~~ | `INPUT-SHOULDER` | — | — | **DEPRECATED 2026-08-12.** The camera has no lateral offset to swap; see §4.1. The ID is retained and never reused, and it is bound to nothing. |
 | Scoreboard | `INPUT-SCORE` | `Tab` | Hold | |
 | Menu | `INPUT-MENU` | `Escape` | Press | Also **releases the mouse**. It is captured on launch, and a click takes it back — without capture the cursor stops at the window edge and the camera stops turning with it. |

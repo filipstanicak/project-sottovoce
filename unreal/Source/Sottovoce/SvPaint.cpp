@@ -163,3 +163,16 @@ void FSvPaint::Edges(const FLinearColor& Colour, double Deep)
 	}
 	Mesh(Points, Colours, Corners);
 }
+
+void FSvPaint::Clasp(FVector2D At, const FLinearColor& Colour, bool bShut)
+{
+	const auto Around = [&At](double Size) { return TArray<FVector2D>{At + FVector2D(0.0, -Size), At + FVector2D(Size, 0.0), At + FVector2D(0.0, Size), At + FVector2D(-Size, 0.0)}; };
+	TArray<FVector2D> Edge = Around(19.0);
+	Edge.Add(FVector2D(Edge[0]));
+	if (bShut)
+	{
+		Shape(Around(24.0), SvColour::Deep);
+		Shape(Around(12.0), Colour);
+	}
+	Line(Edge, Colour, 3.0);
+}

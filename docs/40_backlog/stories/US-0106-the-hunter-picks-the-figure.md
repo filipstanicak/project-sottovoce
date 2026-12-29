@@ -58,6 +58,10 @@ that depends on it is built.
 - [ ] GDD-03 §8 and §10, ADR-0010/0013/0015/0021, UI_UX_SPEC, NETWORK_PROTOCOL and the glossary
       say the new rule; the old wording is kept and marked.
 
+**In the Unreal build since 2026-12-29:** the kill of whoever is picked, the civilian that costs the contract,
+the lure, and the lock with both input paths (ADR-0033, ADR-0034), which answers C and F. Nothing is ticked:
+A, B, D, E, G and H are open, and the wire has no selection yet.
+
 ## Test notes
 
 The first test is the property the decision is about: a contract standing among clones of its

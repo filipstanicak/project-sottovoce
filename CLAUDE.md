@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-29 — in Unreal one locks onto somebody, and nobody stops dead (ADR-0034).** `R` or middle mouse:
+  pressed it takes, held it aims; kill and stun then go to that figure or to nobody. *Identified* is gone, as in
+  the reference. `FSvHeft` draws a body 0.11 s after its rule: no rule changed, but the look now trails it.
 - **2026-12-29 — in Unreal a run is built from what is measured on people (`running.py`, ANIMATION_SPEC §12).** The
   old one rocked 29° from side to side and hardly leaned; now 4°, and 15° ahead from the ankle. Walks waddle no more.
 - **2026-12-29 — in Unreal a body has weight.** `FSvSway`: it leans into a start, against a stop and into a
@@ -463,6 +466,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 23 | Jumping at a wall, leaping between holds | **Settled 2026-12-29**, ADR-0030, Unreal only. Open: the two `TUN-TRAVERSE-LEAP-*` values, and what a leap costs in suspicion | charge it as running: it is faster than climbing |
 | 24 | Clean animation at the reference's speed | **Settled 2026-12-29**, ADR-0031, Unreal only. Open: are kill and stun judged from the look or from the body | the look, as the reference |
 | 25 | Scoring, HUD and menus as the reference | **Settled 2026-12-29**, ADR-0032, ADR-0033, Unreal only. Open: its ten-minute match with six to eight players against our eight minutes with four to six | after the first human playtest |
+| 26 | A lock instead of *Identified* | **Settled 2026-12-29**, ADR-0034, Unreal only. Open: braking slower in the rules too (`TUN-SPEED-DECEL` 24) | no: slow must stay always available (ADR-0012) |
 | 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.

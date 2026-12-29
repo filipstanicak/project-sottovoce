@@ -92,7 +92,7 @@ Debug overlays start hidden; F3 restores them, and their map clears the portrait
 
 **The portrait is still incomplete.** The real client has no persona source yet: players have
 no persona server-side until US-0078's lobby. Unknown uses a featureless bust; a completed lock
-shows a check and the localized word `Identified`. This reports only the received lock fact,
+shows a check and the localized word `Identified`. (Not in Unreal: ADR-0034.) This reports only the received lock fact,
 never a guessed persona. The persona silhouette and name — **from assignment, since
 [ADR-0021](../00_meta/adr/ADR-0021-the-hunter-knows-the-face.md) voided ASM-0030 on 2026-09-22** — remain US-0073's open criterion.
 

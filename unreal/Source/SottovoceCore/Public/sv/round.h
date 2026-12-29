@@ -23,6 +23,9 @@ namespace sv {
 /// The one with hands. The others count on from here.
 inline constexpr int kYou = 1;
 
+/// How one picks somebody out: with a quick press, or aimed at while it was held and then let go.
+enum class Lock { None, Quick, Aimed };
+
 /// What the one with hands did since the last tick.
 struct Local {
 	Vec3 at;
@@ -36,6 +39,10 @@ struct Local {
 	bool hands_on = false;
 	bool kill = false;
 	bool stun = false;
+	Lock lock = Lock::None;
+	/// From where and which way the screen looks. Only an aimed lock asks for it.
+	Vec3 eye;
+	Vec3 gaze = {0.0f, 0.0f, 1.0f};
 	/// The two tricks of the kit, by Trick.
 	bool trick[2] = {};
 };
@@ -67,6 +74,9 @@ struct Player {
 	bool airborne = false;
 	bool sees_contract = false;
 	int next_press = 0;
+	/// Whom they have picked out, and when they last saw them.
+	int locked = kNobody;
+	int locked_seen = 0;
 	/// When each trick may be used again, the one in hand and when it is thrown.
 	int ready[2] = {};
 	int casts = -1;
@@ -121,6 +131,10 @@ public:
 	int hunter_of(int id) const;
 	/// Whom a press would reach: anybody, because it may not say who is who (ADR-0025).
 	int in_reach_of(int id) const;
+	/// The one picked out if a blow reaches them; whoever is nearest if nobody is picked out.
+	int strikes_at(int id) const;
+	/// Whom a lock would take now.
+	int in_view_of(int id, const Local& you, bool aimed) const;
 	bool stun_ready(int id) const;
 	/// Empty while everything holds together.
 	std::string fault() const;
@@ -142,6 +156,10 @@ private:
 	void walk_along(const Local& you);
 	void hunt(Player& p);
 	void drain_chases();
+	bool can_reach(int id, const Figure& one) const;
+	const Figure* somebody(int id) const;
+	void press_lock(int who, const Local& you);
+	void keep_lock(Player& p);
 	void press_kill(int killer);
 	void press_stun(int stunner);
 	void begin(int killer, int victim);

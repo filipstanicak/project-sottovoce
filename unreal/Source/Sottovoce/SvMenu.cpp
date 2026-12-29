@@ -196,7 +196,8 @@ int32 SSvMenu::ItemAt(const FGeometry& Geometry, const FPointerEvent& Event) con
 
 FReply SSvMenu::OnMouseMove(const FGeometry& Geometry, const FPointerEvent& Event)
 {
-	const int32 On = ItemAt(Geometry, Event);
+	// Slate tells of a mouse that lies still as well, and that must not take the choice from the keys.
+	const int32 On = Event.GetCursorDelta().IsNearlyZero() ? INDEX_NONE : ItemAt(Geometry, Event);
 	if (On != INDEX_NONE && On != At)
 	{
 		At = On;

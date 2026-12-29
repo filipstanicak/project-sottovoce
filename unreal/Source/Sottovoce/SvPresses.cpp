@@ -8,7 +8,7 @@ namespace SvPresses
 	/// Made when first asked for: the engine's keys are not there before it is.
 	struct FTable
 	{
-		const FPress Rows[47] = {
+		const FPress Rows[49] = {
 			{TEXT("main menu"), EKeys::Down},
 			{TEXT("on the figures"), EKeys::Enter},
 			{TEXT("the figures"), EKeys::Down},
@@ -47,7 +47,9 @@ namespace SvPresses
 			{TEXT("tab: the standings"), EKeys::Tab, IE_Released},
 			{TEXT("tab let go"), EKeys::Q},
 			{TEXT("Q: smoke"), EKeys::F},
-			{TEXT("F: another face"), EKeys::LeftMouseButton},
+			{TEXT("F: another face"), EKeys::R},
+			{TEXT("R: aims"), EKeys::R, IE_Released},
+			{TEXT("R let go: locks onto somebody or nobody"), EKeys::LeftMouseButton},
 			{TEXT("a blade at nobody"), EKeys::RightMouseButton},
 			{TEXT("a fist at nobody"), EKeys::Escape},
 			{TEXT("escape: pause, mouse free"), EKeys::MouseX, IE_Axis, 100.0f},

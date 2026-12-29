@@ -148,7 +148,7 @@ void SSvHudView::Contract(FSvPaint& P) const
 		P.Above();
 		P.Plate(X + 10.0, 240.0, 180.0, 4.0, SvColour::Persona(View->Face));
 		P.Text(X + 100.0, 246.0, SvWords::Persona(View->Face), 23.0, SvColour::Paper, ESvAlign::Middle);
-		P.Text(X + 100.0, 276.0, View->bSure ? SvWords::Say(TEXT("ui.contract.identified")) : View->Name, 16.0, View->bSure ? SvColour::Doubt : SvColour::Quiet, ESvAlign::Middle);
+		P.Text(X + 100.0, 276.0, View->Name, 16.0, SvColour::Quiet, ESvAlign::Middle);
 	}
 	else
 	{
@@ -188,10 +188,6 @@ void SSvHudView::Compass(FSvPaint& P) const
 	P.Arc(RingAt, Ring, View->Bearing - Half, View->Bearing + Half, 8.0, SvColour::Faded(Glow, 0.70 + 0.30 * FMath::Exp(-5.0 * Beats)));
 	const FVector2D Wave = Ring * (1.0 + 0.16 * Beats);
 	P.Arc(RingAt, Wave, View->Bearing - Half, View->Bearing + Half, 2.5, SvColour::Faded(Glow, 0.5 * (1.0 - Beats)));
-	if (View->Lock > 0.0 && !View->bSure)
-	{
-		P.Arc(RingAt, Ring * 1.13, 0.0, UE_DOUBLE_TWO_PI * View->Lock, 6.0, SvColour::Paper);
-	}
 	if (View->Above != 0)
 	{
 		const double Y = View->Above > 0 ? RingAt.Y - 104.0 : RingAt.Y + 98.0;
@@ -207,6 +203,15 @@ void SSvHudView::Compass(FSvPaint& P) const
 void SSvHudView::Centre(FSvPaint& P) const
 {
 	P.Plate(958.0, 538.0, 4.0, 4.0, SvColour::Paper);
+	if (View->bAims)
+	{
+		// Four corners to put somebody between.
+		for (const FVector2D Side : {FVector2D(-1.0, -1.0), FVector2D(1.0, -1.0), FVector2D(1.0, 1.0), FVector2D(-1.0, 1.0)})
+		{
+			const FVector2D At = FVector2D(960.0, 540.0) + Side * 30.0;
+			P.Line({At - FVector2D(Side.X * 13.0, 0.0), At, At - FVector2D(0.0, Side.Y * 13.0)}, SvColour::Paper, 2.5);
+		}
+	}
 	if (!View->bInReach)
 	{
 		return;
@@ -371,6 +376,14 @@ void SSvHudView::Marks(FSvPaint& P) const
 			P.Shape(Triangle(Here, 11.0), Colour);
 		}
 	};
-	Mark(View->MarkContract, SvColour::Paper);
+	if (View->MarkAim.IsSet())
+	{
+		P.Clasp(P.FromWindow(View->MarkAim.GetValue()), SvColour::Faded(SvColour::Paper, 0.6), false);
+	}
+	if (View->MarkLock.IsSet())
+	{
+		// Red once a blow would reach them.
+		P.Clasp(P.FromWindow(View->MarkLock.GetValue()), View->bInReach ? SvColour::Alarm : SvColour::Brass, true);
+	}
 	Mark(View->MarkHunter, SvColour::Alarm);
 }

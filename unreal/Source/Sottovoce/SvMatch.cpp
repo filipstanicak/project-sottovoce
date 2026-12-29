@@ -6,7 +6,6 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
-#include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "PhysicsEngine/BodySetup.h"
@@ -27,9 +26,7 @@ namespace
 	constexpr int32 Players = 6;
 	constexpr int32 People = 48;
 	constexpr int32 MostTicksAFrame = 4;
-	constexpr double GroundHalf = 10.0;     // How fast a figure follows a kerb, a second.
 	constexpr double WidestThing = 520.0;   // Centimetres. What is wider is a house or a roof.
-	constexpr double HeadIs = 196.0;        // Centimetres, with a hand's breadth of air.
 	const TCHAR* const Folders[] = {TEXT("vetraio"), TEXT("lucerna"), TEXT("pesatore"), TEXT("cantatrice"),
 		TEXT("porter"), TEXT("fishwife"), TEXT("mendicant"), TEXT("watercarrier"), TEXT("child")};
 	static_assert(UE_ARRAY_COUNT(Folders) == sv::kFaces);
@@ -170,6 +167,8 @@ void ASvMatch::End()
 	Now.Reset();
 	Owed = 0.0;
 	bKill = bStun = false;
+	Lock = sv::Lock::None;
+	Aims = 0.0;
 }
 
 TArray<const sv::Figure*> ASvMatch::Everybody() const
@@ -203,6 +202,18 @@ void ASvMatch::Tick(float DeltaSeconds)
 	bStun |= Player->WasInputKeyJustPressed(EKeys::RightMouseButton) || Player->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top);
 	bTrick[0] |= Player->WasInputKeyJustPressed(EKeys::Q) || Player->WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder);
 	bTrick[1] |= Player->WasInputKeyJustPressed(EKeys::F) || Player->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder);
+	// Pressed and let go it takes whoever is in sight, held it aims.
+	bool bHeld = FSvInput::Marks(*Player);
+#if !UE_BUILD_SHIPPING
+	// A press, a press that lets go, and then a second of aiming, at moments one can count on.
+	const int32 At = FParse::Param(FCommandLine::Get(), TEXT("SvLocks")) ? Now->now() : 0;
+	bHeld |= At == 30 || At == 150 || (At >= 180 && At < 240);
+#endif
+	if (!bHeld && Aims > 0.0)
+	{
+		Lock = Aiming() ? sv::Lock::Aimed : sv::Lock::Quick;
+	}
+	Aims = bHeld ? Aims + DeltaSeconds : 0.0;
 	const double Whole = 1.0 / Rules.net.server_tick;
 	Owed = FMath::Min(Owed + DeltaSeconds, MostTicksAFrame * Whole);
 	while (Owed >= Whole)
@@ -238,6 +249,9 @@ void ASvMatch::TickOnce(ASvPawn& Pawn)
 	You.hands_on = sv::follow::hands_on(Pawn.LastCommand());
 	You.kill = bKill;
 	You.stun = bStun;
+	You.lock = Lock;
+	Lock = sv::Lock::None;
+	LookOut(You);
 #if !UE_BUILD_SHIPPING
 	if (FParse::Param(FCommandLine::Get(), TEXT("SvTricks")))
 	{
@@ -284,110 +298,23 @@ void ASvMatch::Told(ASvPawn& Pawn, const sv::Player& You, bool bWasDead)
 	Pawn.Wear(Folder(Body.face));
 }
 
-ASvMatch::FSeen& ASvMatch::Dress(const sv::Figure& One)
-{
-	if (FSeen* Is = Seen.Find(One.id))
-	{
-		if (Is->Face != One.face)
-		{
-			// Another face is put on or taken off.
-			Is->Face = One.face;
-			Is->Figure->TakeOff();
-			Is->Figure->Wear(Folder(One.face), true);
-		}
-		return *Is;
-	}
-	USvFigure* Figure = NewObject<USvFigure>(this);
-	Figure->SetupAttachment(RootComponent);
-	Figure->RegisterComponent();
-	Figure->Wear(Folder(One.face), true);
-	Figures.Add(Figure);
-	return Seen.Add(One.id, {Figure, One.at.y * 100.0, One.face});
-}
-
-void ASvMatch::Draw(double Part, double DeltaSeconds)
+void ASvMatch::LookOut(sv::Local& You) const
 {
 	FVector Eye;
 	FRotator Turn;
 	GetWorld()->GetFirstPlayerController()->GetPlayerViewPoint(Eye, Turn);
-	for (const sv::Figure* One : Everybody())
-	{
-		DrawOne(*One, Part, DeltaSeconds, Eye);
-	}
-	DrawClouds();
-	Nets->Show(Now->nets(), DeltaSeconds);
-	if (ASvPawn* Pawn = GetWorld()->GetFirstPlayerController()->GetPawn<ASvPawn>())
-	{
-		Pawn->Grey(Now->player(sv::kYou).heat.blending);
-	}
+	You.eye = SvSpace::FromUnreal(Eye);
+	const FVector Way = Turn.Vector();
+	You.gaze = {float(Way.X), float(Way.Z), float(Way.Y)};
 }
 
-void ASvMatch::DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, const FVector& Eye)
+int32 ASvMatch::AimsAt() const
 {
-	FSeen& Is = Dress(One);
-	const FWas* From = Was.Find(One.id);
-	// Put somewhere else, it does not fly there.
-	const bool bNear = From != nullptr && From->At.distance_to(One.at) < 1.5f;
-	const sv::Vec3 At = bNear ? From->At + (One.at - From->At) * float(Part) : One.at;
-	const double Yaw = bNear ? From->Yaw + FMath::FindDeltaAngleRadians(From->Yaw, One.yaw) * Part : One.yaw;
-	FVector Place = SvSpace::ToUnreal(At);
-	FHitResult Hit;
-	const FVector Up(0.0, 0.0, 60.0);
-	const double Ground = GetWorld()->LineTraceSingleByChannel(Hit, Place + Up, Place - Up, SvWorldChannel) ? Hit.Location.Z : Place.Z;
-	Is.Ground = bNear ? FMath::Lerp(Is.Ground, Ground, 1.0 - FMath::Exp(-GroundHalf * DeltaSeconds)) : Ground;
-	Place.Z = Is.Ground;
-	Is.Figure->SetWorldLocationAndRotation(Place, SvSpace::FigureTurn(Yaw));
-	Is.Figure->SetPace(One.doing == sv::Doing::Moves ? One.pace : 0.0);
-	const sv::figure::Acting Does = sv::figure::acting(One, Now->age() - 1 + Part, Rules);
-	Is.Figure->SetAct(Does.act, Does.part);
-	Is.Figure->Grey(Now->hides(One, sv::kYou));
-	Is.Figure->SeeFrom(FVector::Dist(Eye, Place) / 100.0);
-}
-
-/// A ball of smoke as wide as the rule has it, quickly there and slowly gone.
-void ASvMatch::DrawClouds()
-{
-	const std::vector<sv::Cloud>& All = Now->clouds();
-	while (Clouds.Num() < int32(All.size()))
+	if (!Aiming() || !Now.IsValid())
 	{
-		UStaticMeshComponent* One = NewObject<UStaticMeshComponent>(this);
-		One->SetupAttachment(RootComponent);
-		One->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")));
-		One->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Fx/M_Smoke.M_Smoke")));
-		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		One->SetCastShadow(false);
-		// Or the light would take it for a wall.
-		One->SetVisibleInRayTracing(false);
-		One->SetAffectDynamicIndirectLighting(false);
-		One->SetAffectDistanceFieldLighting(false);
-		One->RegisterComponent();
-		Clouds.Add(One);
+		return sv::kNobody;
 	}
-	for (int32 I = 0; I < Clouds.Num(); ++I)
-	{
-		const bool bThere = I < int32(All.size());
-		Clouds[I]->SetVisibility(bThere);
-		if (!bThere)
-		{
-			continue;
-		}
-		const double Tick = Now->now() + Owed * Rules.net.server_tick;
-		const double Since = (Tick - All[I].from) / Rules.net.server_tick;
-		const double Left = (All[I].until - Tick) / Rules.net.server_tick;
-		const double Wide = Rules.cinderfall.radius * 100.0 * (1.0 - 0.85 * FMath::Exp(-7.0 * Since));
-		const FVector At = SvSpace::ToUnreal(All[I].at) + FVector(0.0, 0.0, Wide * 0.18);
-		Clouds[I]->SetWorldLocation(At);
-		// The engine's ball is a metre across, and has corners the smoke must not reach.
-		Clouds[I]->SetWorldScale3D(FVector(Wide * 1.06 / 50.0));
-		UMaterialInstanceDynamic* Look = Clouds[I]->CreateAndSetMaterialInstanceDynamic(0);
-		Look->SetVectorParameterValue(TEXT("Ball"), FLinearColor(float(At.X), float(At.Y), float(At.Z), float(Wide)));
-		Look->SetScalarParameterValue(TEXT("Thick"), float(5.5 * FMath::Clamp(Left / 1.6, 0.0, 1.0)));
-		Look->SetScalarParameterValue(TEXT("Age"), float(Since));
-	}
-}
-
-FVector ASvMatch::HeadOf(int32 Id) const
-{
-	const FSeen* Is = Seen.Find(Id);
-	return Is != nullptr ? Is->Figure->GetComponentLocation() + FVector(0.0, 0.0, HeadIs) : FVector::ZeroVector;
+	sv::Local You;
+	LookOut(You);
+	return Now->in_view_of(sv::kYou, You, true);
 }

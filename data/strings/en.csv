@@ -210,9 +210,9 @@ ui.control.kill.pad,X
 ui.control.stun.name,Stun
 ui.control.stun.keys,Right mouse button
 ui.control.stun.pad,Y
-ui.control.scan.name,Scan the crowd
-ui.control.scan.keys,Middle mouse button
-ui.control.scan.pad,Press the right stick
+ui.control.scan.name,Lock onto somebody · aim
+ui.control.scan.keys,R or middle mouse · hold and let go
+ui.control.scan.pad,Press the right stick · hold and let go
 ui.control.scores.name,Standings
 ui.control.scores.keys,Hold Tab
 ui.control.scores.pad,Hold View

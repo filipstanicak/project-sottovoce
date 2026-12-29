@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "SvHeft.h"
 #include "sv/round.h"
 #include "sv/streets.h"
 #include "SvMatch.generated.h"
@@ -27,6 +28,11 @@ public:
 	bool bWaits = false;
 
 	const sv::Round* Round() const { return Now.Get(); }
+	/// The screen's own eye, asked for by whoever aims.
+	void LookOut(sv::Local& You) const;
+	/// Whom letting go of the key would lock onto. Nobody unless one aims.
+	int32 AimsAt() const;
+	bool Aiming() const { return Aims > Rules.movement.run_resolve; }
 	const sv::Tuning& Tuning() const { return Rules; }
 	/// Where the top of somebody's head is drawn.
 	FVector HeadOf(int32 Id) const;
@@ -45,6 +51,7 @@ private:
 		TObjectPtr<USvFigure> Figure;
 		double Ground = 0.0;
 		int32 Face = 0;
+		FSvHeft Heft;
 	};
 
 	void LayStreets();
@@ -72,4 +79,7 @@ private:
 	bool bKill = false;
 	bool bStun = false;
 	bool bTrick[2] = {};
+	sv::Lock Lock = sv::Lock::None;
+	/// Seconds the key for it has been held.
+	double Aims = 0.0;
 };

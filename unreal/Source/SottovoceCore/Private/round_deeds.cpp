@@ -27,16 +27,20 @@ RewoundWorld Round::world() const {
 	return seen;
 }
 
-int Round::in_reach_of(int id) const {
+bool Round::can_reach(int id, const Figure& one) const {
 	const Player& p = player(id);
 	const double eye = id == kYou ? p.look : p.body.yaw;
+	if (one.id == id || one.doing == Doing::Dies || one.doing == Doing::Away) return false;
+	return kill::in_reach(p.body.at, one.at, tuning_.combat) && kill::within_cone(p.body.at, eye, one.at, tuning_.combat) && sees(p.body.at, one.at);
+}
+
+int Round::in_reach_of(int id) const {
+	const Player& p = player(id);
 	int nearest = kNobody;
 	float least = sv::kInf;
 	const auto weigh = [&](const Figure& one) {
 		const float far = one.at.distance_to(p.body.at);
-		if (one.id == id || one.doing == Doing::Dies || one.doing == Doing::Away || far >= least) return;
-		if (!kill::in_reach(p.body.at, one.at, tuning_.combat) || !kill::within_cone(p.body.at, eye, one.at, tuning_.combat)) return;
-		if (!sees(p.body.at, one.at)) return;
+		if (far >= least || !can_reach(id, one)) return;
 		least = far;
 		nearest = one.id;
 	};
@@ -45,12 +49,12 @@ int Round::in_reach_of(int id) const {
 	return nearest;
 }
 
-bool Round::stun_ready(int id) const { return free(id) && in_reach_of(id) != kNobody; }
+bool Round::stun_ready(int id) const { return free(id) && strikes_at(id) != kNobody; }
 
 void Round::press_kill(int killer) {
 	Player& p = at(killer);
 	if (!free(killer) || clock_ < p.next_press || p.contract == kNobody) return;
-	const int aimed = in_reach_of(killer);
+	const int aimed = strikes_at(killer);
 	if (aimed == kNobody) return;
 	if (aimed != p.contract && aimed < kFirstCivilian) {
 		// Another player: not the contract, and the street has seen the hand go up.
@@ -157,7 +161,9 @@ void Round::press_stun(int stunner) {
 		if (other.body.id != stunner && living(other.body.id)) others.push_back(other.body.id);
 	}
 	const int hunter = hunter_of(stunner);
-	const int aimed = in_reach_of(stunner);
+	const int aimed = strikes_at(stunner);
+	// Whoever has picked somebody out strikes at them alone.
+	const bool right = p.locked == kNobody ? aimed == hunter || aimed == kNobody : p.locked == hunter;
 	const stun::Ruling ruling = stun::resolve(world(), stunner, hunter, others, tuning_.combat);
 	p.body.doing = Doing::Stuns;
 	p.body.since = age_;
@@ -165,7 +171,7 @@ void Round::press_stun(int stunner) {
 	p.body.turns_to = p.body.yaw;
 	p.next_press = clock_ + net_ticks(tuning_.combat.stun_cooldown, tuning_);
 	// Every miss costs the same and looks the same, whoever stood there.
-	if (ruling.verdict != stun::Verdict::Allowed || (aimed != hunter && aimed != kNobody)) {
+	if (ruling.verdict != stun::Verdict::Allowed || !right) {
 		p.next_press = clock_ + net_ticks(tuning_.combat.stun_cooldown + tuning_.combat.stun_invalid_stagger, tuning_);
 		p.heat.value = std::min(p.heat.value + tuning_.combat.stun_invalid_suspicion, tuning_.suspicion.max_value);
 		say(Happened::Missed, stunner, kNobody);

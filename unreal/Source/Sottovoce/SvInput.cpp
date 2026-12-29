@@ -26,10 +26,11 @@ namespace
 		return double(Hands.IsInputKeyDown(Plus)) - double(Hands.IsInputKeyDown(Minus));
 	}
 
-	bool Scans(const APlayerController& Hands)
-	{
-		return Hands.IsInputKeyDown(EKeys::MiddleMouseButton) || Hands.IsInputKeyDown(EKeys::Gamepad_RightThumbstick);
-	}
+}
+
+bool FSvInput::Marks(const APlayerController& Hands)
+{
+	return Hands.IsInputKeyDown(EKeys::R) || Hands.IsInputKeyDown(EKeys::MiddleMouseButton) || Hands.IsInputKeyDown(EKeys::Gamepad_RightThumbstick);
 }
 
 void FSvInput::Look(const APlayerController& Hands, double Dt, const sv::Tuning& Tuning)
@@ -38,8 +39,9 @@ void FSvInput::Look(const APlayerController& Hands, double Dt, const sv::Tuning&
 	float Y = 0.0f;
 	Hands.GetInputMouseDelta(X, Y);
 	const FVector2D Pad = Stick(Hands, EKeys::Gamepad_RightX, EKeys::Gamepad_RightY, Tuning.movement.stick_deadzone);
+	Aims = Marks(Hands) ? Aims + Dt : 0.0;
 	const FSvSettings& Likes = FSvSettings::Get();
-	const double Scale = (Scans(Hands) ? Tuning.camera.crowdscan_speed : 1.0) * Likes.LookSpeed;
+	const double Scale = (Aims > Tuning.movement.run_resolve ? Tuning.camera.crowdscan_speed : 1.0) * Likes.LookSpeed;
 	const double Up = Likes.bInvertLook ? -Scale : Scale;
 	Yaw = FMath::UnwindRadians(Yaw - (X * MouseSensitivity + Pad.X * PadLookSpeed * Dt) * Scale);
 	Pitch = FMath::Clamp(Pitch + (Y * MouseSensitivity + Pad.Y * PadLookSpeed * Dt) * Up, -UE_DOUBLE_HALF_PI, UE_DOUBLE_HALF_PI);
@@ -67,7 +69,7 @@ sv::Command FSvInput::Sample(const APlayerController& Hands, double Dt, const sv
 	Set(sv::buttons::kRun, bSprint || Want != sv::SpeedGate::Want::None);
 	Set(sv::buttons::kSprint, bSprint);
 	Set(sv::buttons::kTraverse, bPadJump || Hands.IsInputKeyDown(EKeys::SpaceBar));
-	Set(sv::buttons::kScan, Scans(Hands));
+	Set(sv::buttons::kScan, Aims > Tuning.movement.run_resolve);
 	const double Tilt = Move.Size();
 	Set(sv::buttons::kSlow, Hands.IsInputKeyDown(EKeys::LeftControl) || Hands.IsInputKeyDown(EKeys::Gamepad_LeftThumbstick)
 		|| (Tilt > 0.0 && Tilt <= Tuning.movement.stick_blendwalk_max));

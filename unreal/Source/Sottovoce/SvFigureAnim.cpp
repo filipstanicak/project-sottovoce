@@ -29,13 +29,14 @@ namespace
 	constexpr double MadeAt[] = {0.0, 1.4, 2.2, 4.5, 6.2};
 	constexpr double Moves = 0.25;           // Below this it stands,
 	constexpr double Stops = 0.15;           // and from walking it stands below this,
-	constexpr double StopsFrom = 1.0;        // Slower than any gait: it is stopping.
-	constexpr double StopsAfter = 0.09;      // for so many seconds: whoever turns about does not stand.
+	constexpr double StopsAfter = 0.15;      // for so many seconds: whoever turns about does not stand.
 	constexpr double SlowestStep = 0.45;     // Rounds a second: nobody walks in slow motion.
+	constexpr double QuickestStep = 2.2;
 	constexpr double FeetTogether = 0.20;    // Of a round: where a stride out of standing begins.
 	constexpr double PaceHalf = 0.05;        // Seconds; see SvSpring.
 	constexpr double MixHalf = 0.11;         // The arms of a stroll are not those of a walk: not in two frames.
-	constexpr double GaitHalf = 0.085;
+	constexpr double RestsHalf = 0.07;
+	constexpr double GaitHalf = 0.11;
 	constexpr double ActHalf = 0.055;
 	constexpr double TalkHalf = 0.17;
 	constexpr double LetGoPerSecond = 8.0;
@@ -87,9 +88,9 @@ namespace
 		{
 			Dt = DeltaSeconds;
 			SvSpring::Follow(Pace, PaceSpeed, WantedPace, PaceHalf, Dt);
-			// Whoever stops does it out of the gait he is in, and does not walk through all the slower
-			// ones on the way; nor does he who turns about.
-			SvSpring::Follow(Mix, MixSpeed, WantedPace > StopsFrom ? WantedPace : Mix, MixHalf, Dt);
+			SvSpring::Follow(Mix, MixSpeed, WantedPace, MixHalf, Dt);
+			// Slower than any walk, it is partly standing already.
+			SvSpring::Follow(Rests, RestsSpeed, 1.0 - FMath::Clamp(WantedPace / MadeAt[Walk], 0.0, 1.0), RestsHalf, Dt);
 			int32 Doing = Act == sv::figure::Act::None ? INDEX_NONE : Climb + int32(Act) - 1;
 			Land(Doing);
 			const bool bActs = Doing != INDEX_NONE && Clips[Doing] != nullptr;
@@ -101,7 +102,8 @@ namespace
 			if (bCut && Next == Walk && Now == Idle)
 			{
 				Mix = MadeAt[Walk];
-				MixSpeed = 0.0;
+				MixSpeed = RestsSpeed = 0.0;
+				Rests = 1.0;
 				Phase = FeetTogether + (Feet.StepsFirst(Stands, Sway.Turning()) == 0 ? 0.5 : 0.0);
 			}
 			Now = Next;
@@ -115,8 +117,10 @@ namespace
 				{
 					Stride += Clips[I] != nullptr ? Weight[I] * MadeAt[I] * Clips[I]->GetPlayLength() : 0.0;
 				}
-				Turned = FMath::Max(Pace / FMath::Max(Stride, 0.1), SlowestStep) * Dt;
+				// Slower than a walk the steps get shorter and not slower: that is how a body comes to a stand.
+				Turned = FMath::Clamp(Pace / FMath::Max(Stride * (1.0 - Rests), 0.1), SlowestStep, QuickestStep) * Dt;
 				Phase = FMath::Frac(Phase + Turned);
+				Waited = Clips[Idle] != nullptr ? FMath::Frac(Waited + Dt / Clips[Idle]->GetPlayLength()) : 0.0;
 			}
 			else if (Now == Idle)
 			{
@@ -224,6 +228,19 @@ namespace
 			Weight[Below] = 1.0;
 		}
 
+		/// `Share` of clip `I` at `At`, over what is there.
+		void Over(FPoseContext& Into, int32 I, double At, double Share) const
+		{
+			FPoseContext Before(Into);
+			FPoseContext Also(Into);
+			Before = Into;
+			Sample(Also, I, At);
+			const FAnimationPoseData A(Before);
+			const FAnimationPoseData B(Also);
+			FAnimationPoseData Out(Into);
+			FAnimationRuntime::BlendTwoPosesTogether(A, B, float(1.0 - Share), Out);
+		}
+
 		/// What the figure does now, `Earlier` a share of its clip ago.
 		void Pose(FPoseContext& Into, double Earlier) const
 		{
@@ -247,14 +264,11 @@ namespace
 					Sample(Into, I, At);
 					continue;
 				}
-				FPoseContext Before(Into);
-				FPoseContext Also(Into);
-				Before = Into;
-				Sample(Also, I, At);
-				const FAnimationPoseData A(Before);
-				const FAnimationPoseData B(Also);
-				FAnimationPoseData Out(Into);
-				FAnimationRuntime::BlendTwoPosesTogether(A, B, float(1.0 - Weight[I] / Sum), Out);
+				Over(Into, I, At, Weight[I] / Sum);
+			}
+			if (Rests > 0.001 && Clips[Idle] != nullptr)
+			{
+				Over(Into, Idle, Waited, Rests);
 			}
 		}
 
@@ -281,6 +295,9 @@ namespace
 		/// The pace whose gait it wears.
 		double Mix = 0.0;
 		double MixSpeed = 0.0;
+		/// How much of it is standing.
+		double Rests = 1.0;
+		double RestsSpeed = 0.0;
 		double Part = 0.0;
 		/// Where in its round every gait is, and where the standing one is in its own.
 		double Phase = 0.0;
