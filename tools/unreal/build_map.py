@@ -18,9 +18,15 @@ TAG = "SvDressing"
 SUN = (-37.0, -36.0)  # Yaw and pitch, as the reference build has it.
 CLIPS = {"": "Work", "talk": "Talk", "sit": "Sit", "point": "Talk", "cheer": "Work"}
 LOOK = {
-    "auto_exposure_method": unreal.AutoExposureMethod.AEM_MANUAL,
+    # Eyes get used to the shade of an alley. The upper end, 0.5 under a bias of one stop, is the
+    # exposure the district was lit at, so the sun stays as it is; the lower end is two stops more.
+    "auto_exposure_method": unreal.AutoExposureMethod.AEM_HISTOGRAM,
     "auto_exposure_apply_physical_camera_exposure": False,
-    "auto_exposure_bias": 0.0,
+    "auto_exposure_bias": -1.0,
+    "auto_exposure_min_brightness": 0.125,
+    "auto_exposure_max_brightness": 0.5,
+    "auto_exposure_speed_up": 4.0,
+    "auto_exposure_speed_down": 2.0,
     "vignette_intensity": 0.0,
     "motion_blur_amount": 0.0,
     "bloom_intensity": 0.5,
