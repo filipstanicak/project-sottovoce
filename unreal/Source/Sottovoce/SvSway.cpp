@@ -8,12 +8,12 @@ namespace
 	constexpr double Jumped = 200.0;         // Centimetres in a frame: put there, not walked.
 	constexpr double SpeedHalf = 0.04;       // Seconds; see SvSpring.
 	constexpr double TrunkSwings = 9.0;      // Radians a second, and how much of a swing is lost on the way:
-	constexpr double TrunkDamped = 0.65;     // the trunk goes a hand's breadth past and stands,
+	constexpr double TrunkDamped = 0.95;     // the trunk comes to rest without going past, or it rocks in every curve,
 	constexpr double ArmsSwing = 6.5;
-	constexpr double ArmsDamped = 0.40;      // the arms swing once more.
+	constexpr double ArmsDamped = 0.60;      // the arms swing a little past.
 	constexpr double Finest = 1.0 / 240.0;   // Seconds a step of that is taken in.
 	constexpr double LeansAhead = 0.065;     // Radians for each metre a second it has not caught up with.
-	constexpr double LeansAside = 0.17;
+	constexpr double LeansAside = 0.09;
 	constexpr double MostLean = 0.27;
 	constexpr double BendsAhead = 0.35;      // Of the lean, into a start;
 	constexpr double BendsOnStop = 0.80;     // the feet stand, the shoulders have not heard yet.

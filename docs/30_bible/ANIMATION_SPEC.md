@@ -440,11 +440,29 @@ because a loop of somebody who limps limps for ever: his feet lifted 31 cm and 1
 
 **A body has weight (`FSvSway`).** The rules start and stop a pawn within about a tenth of a second and that
 stays: what is asked for happens at once, and what is drawn is a body to which it happens. Three speeds are kept: that of
-the feet, a trunk that comes after them, and arms that come after the trunk, the last two on springs that go a
-little past and come to rest. Their difference is the lean: ahead into a start, back against a stop, towards
+the feet, a trunk that comes after them and comes to rest without going past, and arms that come after the trunk
+and swing a little past. Their difference is the lean: ahead into a start, back against a stop, towards
 the new way when it turns about, into every curve. The trunk is thrown on when the feet stop, the arms swing
 once more, the knees give up to 6 cm, and three quarters of it is taken back at the neck, so the head stays
 level. At an even pace straight ahead nothing of it is left, and it is read from movement alone, for everybody.
+
+**A run is built from what is measured on people** (`running.py` with the figures' sources), one joint after
+another, and no longer an animator's from the hips up: his trunk went 29 degrees from side to side, his shoulders
+turned 84 and his hips 1. From end to end of a round, for a run at 4.5 m/s and a sprint at 6.2:
+
+| | Run | Sprint | Measured on people |
+|---|---|---|---|
+| Trunk ahead | 15° | 19° | 7° ± 4° at 3.4 m/s, more when faster. **Ours is more than the average runner's**: the game looks from behind and above, where 12° did not read |
+| Trunk from side to side | 4° | 4° | 6° to 7° in a recorded jog |
+| Shoulders turn | 31° | 34° | 34° to 38° at 3.0 to 4.75 m/s |
+| Hips turn, against them | 17° | 19° | 16° to 19° |
+| A foot stands | 0.17 s | 0.12 s | 0.17 to 0.18 s near 4.5 m/s |
+| The hips rise and fall | 6 cm | 5 cm | 10 cm at a slower beat; ours follows from the flight and the fall of it |
+
+The whole line from the ankle leans, hips and all; the head stays upright and looks ahead. **Walks do not waddle**
+(`captured.steadier`, `captured.narrower`): the trunk goes 2.4° from side to side, the hips turn 9° at most and go 4.3 cm
+aside, which is what people do at 1.4 m/s; a slow recording played faster had kept the 6 to 7 cm of slow walkers.
+Who walks with a stick keeps his sway. The lean into a curve comes to rest without going past.
 
 **A foot that is down stays down**, in a walk as in a stand: from where the clip begins to carry with it until
 the clip lifts it, or until the body is 16 cm from where it should be. Out of standing the foot left behind goes
