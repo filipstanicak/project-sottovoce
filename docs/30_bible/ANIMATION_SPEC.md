@@ -472,7 +472,7 @@ arms against its legs**: one recording did it a quarter of a round late, and any
 **Nobody stops dead** (`FSvHeft`). The rules have a sprinter standing after 0.26 s, and that stays so. The figure
 is drawn 0.11 s after the place the rules have it at, which makes 0.36 s of the same stop, and a turn about goes
 through standing instead of bouncing. Slower than a walk **the steps get shorter and not slower**: the walk is
-laid over standing by how slow it is. Whoever climbs, strikes or falls catches up at once. A kill and a stun are judged
+laid over standing by how slow it is. Whoever climbs, strikes or falls closes up within 0.3 s. A kill and a stun are judged
 where the rules have somebody, which at a run is half a metre ahead of where one sees them.
 
 **The eye** turns with the mouse in every drawn frame and never waits for a 60 Hz step. It sets off a moment
