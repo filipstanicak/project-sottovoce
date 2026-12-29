@@ -13,6 +13,7 @@
 #include "SvBody.h"
 #include "SvFigure.h"
 #include "SvPawn.h"
+#include "SvNets.h"
 #include "SvSpace.h"
 #include "UObject/UObjectIterator.h"
 #include "sv/figure.h"
@@ -37,6 +38,8 @@ ASvMatch::ASvMatch()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	Nets = CreateDefaultSubobject<USvNets>(TEXT("Nets"));
+	Nets->SetupAttachment(RootComponent);
 }
 
 FString ASvMatch::Folder(int32 Face) { return Folders[FMath::Clamp(Face, 0, sv::kFaces - 1)]; }
@@ -159,6 +162,7 @@ void ASvMatch::End()
 	{
 		One->SetVisibility(false);
 	}
+	Nets->Show({}, 1.0);
 	Figures.Reset();
 	Seen.Reset();
 	Was.Reset();
@@ -308,6 +312,11 @@ void ASvMatch::Draw(double Part, double DeltaSeconds)
 		DrawOne(*One, Part, DeltaSeconds, Eye);
 	}
 	DrawClouds();
+	Nets->Show(Now->nets(), DeltaSeconds);
+	if (ASvPawn* Pawn = GetWorld()->GetFirstPlayerController()->GetPawn<ASvPawn>())
+	{
+		Pawn->Grey(Now->player(sv::kYou).heat.blending);
+	}
 }
 
 void ASvMatch::DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, const FVector& Eye)
@@ -328,6 +337,7 @@ void ASvMatch::DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, 
 	Is.Figure->SetPace(One.doing == sv::Doing::Moves ? One.pace : 0.0);
 	const sv::figure::Acting Does = sv::figure::acting(One, Now->age() - 1 + Part, Rules);
 	Is.Figure->SetAct(Does.act, Does.part);
+	Is.Figure->Grey(Now->hides(One, sv::kYou));
 	Is.Figure->SeeFrom(FVector::Dist(Eye, Place) / 100.0);
 }
 

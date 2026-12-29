@@ -24,6 +24,8 @@ public:
 	void SetPace(double MetresPerSecond);
 	/// What it does with its hands and feet, and how far through it is.
 	void SetAct(sv::figure::Act Act, double Part);
+	/// Slightly greyed, for the player who is hidden among them and for nobody else.
+	void Grey(bool bIs);
 	/// In the core's metres.
 	void SetHands(const sv::figure::Hands& Hands);
 	/// Where a joint of it was last drawn. For measuring.
@@ -43,4 +45,5 @@ private:
 	TArray<int32> Plain;
 	int32 Shown = 0;
 	double Lying = 0.0;
+	bool bGrey = false;
 };

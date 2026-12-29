@@ -284,3 +284,5 @@ void ASvPawn::Lens(double Degrees)
 	const double Wide = Screen.Y > 0.0 ? Screen.X / Screen.Y : 16.0 / 9.0;
 	Camera->SetFieldOfView(float(FMath::RadiansToDegrees(2.0 * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Degrees) * 0.5) * Wide))));
 }
+
+void ASvPawn::Grey(bool bIs) { Figure->Grey(bIs); }

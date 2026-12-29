@@ -234,6 +234,60 @@ bool a_hunter_can_be_stunned() {
 
 }  // namespace
 
+/// Wherever one stands in a net there are enough of the living to hide among.
+bool nets_hold(const Round& round) {
+	bool good = true;
+	for (const sv::Net& net : round.nets()) {
+		for (int side = 0; side < 8; ++side) {
+			const double turn = sv::kTau * side / 8.0;
+			const Vec3 edge = net.at + Vec3{float(std::sin(turn)), 0.0f, float(std::cos(turn))} * float(net.radius * 0.99);
+			int around = 0;
+			for (const sv::Figure& one : round.people()) {
+				around += one.doing == Doing::Moves && one.at.distance_to(edge) <= kTuning.suspicion.blend_pocket_radius ? 1 : 0;
+			}
+			good &= check(around >= kTuning.suspicion.blend_pocket_min_npc, "a net lies where nobody could hide");
+		}
+	}
+	return good;
+}
+
+/// And whoever stands in one is hidden, among people who are told apart from the rest.
+bool a_net_keeps_its_promise() {
+	bool good = true;
+	int seen = 0;
+	for (std::uint64_t seed = 21; seed <= 23; ++seed) {
+		Round round = match(seed);
+		for (int i = 0; i < 300; ++i) round.tick(idle(round));
+		seen += int(round.nets().size());
+		good &= nets_hold(round);
+	}
+	good &= check(seen >= 12, "hardly any company has a net under it");
+	// One of a company dies, and lies in its middle.
+	Round loses = begun(6);
+	const Vec3 middle = loses.nets().front().at;
+	sv::Figure dies = loses.people().front();
+	for (const sv::Figure& other : loses.people()) if (other.at.distance_to(middle) < dies.at.distance_to(middle)) dies = other;
+	loses.tick(behind(dies, true));
+	for (int i = 0; i < 40; ++i) {
+		loses.tick(idle(loses));
+		good &= nets_hold(loses);
+	}
+	good &= check(loses.people()[std::size_t(dies.id - sv::kFirstCivilian)].doing == Doing::Dies, "nobody died in the net");
+	Round round = match(24);
+	sv::Local you = idle(round);
+	int hidden = 0;
+	for (int i = 0; i < 300; ++i) {
+		if (!round.nets().empty()) you.at = round.nets().front().at;
+		round.tick(you);
+		if (!round.player(sv::kYou).heat.blending) continue;
+		int among = 0;
+		for (const sv::Figure& one : round.people()) among += round.hides(one, sv::kYou) ? 1 : 0;
+		good &= check(among >= kTuning.suspicion.blend_pocket_min_npc, "hidden, and among nobody");
+		++hidden;
+	}
+	return good & check(hidden > 100, "whoever stands in a net is not hidden");
+}
+
 bool plays_a_round() {
 	bool good = ways_lead_there();
 	good &= the_contract_can_be_killed();
@@ -241,6 +295,7 @@ bool plays_a_round() {
 	good &= smoke_holds_the_hunter();
 	good &= a_second_face_is_worn();
 	good &= the_street_buries_its_dead();
+	good &= a_net_keeps_its_promise();
 	good &= a_hunter_can_be_stunned();
 	good &= the_same_seed_plays_the_same_match();
 	return good & matches_hold_together();

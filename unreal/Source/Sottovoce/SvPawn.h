@@ -29,6 +29,8 @@ public:
 	const sv::Pawn& State() const { return Now; }
 	const sv::Command& LastCommand() const { return Last; }
 	const USvFigure& Body() const { return *Figure; }
+	/// Greyed while hidden.
+	void Grey(bool bIs);
 	double StepSeconds() const;
 
 	/// Somebody's blow, or one's own: until it is over the hands do nothing, and the body is
