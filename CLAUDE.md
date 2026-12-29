@@ -291,6 +291,8 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-29 — in Unreal a run is built from what is measured on people (`running.py`, ANIMATION_SPEC §12).** The
+  old one rocked 29° from side to side and hardly leaned; now 4°, and 15° ahead from the ankle. Walks waddle no more.
 - **2026-12-29 — in Unreal a body has weight.** `FSvSway`: it leans into a start, against a stop and into a
   turn, arms come after, the head stays level. A foot that is down stays down. Two jolts found by measuring:
   a walk whose arms swung a quarter round late, and stopping through every slower gait. No number changed.

@@ -63,7 +63,7 @@ measured in two recordings of it: a walking round takes 0.90 to 1.03 s, a runnin
   exists in this build yet. Recommended: judge both from the look, as the reference does.
 - The walk was 1.17 s a round at 1.4 m/s against the reference's 0.9 to 1.0; since 2026-12-29 it is 1.05 by
   a shorter stride. Its walkers go faster still. The speed is a tunable the balance rests on, and is left alone.
-- The gaits come from a recorded library and from hand-made legs. They are not the reference's own.
+- The walks come from a recorded library, the run is built from measurements of runners. They are not the reference's own.
 
 ## Compliance
 
