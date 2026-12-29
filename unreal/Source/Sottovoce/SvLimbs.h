@@ -19,14 +19,18 @@ namespace SvLimbs
 
 /// THE FEET OF SOMEBODY WHO STANDS, STAND. When a walk ends they are where the last stride left
 /// them, and come under the body one after the other, by a step; the same when it turns on the
-/// spot. On the way they are the clip's own, lifted or lowered to the ground under each.
+/// spot. On the way they are the clip's own, lifted or lowered to the ground under each; and one
+/// that is down stays where it came down until the clip lifts it, whatever the body does above it.
 class FSvFeet
 {
 public:
+	/// `bInCovers`: the body goes as fast as its legs do, and is not walking on the spot.
 	/// The ground under each foot against the ground under the body, and how far the knees give, in
 	/// centimetres.
-	void Update(double Dt, bool bInStand, bool bInOnGround, const double (&InGround)[2], const FTransform& InStands, double Dip);
+	void Update(double Dt, bool bInStand, bool bInOnGround, bool bInCovers, const double (&InGround)[2], const FTransform& InStands, double Dip);
 	void Apply(FCompactPose& Pose);
+	/// Which foot goes first out of standing: the one left behind, else the one on the side it turns to.
+	int32 StepsFirst(const FTransform& Body, double TurnsRight) const;
 	/// Where each foot was last put, in the world.
 	const FVector& Seen(int32 Side) const { return Feet[Side].Seen; }
 
@@ -44,7 +48,13 @@ private:
 		/// Of its step; below nothing while it stands.
 		double Step = -1.0;
 		double Takes = 0.3;
+		/// On its way: down, and kept there.
+		bool bDown = false;
+		/// Where the clip had it a frame ago: in the world, and as the figure sees it.
+		FVector Clips = FVector::ZeroVector;
+		FVector Own = FVector::ZeroVector;
 	};
+	void Walk(FFoot& Foot, FTransform& At, double Rest);
 	FTransform Stand(FFoot& Foot, const FFoot& Other, const FTransform& Wants);
 
 	FFoot Feet[2];
@@ -54,4 +64,5 @@ private:
 	bool bStand = false;
 	bool bStood = false;
 	bool bOnGround = false;
+	bool bCovers = false;
 };
