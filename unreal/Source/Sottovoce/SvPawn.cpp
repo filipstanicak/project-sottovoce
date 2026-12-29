@@ -52,9 +52,51 @@ void ASvPawn::BeginPlay()
 	// Until personas are dealt; -SvWear=lucerna to look at another.
 	FString Who = TEXT("vetraio");
 	FParse::Value(FCommandLine::Get(), TEXT("SvWear="), Who);
-	Figure->Wear(Who.ToLower());
+	Wear(Who.ToLower());
 	SeeThrough = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/World/Mat/SeeThrough.SeeThrough"));
 	StandAt(sv::vetraio::kSpawns[0]);
+#if !UE_BUILD_SHIPPING
+	if (FParse::Param(FCommandLine::Get(), TEXT("SvPortrait")))
+	{
+		// Where the sun comes over one shoulder.
+		StandAt({24.0f, 0.05f, 41.0f});
+		Now.yaw = 0.3;
+		Show(true, true);
+	}
+#endif
+}
+
+void ASvPawn::Wear(const FString& Who)
+{
+	if (Who == Worn)
+	{
+		return;
+	}
+	Worn = Who;
+	Figure->TakeOff();
+	Figure->Wear(Who);
+}
+
+void ASvPawn::Show(bool bInMenu, bool bFromTheFront)
+{
+	bMenu = bInMenu;
+	bFace = bFromTheFront;
+	Shown = 0.0;
+}
+
+void ASvPawn::Carry(sv::Vec3 From, const sv::Figure& Body, double Part)
+{
+	bCarried = true;
+	CarriedPart = Part;
+	Before.position = From;
+	Now.position = Body.at;
+	Before.yaw = Now.yaw;
+	Now.yaw = Body.yaw;
+	const sv::Vec3 Way = {float(FMath::Sin(Body.yaw)), 0.0f, float(FMath::Cos(Body.yaw))};
+	Now.velocity = Way * float(Body.pace);
+	// The eye comes after the body, as a player's would; -SvAside looks at a blow from the side.
+	const double Aside = FParse::Param(FCommandLine::Get(), TEXT("SvAside")) ? UE_DOUBLE_HALF_PI : 0.0;
+	Last.look_yaw = FMath::UnwindRadians(Last.look_yaw + FMath::FindDeltaAngleRadians(Last.look_yaw, Body.yaw + Aside) * 0.04);
 }
 
 void ASvPawn::StandAt(sv::Vec3 Feet)
@@ -66,9 +108,21 @@ void ASvPawn::StandAt(sv::Vec3 Feet)
 	Owed = 0.0;
 }
 
-void ASvPawn::Step(const sv::Command& Command)
+void ASvPawn::Step(const sv::Command& Asked)
 {
 	Before = Now;
+	sv::Command Command = Asked;
+	if (Held.bHeld)
+	{
+		Command.right = Command.ahead = 0.0;
+		Command.buttons &= sv::buttons::kScan;
+		if (Held.Seconds > 0.0)
+		{
+			Now.position = Between(Now.position, Held.To, FMath::Min(StepSeconds() / Held.Seconds, 1.0));
+			Held.Seconds -= StepSeconds();
+		}
+		Now.yaw = Held.Looks.yaw;
+	}
 	if (Now.faces_its_way)
 	{
 		Now.yaw = sv::gait::turned(Now, Command, StepSeconds(), Tuning.movement);
@@ -114,6 +168,21 @@ void ASvPawn::Tick(float DeltaSeconds)
 	{
 		return;
 	}
+	if (Script && (bMenu || bCarried))
+	{
+		Script();   // It is what counts the time.
+	}
+	if (bMenu)
+	{
+		bMouseHeld = false;
+		Draw(1.0, DeltaSeconds);
+		return;
+	}
+	if (bCarried)
+	{
+		Draw(CarriedPart, DeltaSeconds);
+		return;
+	}
 	HoldTheMouse();
 	if (bMouseHeld)
 	{
@@ -132,7 +201,7 @@ void ASvPawn::Draw(double Part, double DeltaSeconds)
 {
 	const sv::Vec3 Feet = Between(Before.position, Now.position, Part);
 	const sv::figure::Acting Was = sv::figure::acting(Before, Tuning);
-	const sv::figure::Acting Is = sv::figure::acting(Now, Tuning);
+	const sv::figure::Acting Is = Held.bHeld ? Held.Looks : sv::figure::acting(Now, Tuning);
 	const double Turn = Was.yaw + FMath::FindDeltaAngleRadians(Was.yaw, Is.yaw) * Part;
 	const double Most = TurnsAt * DeltaSeconds;
 	Facing += FMath::Clamp(FMath::FindDeltaAngleRadians(Facing, Turn), -Most, Most);
@@ -147,6 +216,11 @@ void ASvPawn::Draw(double Part, double DeltaSeconds)
 		Reach.right = Between(Reached.right, Reach.right, Part);
 	}
 	Figure->SetHands(Reach);
+	if (bMenu && bFace)
+	{
+		ShowFace(Feet, DeltaSeconds);
+		return;
+	}
 	PlaceCamera(Feet, DeltaSeconds);
 	Figure->SetVisibility(Arm > ShowFrom, true);
 }
@@ -171,6 +245,36 @@ void ASvPawn::PlaceCamera(sv::Vec3 Feet, double DeltaSeconds)
 	}
 
 	Fov = sv::gait::step_fov(Fov, sv::gait::wanted_fov(Now.state, Last.has(sv::buttons::kScan), false, T), DeltaSeconds, T);
+	Lens(Fov);
+}
+
+/// Three steps in front of it and to one side, so that a menu has the other half of the screen.
+void ASvPawn::ShowFace(sv::Vec3 Feet, double DeltaSeconds)
+{
+	Shown += DeltaSeconds;
+	const FRotator Turn = SvSpace::FigureTurn(Facing);
+	const FVector Ahead = Turn.RotateVector(FVector::YAxisVector);
+	const FVector Aside = FVector::CrossProduct(FVector::ZAxisVector, Ahead);
+	const FVector Body = SvSpace::ToUnreal(Feet);
+	// It breathes a little: a still picture of somebody standing still looks like a photograph.
+	const double Sways = FMath::Sin(Shown * 0.35) * 14.0;
+	FVector Eye = Body + Ahead * 330.0 + Aside * (-40.0 + Sways) + FVector(0.0, 0.0, 128.0);
+	FVector At = Body + Aside * 92.0 + FVector(0.0, 0.0, 100.0);
+#if !UE_BUILD_SHIPPING
+	if (FParse::Param(FCommandLine::Get(), TEXT("SvPortrait")))
+	{
+		// For cutting the faces the contract shows: tools/unreal/import_faces.py.
+		At = Figure->Joint(TEXT("Neck")) + FVector(0.0, 0.0, 15.0);
+		Eye = At + Ahead * 150.0 + Aside * 38.0 + FVector(0.0, 0.0, 4.0);
+	}
+#endif
+	Camera->SetWorldLocationAndRotation(Eye, (At - Eye).Rotation());
+	Figure->SetVisibility(true, true);
+	Lens(FParse::Param(FCommandLine::Get(), TEXT("SvPortrait")) ? 28.0 : 38.0);
+}
+
+void ASvPawn::Lens(double Degrees)
+{
 	FVector2D Screen(16.0, 9.0);
 	if (const UGameViewportClient* View = GetWorld()->GetGameViewport())
 	{
@@ -178,5 +282,5 @@ void ASvPawn::PlaceCamera(sv::Vec3 Feet, double DeltaSeconds)
 	}
 	// The tunable is the angle from top to bottom; Unreal is told the one from side to side.
 	const double Wide = Screen.Y > 0.0 ? Screen.X / Screen.Y : 16.0 / 9.0;
-	Camera->SetFieldOfView(float(FMath::RadiansToDegrees(2.0 * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Fov) * 0.5) * Wide))));
+	Camera->SetFieldOfView(float(FMath::RadiansToDegrees(2.0 * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Degrees) * 0.5) * Wide))));
 }

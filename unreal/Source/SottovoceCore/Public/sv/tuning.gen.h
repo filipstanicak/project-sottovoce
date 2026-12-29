@@ -320,6 +320,47 @@ struct UiAudioTuning {
 	double footstep_radius_sprint = 18.0;  // TUN-AUDIO-FOOTSTEP-RADIUS-SPRINT
 };
 
+/// TUN-CINDERFALL-*.
+struct CinderfallTuning {
+	double cooldown = 45.0;
+	double cast_time = 0.45;
+	double throw_range = 0.0;
+	double radius = 5.0;
+	double duration = 6.0;
+	bool blocks_los = false;
+	bool blocks_kill = false;
+	double suspicion_cost = 0.0;
+	double startle_radius = 9.0;
+	double tell_audio_radius = 25.0;
+};
+
+/// TUN-LUNGE-*.
+struct LungeTuning {
+	double cooldown = 30.0;
+	double distance = 6.0;
+	double speed = 9.0;
+	double windup = 0.25;
+	bool stunnable_during = true;
+	double suspicion_cost = 40.0;
+	bool auto_kill = true;
+	double whiff_stagger = 1.2;
+	double startle_radius = 7.0;
+	double tell_audio_radius = 20.0;
+};
+
+/// TUN-SECONDFACE-*.
+struct SecondfaceTuning {
+	double cooldown = 60.0;
+	double cast_time = 0.8;
+	double duration = 15.0;
+	double break_speed = 6.2;
+	bool break_on_hit = true;
+	bool break_on_kill = true;
+	double suspicion_cost = 10.0;
+	double break_tell_duration = 0.6;
+	double tell_audio_radius = 8.0;
+};
+
 struct Tuning {
 	MovementTuning movement;
 	SuspicionTuning suspicion;
@@ -333,6 +374,9 @@ struct Tuning {
 	NetTuning net;
 	PerfTuning perf;
 	UiAudioTuning ui_audio;
+	CinderfallTuning cinderfall;
+	LungeTuning lunge;
+	SecondfaceTuning secondface;
 };
 
 /// Every tunable by id: `visit(id, value)`. What the parity test walks.

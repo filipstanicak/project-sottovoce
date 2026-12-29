@@ -2,6 +2,7 @@
 
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
+#include "SvWords.h"
 
 namespace
 {
@@ -62,9 +63,11 @@ sv::Command FSvInput::Sample(const APlayerController& Hands, double Dt, const sv
 	Set(sv::buttons::kSlow, Hands.IsInputKeyDown(EKeys::LeftControl) || Hands.IsInputKeyDown(EKeys::Gamepad_LeftThumbstick)
 		|| (Tilt > 0.0 && Tilt <= Tuning.movement.stick_blendwalk_max));
 
-	const double Scale = Command.has(sv::buttons::kScan) ? Tuning.camera.crowdscan_speed : 1.0;
+	const FSvSettings& Likes = FSvSettings::Get();
+	const double Scale = (Command.has(sv::buttons::kScan) ? Tuning.camera.crowdscan_speed : 1.0) * Likes.LookSpeed;
+	const double Up = Likes.bInvertLook ? -Scale : Scale;
 	Yaw -= (Mouse.X * MouseSensitivity + PadLook.X * PadLookSpeed * Dt) * Scale;
-	Pitch += (Mouse.Y * MouseSensitivity + PadLook.Y * PadLookSpeed * Dt) * Scale;
+	Pitch += (Mouse.Y * MouseSensitivity + PadLook.Y * PadLookSpeed * Dt) * Up;
 	Pitch = FMath::Clamp(Pitch, -UE_DOUBLE_HALF_PI, UE_DOUBLE_HALF_PI);
 	Yaw = FMath::UnwindRadians(Yaw);
 	Mouse = FVector2D::ZeroVector;

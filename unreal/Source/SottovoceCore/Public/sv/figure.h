@@ -5,6 +5,7 @@
 // long the climb lasts. They are made by tools/blender/moves.py, which has the same two lengths.
 #pragma once
 
+#include "sv/crowd.h"
 #include "sv/pawn.h"
 #include "sv/tuning.gen.h"
 
@@ -23,7 +24,8 @@ inline constexpr double kPlungeRound = 6.0;
 /// The share of the last pull-up that still goes up; the rest goes in over the edge.
 inline constexpr double kPullShare = 0.60;
 
-enum class Act { None, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun, Plunge };
+enum class Act { None, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun, Plunge,
+	Kill, Stun, Die, Fall, Rise, Talk, Cough };
 
 struct Acting {
 	Act act = Act::None;
@@ -35,6 +37,8 @@ struct Acting {
 };
 
 SV_API Acting acting(const Pawn& pawn, const Tuning& t);
+/// The same for a blow and what it does, `now` ticks into the round.
+SV_API Acting acting(const Figure& body, double now, const Tuning& t);
 
 /// Where the wrists are while there is something to hold. A clip cannot know how high the next
 /// sill is, so the arms are bent to these places after it.

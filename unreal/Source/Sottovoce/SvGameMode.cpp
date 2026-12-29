@@ -2,12 +2,14 @@
 
 #include "Engine/World.h"
 #include "SvDistrict.h"
+#include "SvHud.h"
 #include "SvPawn.h"
 #include "SvWalkProbe.h"
 
 ASvGameMode::ASvGameMode()
 {
 	DefaultPawnClass = ASvPawn::StaticClass();
+	HUDClass = ASvHud::StaticClass();
 }
 
 void ASvGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)

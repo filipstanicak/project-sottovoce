@@ -4,7 +4,7 @@ title: The move to Unreal — order, state and gate
 version: 0.1.0
 status: draft
 owner: Technical Director
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 depends_on: [ADR-0028, BACKLOG-ROADMAP]
 ---
 
@@ -49,9 +49,9 @@ The enums keep the Godot order: it is the order on the wire and in the recorded 
 | 2 | The rest of the core | §2, rule by rule | **the match's rules are over**: compass and its lock, prey warning, kill, stun, contest, lockouts, rewind, contract ring, chase, suspicion, score, match clock, spawn, camera arm, and 265 of the 310 tunables. 5 241 cases, 35 planted faults. Left: the abilities and their 45 tunables, the tuning invariants, blend, suspicion impulses, the crowd roster and persona deal, launch options |
 | 3 | The pawn: 17 states, traversal, camera, input, on the dressed district | the same recorded inputs walk the same path; **the owner's hands** | **begun 2026-12-28**: the walking states, the hop, vault, mantle, climb, drop, ledge grab and gap jump, the camera and the hands, on the dressed district, with a clip for each. **Walls are climbed hold by hold** (ADR-0029), with a jump at the wall and leaps from hold to hold (ADR-0030), which Godot does not do: 54 planted faults, all found. The rules agree on 7 803 cases. `.ci/compare_unreal_walk.sh`: 104 walks of 180 steps, 94 of them within 5 mm; **two end elsewhere**, a landing on a roof's rim and a way that ends inside the slab at the map's edge. The comparison climbs bare walls, as Godot does. Left: the other states; the owner has not tried it, nor anybody a real gamepad |
 | 4 | The network: authority, prediction, snapshots, rewind | the four latency profiles of US-0036 | — |
-| 5 | The crowd: 78 civilians, clones, groups, benches, startle | the census of US-0103, and the frame time | — |
-| 6 | The match: phases, contracts, kill, stun, blend, Cinderfall, the Lunge, score | a whole match by bots, its score log folded in both builds | — |
-| 7 | HUD, results, strings | the HUD probe's pictures side by side | — |
+| 5 | The crowd: 78 civilians, clones, groups, benches, startle | the census of US-0103, and the frame time | **begun 2026-12-29**: 48 people in companies that walk, stand and talk, run from a killing and are buried out of sight, round everything that stands in the street (ADR-0033). Left: the full number, benches, groups that hide one, the census |
+| 6 | The match: phases, contracts, kill, stun, blend, Cinderfall, the Lunge, score | a whole match by bots, its score log folded in both builds | **begun 2026-12-29**: `sv::Round` plays one whole on one machine, with every rule of step 2, Cinderfall and Second Face (ADR-0033). Left: the server's, blend, the Lunge, the comparison of a log |
+| 7 | HUD, results, strings | the HUD probe's pictures side by side | **done for one machine 2026-12-29**: menus, HUD, results, a second reader of the one string table (ADR-0033). Left: a lobby, player names from it, the pictures side by side |
 | 8 | Figures and district as final art, MetaHuman heads, sound | the owner's eye | the models exist (US-0110); sound exists in neither build |
 | 9 | A dedicated server | a match over two machines | needs an engine built from source: measured, *Server targets are not currently supported from this engine distribution* |
 
@@ -65,7 +65,7 @@ the integration harness. Their *behaviour* is specified by the GDD and the bible
 
 All of it, and then the owner's word:
 
-- [ ] A full match with bots runs in Unreal from countdown to results.
+- [x] A full match with bots runs in Unreal from countdown to results. *On one machine, 2026-12-29.*
 - [ ] Every rule in `scripts/core/` is in the core with its cases, or is named here as not needed.
 - [ ] The owner has played both on the same day and would not go back.
 - [ ] The frame time on the reference machine is measured with a full crowd.

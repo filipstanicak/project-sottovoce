@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-29 — Unreal has a match (owner decision 25, ADR-0033).** `unreal.bat`, Play: five stand-ins, 48
+  people, menus, HUD and results as the reference lays them out, Cinderfall and Second Face, the hunter
+  picks the figure (ADR-0025). `sv::Round` in the core holds it; one machine, no network, no sound, no Lunge.
 - **2026-12-29 — the figures move cleanly, and the score pays what the reference pays (owner decisions
   24 and 25, ADR-0031, ADR-0032).** In Unreal a body turns to where it goes, legs go by the ground covered
   and standing feet stay put. Eight new bonuses and variety over the match are the Unreal core's;
@@ -306,7 +309,7 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
   C++ core without a line of Unreal in it, each held to what the Godot build answers: the match's own
   rules and traversal are over and agree on 7 803 cases. **Godot stays the playable build and
   gets repairs only**; it got three: a climb and a drop ran through the wall, a way ended a step
-  short, a leap ignored its assist. `unreal.bat` walks and climbs the district; no match yet. Models
+  short, a leap ignored its assist. `unreal.bat` starts it. Models
   live in the private `sottovoce-content`, cloned into `unreal/Content/`: never commit one here.
 - **2026-12-28 — the rules were reviewed whole (owner decision 19, ADR-0027).** Figures may be files
   under CC0 or CC BY 4.0, at three distances; the 60 % balance target is dropped until several humans
@@ -447,7 +450,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 22 | Climbing by holds instead of up bare walls | **Settled 2026-12-28**, ADR-0029, Unreal only. The four `TUN-TRAVERSE-HOLD-*` values: *"für den Anfang ist es ok"* | — |
 | 23 | Jumping at a wall, leaping between holds | **Settled 2026-12-29**, ADR-0030, Unreal only. Open: the two `TUN-TRAVERSE-LEAP-*` values, and what a leap costs in suspicion | charge it as running: it is faster than climbing |
 | 24 | Clean animation at the reference's speed | **Settled 2026-12-29**, ADR-0031, Unreal only. Open: are kill and stun judged from the look or from the body | the look, as the reference |
-| 25 | Scoring, HUD and menus as the reference | **Scoring settled 2026-12-29**, ADR-0032. Open: its ten-minute match with six to eight players against our eight minutes with four to six | after the first human playtest |
+| 25 | Scoring, HUD and menus as the reference | **Settled 2026-12-29**, ADR-0032, ADR-0033, Unreal only. Open: its ten-minute match with six to eight players against our eight minutes with four to six | after the first human playtest |
 | 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.
@@ -464,7 +467,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | Tests | **66 arch + 259 unit + 34 integration scripts**, holding 268 + 2 137 + 248 tests and 1 929 + 38 481 + 717 assertions (measured 2026-12-28; integration 192.3 s here, 178 s in CI). **Eight are `pending` by design**, seven unit and one integration, each reporting a finding code cannot fix — among them upstream at 145 % and downstream at 112 % of budget, the crowd's wire cost, two spawn rules GDD-05 §2.7 is short of, and an NPC aimed into the void. The script counts are guarded by `test_claude_md_counts_are_current.gd`; the rest is a snapshot. The integration budget is 220 s, enforced in CI |
 | Tuning | **326** tunables in 14 resource classes; **39** cross-field invariants, all asserting. Eight IDs deprecated and never reused (TUNABLES §19); three neutralised at 0 with their IDs live: `TUN-SCORE-RECKLESS` (ADR-0013), `TUN-SUSPICION-GAIN-OPEN` (ADR-0020) and `TUN-STUN-MIN-TIER` (ADR-0022 A). `test_tunables_match_the_document.gd` holds the shipped profile to TUNABLES |
 | Autoloads | Eight. `Tuning` precomputes durations into two tick tables, 30 Hz and 60 Hz — trap 9 |
-| Strings | `data/strings/en.csv`, 119 keys |
+| Strings | `data/strings/en.csv`, 228 keys, read by both builds |
 | Boot | Branches on `--server`; 8 CLI flags parsed in pure Core; 5 export presets. The server boots into `LOBBY` and **simulates nothing** below `TUN-LOBBY-MIN-PLAYERS` 4 — `--min-players` lowers it, and `sandbox.bat` passes 1 |
 | Map | `MAP-VETRAIO`, a greybox of 120 × 120 m **dressed on the client since US-0108** (`DistrictDressing`: 58 550 triangles, ten materials, no texture and no collider; `WorldLook` is the sun and sky); the generated scene is unchanged; the navmesh is baked at build time and committed (281 polygons since the five benches, each carved out by an obstacle, 0.400 m above the street). `MAP-SANDBOX` is the 40 m debug bench. Both generated — trap 1 |
 | Pawn | **17 states.** `PawnStateId.ALL`'s order is the wire and append-only (`Staggered` 14, `Lunging` 15, `Choking` 16), paired with `PROTOCOL_VERSION` by a test. `Blended` is declared and **unreachable** — its entry condition is server-only, so `SYS-BLEND` writes `blend_state` instead. Every living state can reach `Dead`. `Staggered` is interruptible and keeps the camera; `Choking` has no exit of its own and the server releases it |
