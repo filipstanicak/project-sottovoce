@@ -217,9 +217,10 @@ void ASvPawn::Draw(double Part, double DeltaSeconds)
 		Looks = Last.look_yaw;
 		LooksUp = Last.look_pitch;
 	}
-	const sv::Vec3 Feet = Between(Before.position, Now.position, Part);
 	const sv::figure::Acting Was = sv::figure::acting(Before, Tuning);
 	const sv::figure::Acting Is = Held.bHeld ? Held.Looks : sv::figure::acting(Now, Tuning);
+	const bool bGoes = Is.act == sv::figure::Act::None;
+	const sv::Vec3 Feet = SvSpace::FromUnreal(Heft.After(SvSpace::ToUnreal(Between(Before.position, Now.position, Part)), bGoes, DeltaSeconds));
 	const double Turn = Was.yaw + FMath::FindDeltaAngleRadians(Was.yaw, Is.yaw) * Part;
 	// It begins to turn and it ends turning: at one even rate a body turns like a door.
 	const double From = Facing;
@@ -228,7 +229,7 @@ void ASvPawn::Draw(double Part, double DeltaSeconds)
 	const double Most = TurnsAt * DeltaSeconds;
 	Facing = FMath::UnwindRadians(From + FMath::Clamp(FMath::FindDeltaAngleRadians(From, Turn + Off), -Most, Most));
 	SetActorLocationAndRotation(SvSpace::ToUnreal(Feet), SvSpace::FigureTurn(Facing));
-	Figure->SetPace(FMath::Sqrt(FMath::Square(double(Now.velocity.x)) + FMath::Square(double(Now.velocity.z))));
+	Figure->SetPace(bGoes ? Heft.Pace() : FMath::Sqrt(FMath::Square(double(Now.velocity.x)) + FMath::Square(double(Now.velocity.z))));
 	Figure->SetAct(Is.act, Is.part);
 	sv::figure::Hands Reach = sv::figure::hands(Now, Tuning);
 	const sv::figure::Hands Reached = sv::figure::hands(Before, Tuning);

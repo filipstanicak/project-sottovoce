@@ -94,6 +94,8 @@ void Round::tick(const Local& you) {
 	walk_along(you);
 	for (Player& p : players_) hunt(p);
 	drain_chases();
+	for (Player& p : players_) keep_lock(p);
+	if (you.lock != Lock::None) press_lock(kYou, you);
 	if (you.kill) press_kill(kYou);
 	if (you.stun) press_stun(kYou);
 	for (const Trick which : {Trick::Cinderfall, Trick::SecondFace}) {

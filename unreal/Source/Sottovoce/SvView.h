@@ -76,7 +76,6 @@ struct FSvView
 	bool bContract = false;
 	int32 Face = 0;
 	FString Name;
-	bool bSure = false;
 	bool bHunting = false;
 	double HuntLeft = 0.0;
 
@@ -88,7 +87,6 @@ struct FSvView
 	double Bearing = 0.0;
 	double HalfWidth = 0.0;
 	double Beat = 1.0;
-	double Lock = 0.0;
 	int32 Above = 0;
 	bool bSeen = false;
 	bool bInReach = false;
@@ -105,7 +103,12 @@ struct FSvView
 	double BackIn = 0.0;
 
 	/// Shares of the window.
-	TOptional<FVector2D> MarkContract;
+	/// Over whoever one has locked onto, and over whom one would if one let go now. It is one's own
+	/// choice that is shown, and never who that is.
+	TOptional<FVector2D> MarkLock;
+	TOptional<FVector2D> MarkAim;
+	bool bLocked = false;
+	bool bAims = false;
 	TOptional<FVector2D> MarkHunter;
 
 	TArray<FSvAward> Awards;

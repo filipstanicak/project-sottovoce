@@ -88,15 +88,12 @@ void FSvReader::ReadHunt(const sv::Round& Round, const ASvMatch& Match, double L
 	if (!Is.bContract)
 	{
 		Is.bHunting = Is.bSeen = false;
-		Is.Lock = 0.0;
 		return;
 	}
 	const sv::Tuning& T = Round.tuning();
 	const sv::Player& Prey = Round.player(You.contract);
 	Is.Face = Round.dealt_face(You.contract);
 	Is.Name = NameOf(You.contract);
-	Is.bSure = Round.lock().portrait_revealed(kYou, You.contract);
-	Is.Lock = Round.lock().fraction_of(kYou);
 	Is.bSeen = You.sees_contract;
 	const double Metres = sv::compass::distance_to(You.body.at, Prey.body.at);
 	const double Shown = -sv::compass::angle_between(Look, sv::compass::shown_bearing(You.body.at, Prey.body.at, You.contract, Round.now(), T));
@@ -131,7 +128,7 @@ void FSvReader::ReadChase(const sv::Round& Round, double Look)
 	}
 }
 
-/// A mark over one's own contract while the lock shows it, and over a hunter who is in the open.
+/// A mark over whoever one has picked out oneself, and over a hunter who is in the open.
 void FSvReader::ReadMarks(const sv::Round& Round, const ASvMatch& Match, const APlayerController& Player)
 {
 	const auto On = [&](int32 Id) -> TOptional<FVector2D>
@@ -147,11 +144,19 @@ void FSvReader::ReadMarks(const sv::Round& Round, const ASvMatch& Match, const A
 		return FVector2D(At.X / Wide, At.Y / High);
 	};
 	const sv::Player& You = Round.player(kYou);
-	Is.MarkContract.Reset();
+	Is.MarkLock.Reset();
+	Is.MarkAim.Reset();
 	Is.MarkHunter.Reset();
-	if (Is.bContract && Round.lock().revealing(kYou))
+	Is.bLocked = You.locked != sv::kNobody;
+	Is.bAims = Match.Aiming() && !Is.bDead;
+	if (Is.bLocked)
 	{
-		Is.MarkContract = On(You.contract);
+		Is.MarkLock = On(You.locked);
+	}
+	const int32 Aimed = Is.bAims ? Match.AimsAt() : sv::kNobody;
+	if (Aimed != sv::kNobody && Aimed != You.locked)
+	{
+		Is.MarkAim = On(Aimed);
 	}
 	const int32 Hunter = Round.pursuit().hunter_of(kYou);
 	if (Is.Run == ESvChase::Seen && sv::compass::distance_to(You.body.at, Round.player(Hunter).body.at) < HunterIsKnown)

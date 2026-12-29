@@ -40,6 +40,8 @@ public:
 	void Arc(FVector2D Middle, FVector2D Radius, double From, double To, double Thick, const FLinearColor& Colour);
 	/// The same from the middle outwards, its colour gone where it begins.
 	void Wedge(FVector2D Middle, FVector2D Radius, double From, double To, double Inner, const FLinearColor& Colour);
+	/// A sign over somebody's head: open while one aims, shut once it holds.
+	void Clasp(FVector2D At, const FLinearColor& Colour, bool bShut);
 	void Picture(const FSlateBrush* Brush, double X, double Y, double W, double H, const FLinearColor& Tint = FLinearColor::White);
 	/// The whole window, past the instruments' own band.
 	void Everywhere(const FLinearColor& Colour);

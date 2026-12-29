@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "SvInput.h"
+#include "SvHeft.h"
 #include "SvTrail.h"
 #include "sv/crowd.h"
 #include "sv/figure.h"
@@ -88,6 +89,8 @@ private:
 	double LedFor = 0.0;
 	double Looks = 0.0;
 	double LooksUp = 0.0;
+	/// Where the figure is drawn, a little behind where the rule has it.
+	FSvHeft Heft;
 	/// What the camera has yet to make up after the body has set off or stopped.
 	FSvTrail Trail;
 	/// Where the figure is drawn facing, a little behind where the rule has it.

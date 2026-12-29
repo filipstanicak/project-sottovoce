@@ -47,5 +47,7 @@ bool pays_as_the_reference();
 /// A whole match by stand-ins: test_round.cpp.
 bool plays_a_round();
 bool walks_along();
+/// And only whom one has picked out is struck: test_lock.cpp.
+bool strikes_whom_it_picked();
 
 }  // namespace sv_test
