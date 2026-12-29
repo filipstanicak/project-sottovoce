@@ -135,6 +135,9 @@ response. Sprint is for *planned* speed; Lunge is for *unplanned* speed.
 
 #### The frame the stick is read in
 
+**In the Unreal build the body turns to where it goes and the camera is free (ADR-0031).** What follows
+about strafing and `TUN-SPEED-BACKPEDAL-MULT` is the Godot build's.
+
 **MOVEMENT IS CAMERA-RELATIVE, AND THE PAWN FACES THE CAMERA.** `InputCommand.move` is an
 intention — forward, back, left, right *as the player sees it* — and the world direction is that
 intention rotated onto the look yaw. The body's facing is the camera's every tick, so the pawn

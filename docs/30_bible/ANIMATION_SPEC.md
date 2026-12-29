@@ -430,6 +430,22 @@ eighth of it and close one after the other in its last third. A foot set on the 
 down as the body goes up, so it stays where it was set. Off the wall the figure turns at 12 rad/s: the
 rule turns it at once, which is drawn as a turn and not as a jump.
 
+**On the ground (ADR-0031)** walk, stroll, run and sprint share one phase, and it goes by the ground covered
+over the stride each of them measures. Loops are whole frames at 60 a second, or each round begins with a
+jerk. A change of clip is not a blend: the new one plays at once, and the difference to the old pose dies away
+with its own momentum (`FSvEase`). Standing feet are planted in the world, each at its own height, and step
+under the body when it has turned or moved (`FSvFeet`).
+
+| | Speed | Round |
+|---|---|---|
+| Walk | 1.4 m/s | 1.17 s |
+| Stroll | 2.2 m/s | 0.75 s |
+| Run | 4.5 m/s | 0.62 s |
+| Sprint | 6.2 m/s | 0.53 s |
+
+A fall faster than 6.5 m/s flails, a round every 6 m. Out of the air the knees give by how fast it came down,
+and at a run and faster than 8.5 m/s it goes over the shoulder. Both are drawn only: no rule waits for them.
+
 ---
 
 ## 10. Retired clips

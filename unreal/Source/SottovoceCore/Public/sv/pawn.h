@@ -44,6 +44,9 @@ struct Pawn {
 	Vec3 position;
 	Vec3 velocity;
 	double yaw = 0.0;
+	/// The body turns to where it goes, and there is no walking backwards (ADR-0031). Not so in the
+	/// reference build, whose pawn faces the view.
+	bool faces_its_way = false;
 	bool grounded = true;
 	PawnState state = PawnState::Idle;
 	int held_buttons = 0;

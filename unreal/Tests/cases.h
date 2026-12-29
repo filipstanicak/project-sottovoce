@@ -40,5 +40,9 @@ bool climbs_by_holds();
 bool holds_lead_up();
 /// And through the air from one to the next: test_leaps.cpp.
 bool leaps_from_hold_to_hold();
+/// A body turns to where it goes: test_facing.cpp.
+bool faces_its_own_way();
+/// What the reference pays for and the Godot build does not: test_score.cpp.
+bool pays_as_the_reference();
 
 }  // namespace sv_test

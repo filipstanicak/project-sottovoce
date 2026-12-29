@@ -1,6 +1,7 @@
 #include "sv/score.h"
 
 #include <algorithm>
+#include <set>
 
 #include "sv/ticks.h"
 
@@ -11,6 +12,14 @@ namespace {
 int found(const std::map<int, int>& in, int key, int otherwise = 0) {
 	const auto at = in.find(key);
 	return at == in.end() ? otherwise : at->second;
+}
+
+/// What is paid for how a thing was done, and not for the thing.
+bool is_bonus(ScoreKind kind) {
+	switch (kind) {
+	case ScoreKind::Contract: case ScoreKind::Variety: case ScoreKind::Reckless: case ScoreKind::Death: return false;
+	default: return true;
+	}
 }
 
 }  // namespace
@@ -41,13 +50,51 @@ std::vector<ScoreAward> for_kill(const KillFacts& f, const Tuning& t) {
 	pay(hunt > 0.0, ScoreKind::LongHunt, hunt);
 	pay(f.vendetta, ScoreKind::Vendetta, s.vendetta);
 	pay(f.poisoned, ScoreKind::Poisoned, s.poisoned);
+	pay(f.first_blood, ScoreKind::FirstBlood, s.firstblood);
+	pay(f.acrobatic, ScoreKind::Acrobatic, s.acrobatic);
+	pay(f.grounded, ScoreKind::Grounded, s.grounded);
+	pay(f.rival <= s.near_radius, ScoreKind::Poacher, s.poacher);
+	pay(f.prey <= s.near_radius, ScoreKind::Savior, s.savior);
+	pay(f.since_escape >= 0 && f.since_escape <= net_ticks(s.chain_window, t), ScoreKind::Chain, s.chain);
 	return awards;
 }
 
-std::vector<ScoreAward> for_escape(int tick, int prey, int hunter, bool close_call, const ScoringTuning& s) {
+std::vector<ScoreAward> for_escape(int tick, int prey, int hunter, bool close_call, const ScoringTuning& s,
+	int hunters) {
 	std::vector<ScoreAward> awards{{tick, ScoreKind::Escape, prey, hunter, s.escape}};
 	if (close_call) awards.push_back({tick, ScoreKind::CloseCall, prey, hunter, s.closecall});
+	if (hunters > 1) awards.push_back({tick, ScoreKind::Shaken, prey, hunter, s.shaken * (hunters - 1)});
 	return awards;
+}
+
+std::vector<ScoreAward> for_lure(int tick, int prey, int hunter, double apart, const ScoringTuning& s) {
+	if (apart > s.near_radius) return {};
+	return {{tick, ScoreKind::Lure, prey, hunter, s.lure}};
+}
+
+int kinds_earned(const Log& log, int actor) {
+	std::set<ScoreKind> kinds;
+	for (const ScoreEvent& event : log) {
+		if (event.actor == actor && is_bonus(event.kind)) kinds.insert(event.kind);
+	}
+	return int(kinds.size());
+}
+
+std::vector<ScoreAward> for_variety(const Log& log, int actor, int tick, const ScoringTuning& s) {
+	const struct { int kinds; double points; } steps[] = {
+		{5, s.variety_five}, {10, s.variety_ten}, {15, s.variety_fifteen}};
+	const int earned = kinds_earned(log, actor);
+	int paid = count_of(log, actor, ScoreKind::Variety);
+	std::vector<ScoreAward> awards;
+	for (const auto& step : steps) {
+		if (earned >= step.kinds && paid-- <= 0) awards.push_back({tick, ScoreKind::Variety, actor, actor, step.points});
+	}
+	return awards;
+}
+
+bool nobody_has_killed(const Log& log) {
+	return std::none_of(log.begin(), log.end(),
+		[](const ScoreEvent& event) { return event.kind == ScoreKind::Contract; });
 }
 
 std::map<int, int> totals(const Log& log) {
@@ -148,6 +195,7 @@ void ScoreWindows::note_lock(int peer, int tick) {
 void ScoreWindows::report_death(int peer) {
 	break_focus(peer);
 	hunt_from_.erase(peer);
+	escaped_.erase(peer);
 }
 
 void ScoreWindows::forget(int peer) {
@@ -156,6 +204,7 @@ void ScoreWindows::forget(int peer) {
 	focus_.erase(peer);
 	hunt_from_.erase(peer);
 	killed_by_.erase(peer);
+	escaped_.erase(peer);
 	std::erase_if(killed_by_, [&](const auto& row) { return row.second == peer; });
 }
 
@@ -175,6 +224,11 @@ int ScoreWindows::focus_ticks(int peer) const {
 int ScoreWindows::hunt_ticks(int peer, int now) const {
 	const auto at = hunt_from_.find(peer);
 	return at == hunt_from_.end() ? 0 : std::max(now - at->second, 0);
+}
+
+int ScoreWindows::since_escape(int peer, int now) const {
+	const auto at = escaped_.find(peer);
+	return at == escaped_.end() ? KillFacts::kNever : std::max(now - at->second, 0);
 }
 
 bool ScoreWindows::avenges(int killer, int victim) const {

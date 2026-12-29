@@ -47,47 +47,55 @@ void USvFigure::Wear(const FString& Who)
 		Part->SetupAttachment(this);
 		Part->SetSkeletalMeshAsset(Mesh);
 		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Part->SetAnimInstanceClass(USvFigureAnim::StaticClass());
-		Part->RegisterComponent();
-		if (USvFigureAnim* Anim = Cast<USvFigureAnim>(Part->GetAnimInstance()))
+		if (Parts.IsEmpty())
 		{
-			Anim->Wear(Clips);
+			Part->SetAnimInstanceClass(USvFigureAnim::StaticClass());
 		}
+		else
+		{
+			// One skeleton moves, and the face and the clothes go with it.
+			Part->SetLeaderPoseComponent(Parts[0]);
+		}
+		// Seen or not: a foot that stands must be known to stand.
+		Part->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		Part->RegisterComponent();
 		Parts.Add(Part);
+		if (Parts.Num() == 1)
+		{
+			Anim()->Wear(Clips);
+		}
 	}
 }
 
+USvFigureAnim* USvFigure::Anim() const { return Parts.IsEmpty() ? nullptr : Cast<USvFigureAnim>(Parts[0]->GetAnimInstance()); }
+
 void USvFigure::SetPace(double MetresPerSecond)
 {
-	for (USkeletalMeshComponent* Part : Parts)
+	if (USvFigureAnim* Is = Anim())
 	{
-		if (USvFigureAnim* Anim = Cast<USvFigureAnim>(Part->GetAnimInstance()))
-		{
-			Anim->SetPace(MetresPerSecond);
-		}
+		Is->SetPace(MetresPerSecond);
 	}
 }
 
 void USvFigure::SetAct(sv::figure::Act Act, double Part)
 {
-	for (USkeletalMeshComponent* Body : Parts)
+	if (USvFigureAnim* Is = Anim())
 	{
-		if (USvFigureAnim* Anim = Cast<USvFigureAnim>(Body->GetAnimInstance()))
-		{
-			Anim->SetAct(Act, Part);
-		}
+		Is->SetAct(Act, Part);
 	}
 }
 
 void USvFigure::SetHands(const sv::figure::Hands& Hands)
 {
-	for (USkeletalMeshComponent* Body : Parts)
+	if (USvFigureAnim* Is = Anim())
 	{
-		if (USvFigureAnim* Anim = Cast<USvFigureAnim>(Body->GetAnimInstance()))
-		{
-			Anim->SetHands(Hands);
-		}
+		Is->SetHands(Hands);
 	}
+}
+
+FVector USvFigure::Joint(FName Name) const
+{
+	return Parts.IsEmpty() ? GetComponentLocation() : Parts[0]->GetBoneLocation(Name);
 }
 
 void USvFigure::StandIn()

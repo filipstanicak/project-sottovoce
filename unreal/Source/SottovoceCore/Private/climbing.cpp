@@ -1,6 +1,7 @@
 #include "climbing.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "sv/camera_arm.h"
 #include "sv/holds.h"
@@ -102,8 +103,13 @@ PawnState hand_over(Pawn& pawn, const Command& c, const MovementTuning& m) {
 }
 
 PawnState hold_to_hold(Pawn& pawn, const Command& c, const Tuning& t) {
+	const double up = std::abs(double(pawn.way_to.y) - pawn.way_from.y);
 	const double way = pawn.way_from.distance_to(pawn.way_to);
-	const int ticks = std::max(step_ticks(way / std::max(double(t.movement.climb), 0.001), t), 1);
+	// Along the wall a hand goes out, takes and is followed; up it, both legs push.
+	const double aside = std::sqrt(std::max(way * way - up * up, 0.0));
+	const double takes = std::max(way / std::max(double(t.movement.climb), 0.001),
+		aside / std::max(double(t.movement.hold_aside_speed), 0.001));
+	const int ticks = std::max(step_ticks(takes, t), 1);
 	if (pawn.state_timer < ticks) {
 		// A pull and a catch, not a lift: half of the way is eased.
 		const double part = double(pawn.state_timer) / ticks;

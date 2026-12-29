@@ -57,7 +57,8 @@ The enums keep the Godot order: it is the order on the wire and in the recorded 
 
 Steps 2 and 8 need nothing from each other and may run beside the rest.
 
-**What is built new rather than carried over:** climbing by holds and leaping between them, scenes, shaders, HUD widgets, the procedural figures and
+**What is built new rather than carried over:** climbing by holds and leaping between them, a body
+that turns to where it goes (ADR-0031), the bonuses of ADR-0032, scenes, shaders, HUD widgets, the procedural figures and
 the integration harness. Their *behaviour* is specified by the GDD and the bibles, which stand.
 
 ## 4. The gate: when Godot goes

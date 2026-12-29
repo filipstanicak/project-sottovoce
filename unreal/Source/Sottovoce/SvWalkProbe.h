@@ -10,6 +10,8 @@
 ///     -SvWalk=<commands> -SvPath=<answers>     every step at once, then quits
 ///     -SvWalk=<commands> -SvShots=<folder>     as played, a picture every two seconds
 ///
+///     -SvWalk=<commands> -SvFeet=<answers>     as played, and where the joints were in every frame
+///
 ///     -SvHands                              presses real keys, turns a real mouse, says what came of it
 ///
 /// The commands are tools/walk_export.gd's: one line a step, and `stand x y z` before a walk. Not in a shipping build.
@@ -30,6 +32,8 @@ private:
 	/// The way from a key to a step, which a scripted walk goes round.
 	void PressKeys(class APlayerController& Player, const class ASvPawn& Pawn);
 	void WalkAtOnce(class ASvPawn& Pawn);
+	/// Where the feet, the hips and the head were drawn, a line a frame.
+	void Watch(const class ASvPawn& Pawn, double DeltaSeconds);
 
 	/// Five numbers a step: right, ahead, yaw, pitch, buttons.
 	TArray<double> Asked;
@@ -40,4 +44,5 @@ private:
 	int32 Frames = 0;
 	double Slowest = 0.0;
 	bool bStarted = false;
+	FString Seen;
 };
