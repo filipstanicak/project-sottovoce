@@ -134,10 +134,18 @@ void Round::follow(const Local& you) {
 	p.airborne = !you.grounded || you.state == PawnState::Climb || you.state == PawnState::Drop;
 }
 
+bool Round::close_by(const Figure& civilian, const Player& p) const {
+	return civilian.doing == Doing::Moves && civilian.at.distance_to(p.body.at) <= tuning_.suspicion.blend_pocket_radius;
+}
+
+bool Round::hides(const Figure& civilian, int id) const {
+	return !civilian.player && living(id) && player(id).heat.blending && close_by(civilian, player(id));
+}
+
 void Round::hide(Player& p) {
 	int around = 0;
 	for (const Figure& one : crowd_.people()) {
-		around += one.doing == Doing::Moves && one.at.distance_to(p.body.at) <= tuning_.suspicion.blend_pocket_radius ? 1 : 0;
+		around += close_by(one, p) ? 1 : 0;
 	}
 	const bool calm = p.body.pace <= tuning_.suspicion.break_on_speed && p.body.doing == Doing::Moves;
 	p.among = calm && around >= tuning_.suspicion.blend_pocket_min_npc ? p.among + 1 : 0;

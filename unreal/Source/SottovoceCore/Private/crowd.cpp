@@ -11,6 +11,8 @@ namespace {
 
 /// How a company stands and walks. It is what the street looks like, and no rule.
 constexpr int kTogether = 4;
+/// Metres. A company strung out further than this leaves offers nothing worth drawing.
+constexpr double kSmallestNet = 0.3;
 constexpr double kStandsLeast = 10.0;
 constexpr double kStandsMost = 26.0;
 constexpr double kFlees = 3.5;
@@ -148,6 +150,29 @@ void Crowd::step(Company& company, int tick, double dt) {
 
 void Crowd::step(int tick, double dt) {
 	for (Company& company : companies_) step(company, tick, dt);
+}
+
+/// A promise kept at every point of it: whoever is `radius` from the middle is no further than the
+/// pocket's own reach from each of the people it takes.
+std::vector<Net> Crowd::nets() const {
+	const std::size_t needed = std::size_t(std::max(tuning_.suspicion.blend_pocket_min_npc, 1));
+	std::vector<Net> all;
+	for (const Company& company : companies_) {
+		std::vector<Vec3> there;
+		for (const int member : company.members) {
+			const Figure& one = people_[std::size_t(member)];
+			if (one.doing == Doing::Moves) there.push_back(one.at);
+		}
+		if (there.size() < needed) continue;
+		Vec3 middle;
+		for (const Vec3& at : there) middle = middle + at * (1.0f / float(there.size()));
+		std::vector<double> away;
+		for (const Vec3& at : there) away.push_back(middle.distance_to(at));
+		std::sort(away.begin(), away.end());
+		const double radius = tuning_.suspicion.blend_pocket_radius - away[needed - 1];
+		if (radius >= kSmallestNet) all.push_back({middle, radius});
+	}
+	return all;
 }
 
 void Crowd::bury(int tick, const std::vector<Vec3>& eyes) {

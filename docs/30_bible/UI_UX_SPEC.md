@@ -318,7 +318,9 @@ reference draws it — `Palette.blend_net`, with a fainter dark seam beside each
 (`blend_net_seam`), because on the greybox's sunlit floor a white line alone vanished. Its colours
 reach the shader as uniforms from the palette, so a shader string cannot become the literal the
 guard is blind to. **The blender's own group is greyed** on their screen alone (GDD-03 §4.1.6);
-that grey is a body's, half way to `PersonaBody.GREY`, and keeps the persona readable.
+that grey is a body's, half way to `PersonaBody.GREY`, and keeps the persona readable. **In Unreal**
+`USvNets` lays the net as a decal under every company large enough to hide in, walking ones too: a
+player who goes at their pace stays hidden. `sv::Crowd::nets` keeps the promise at every point of it.
 
 ### 7.1 The four palettes
 

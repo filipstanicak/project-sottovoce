@@ -63,7 +63,8 @@ that none of the three needs.
 - The kill and the stun are judged from where the camera looks and not from the body: owner decision 24.
 - Carts, stalls and pots stop the player's body in the engine only: the core's solids do not hold them, so a
   server would not know them.
-- A net under a group, the Lunge, sound and a lobby are missing here. Godot has the first two.
+- Walking along inside a group, benches to blend on, the Lunge, sound and a lobby are missing here. Godot
+  has the first three.
 
 ### Neutral
 - Five stand-ins and 48 civilians are what looked right. The crowd's real number is step 5.

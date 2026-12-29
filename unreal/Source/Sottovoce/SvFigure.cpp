@@ -7,6 +7,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "SvFigureAnim.h"
 
 namespace
@@ -72,6 +73,7 @@ void USvFigure::TakeOff()
 	Plain.Reset();
 	Shown = 0;
 	Lying = 0.0;
+	bGrey = false;
 	if (Capsule != nullptr)
 	{
 		Capsule->DestroyComponent();
@@ -85,6 +87,8 @@ void USvFigure::PutOn(USkeletalMesh* Mesh, int32 Plainness)
 	Part->SetupAttachment(this);
 	Part->SetSkeletalMeshAsset(Mesh);
 	Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// The net lies on the ground and not on the shoes.
+	Part->SetReceivesDecals(false);
 	if (Parts.IsEmpty())
 	{
 		Part->SetAnimInstanceClass(USvFigureAnim::StaticClass());
@@ -167,6 +171,20 @@ void USvFigure::SetAct(sv::figure::Act Act, double Part)
 	if (USvFigureAnim* Is = Anim())
 	{
 		Is->SetAct(Act, Part);
+	}
+}
+
+void USvFigure::Grey(bool bIs)
+{
+	if (bIs == bGrey)
+	{
+		return;
+	}
+	bGrey = bIs;
+	UMaterialInterface* Veil = bIs ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Fx/M_Grey.M_Grey")) : nullptr;
+	for (USkeletalMeshComponent* Part : Parts)
+	{
+		Part->SetOverlayMaterial(Veil);
 	}
 }
 

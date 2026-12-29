@@ -60,6 +60,12 @@ SV_API void step_up(Figure& body, int since, const Tuning& t);
 /// Turns a body towards `to` and carries it there, `pace` metres a second at the most.
 SV_API void carry(Figure& body, Vec3 to, double pace, double dt, const MovementTuning& m);
 
+/// A place in which whoever stands is hidden, on the ground.
+struct Net {
+	Vec3 at;
+	double radius = 0.0;
+};
+
 class SV_API Crowd {
 public:
 	Crowd(const Streets& streets, Rng& rng, const Tuning& tuning, int people);
@@ -69,6 +75,9 @@ public:
 	/// The dead lie for a while, and are back among their company once nobody is near to see it.
 	void bury(int tick, const std::vector<Vec3>& eyes);
 	const std::vector<Figure>& people() const { return people_; }
+	/// Under every company large enough to hide in, standing or walking. Made from the people of the
+	/// street alone: a net that moved for a player would be a marker over them (never-do 12).
+	std::vector<Net> nets() const;
 	Figure* find(int id);
 
 private:

@@ -66,6 +66,8 @@ private:
 	TArray<TObjectPtr<USvFigure>> Figures;
 	UPROPERTY()
 	TArray<TObjectPtr<class UStaticMeshComponent>> Clouds;
+	UPROPERTY()
+	TObjectPtr<class USvNets> Nets;
 	double Owed = 0.0;
 	bool bKill = false;
 	bool bStun = false;

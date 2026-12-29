@@ -105,6 +105,9 @@ public:
 	const PursuitBoard& pursuit() const { return pursuit_; }
 	const CompassLock& lock() const { return lock_; }
 	const std::vector<Cloud>& clouds() const { return clouds_; }
+	std::vector<Net> nets() const { return crowd_.nets(); }
+	/// Is this one of the people somebody is hidden among right now?
+	bool hides(const Figure& civilian, int id) const;
 	/// 0 is ready, 1 just used.
 	double cooling(int id, Trick which) const;
 	/// The face somebody was dealt, whatever they wear.
@@ -130,6 +133,7 @@ private:
 	void next_phase();
 	void follow(const Local& you);
 	void heat_up(Player& p, double dt);
+	bool close_by(const Figure& civilian, const Player& p) const;
 	void hide(Player& p);
 	void hunt(Player& p);
 	void drain_chases();
