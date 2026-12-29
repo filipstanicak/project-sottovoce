@@ -26,6 +26,7 @@ namespace
 	constexpr int32 Players = 6;
 	constexpr int32 People = 48;
 	constexpr int32 MostTicksAFrame = 4;
+	constexpr double TreeKerb = 145.0;
 	constexpr double WidestThing = 520.0;   // Centimetres. What is wider is a house or a roof.
 	const TCHAR* const Folders[] = {TEXT("vetraio"), TEXT("lucerna"), TEXT("pesatore"), TEXT("cantatrice"),
 		TEXT("porter"), TEXT("fishwife"), TEXT("mendicant"), TEXT("watercarrier"), TEXT("child")};
@@ -68,8 +69,12 @@ void ASvMatch::LayStreets()
 {
 	Streets = MakeUnique<sv::Streets>(sv::vetraio::kSolid, 120);
 	int32 Things = 0;
-	const auto Block = [&](const FBox& Is)
+	const auto Block = [&](const UStaticMesh& Mesh, const FTransform& Where)
 	{
+		// A tree is as wide as its crown, and in the way as far as the kerb round its foot.
+		const bool bTree = Mesh.GetName().Contains(TEXT("_tree_"));
+		const FVector Foot = Where.GetLocation();
+		const FBox Is = bTree ? FBox(Foot - FVector(TreeKerb, TreeKerb, 0.0), Foot + FVector(TreeKerb, TreeKerb, 46.0)) : Mesh.GetBoundingBox().TransformBy(Where);
 		const FVector Size = Is.GetSize();
 		const bool bStands = Is.Min.Z < 60.0 && Is.Max.Z > 35.0;
 		if (bStands && FMath::Max(Size.X, Size.Y) < WidestThing && FMath::Max(Size.X, Size.Y) > 15.0)
@@ -87,7 +92,7 @@ void ASvMatch::LayStreets()
 		{
 			continue;
 		}
-		const FBox Mesh = It->GetStaticMesh()->GetBoundingBox();
+		const UStaticMesh& Mesh = *It->GetStaticMesh();
 		if (const UInstancedStaticMeshComponent* Many = Cast<UInstancedStaticMeshComponent>(*It))
 		{
 			bool bAny = false;
@@ -95,7 +100,7 @@ void ASvMatch::LayStreets()
 			{
 				FTransform Where;
 				Many->GetInstanceTransform(I, Where, true);
-				bAny |= Block(Mesh.TransformBy(Where));
+				bAny |= Block(Mesh, Where);
 			}
 			if (bAny)
 			{
@@ -103,7 +108,7 @@ void ASvMatch::LayStreets()
 			}
 			continue;
 		}
-		if (Block(Mesh.TransformBy(It->GetComponentTransform())))
+		if (Block(Mesh, It->GetComponentTransform()))
 		{
 			Solid.Add(*It);
 		}

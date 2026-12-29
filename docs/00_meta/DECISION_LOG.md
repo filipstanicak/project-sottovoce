@@ -151,6 +151,7 @@ Otherwise a log line is sufficient.
 | 2026-12-29 | ADR-0032 | **Accepted: every bonus the reference pays, at the reference's price — owner decision 25.** Vendetta 100 → 50, focus 6 → 3 s, close call 5 → 10 m in both builds; eight new bonuses and variety over the whole match in the Unreal core. Thirteen new tunables. |
 | 2026-12-29 | ADR-0033 | **Accepted: a match on one machine, with the reference's menus and HUD — owner decision 25.** `sv::Round` plays a whole match in the core against five stand-ins. Menus, HUD and results carry what the reference's carry, in a look of our own. Second Face is built for the first time. Unreal only. |
 | 2026-12-29 | ADR-0034 | **Accepted: a lock is the player's own choice, and confirms nothing — owner decision 26.** A press locks onto somebody in sight, a hold aims; kill and stun go to that figure or to nobody. *Identified* and the mark over the true contract are gone. Unreal only. |
+| 2026-12-29 | ADR-0035 | **Accepted: a stand-in knows what a player knows — owner decision 27.** It hunts by the Compass, the glow and the face, compares, and can take the wrong one; it fears strangers, breaks the line of sight and goes to ground in a company. Each has its own nerve, patience and eye. Hiding now beats running against them. Unreal only. |
 | 2026-12-29 | US-0107 | **In Unreal too a company walks a player along, until they walk out.** Only somebody who has walked into it within the last second joins: whoever just stands there while a company comes by is not swept off. A guest's place is behind the company's own people, so no civilian makes room for a player and gives them away. `sv::follow::steer` writes the command, as in Godot; the same `TUN-BLEND-FOLLOW-*`. |
 
 ---
@@ -193,6 +194,7 @@ Otherwise a log line is sufficient.
 | [ADR-0032](adr/ADR-0032-the-reference-prices-the-kill.md) | Every bonus the reference pays, at the reference's price — owner decision 25 | Accepted | — | 2026-12-29 |
 | [ADR-0033](adr/ADR-0033-a-match-on-one-machine.md) | A match on one machine, with the reference's menus and HUD — owner decision 25 | Accepted | — | 2026-12-29 |
 | [ADR-0034](adr/ADR-0034-a-lock-is-a-choice.md) | A lock is the player's own choice, and confirms nothing — owner decision 26 | Accepted | — | 2026-12-29 |
+| [ADR-0035](adr/ADR-0035-a-stand-in-knows-what-a-player-knows.md) | A stand-in knows what a player knows — owner decision 27 | Accepted | — | 2026-12-29 |
 
 **Three rows were missing from this table until 2026-08-26** — ADR-0012, ADR-0013 and ADR-0014
 existed as files and as §1 log lines while this index stopped at ADR-0011. Nothing was wrong

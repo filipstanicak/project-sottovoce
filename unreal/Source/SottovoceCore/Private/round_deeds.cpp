@@ -115,7 +115,7 @@ void Round::begin(int killer, int victim) {
 	dies->doing = Doing::Dies;
 	p.body.since = dies->since = age_;
 	dies->victim = killer;
-	p.feet.stop();
+	p.mind.feet.stop();
 	blows_[killer] = blow;
 }
 
@@ -184,7 +184,7 @@ void Round::press_stun(int stunner) {
 	down.body.since = age_;
 	step_to(p.body, down.body);
 	down.body.pace = 0.0;
-	down.feet.stop();
+	down.mind.feet.stop();
 	pay({{clock_, ScoreKind::Stun, stunner, hunter, tuning_.scoring.stun}});
 	say(Happened::Stunned, stunner, hunter);
 	lose_contract(hunter, stunner);
@@ -203,7 +203,7 @@ void Round::finish_deeds() {
 		// Whoever has hands is carried by the pawn, and only turned here.
 		const Vec3 stands = body.at;
 		if (body.doing != Doing::Moves) step_up(body, age_ - body.since, tuning_);
-		if (body.id == kYou && !plays_itself) body.at = stands;
+		body.at = body.id == kYou && !plays_itself ? stands : streets_.step(stands, body.at);
 		if ((body.doing == Doing::Kills && over(body, c.kill_anim_duration)) || (body.doing == Doing::Stuns && over(body, c.stun_anim_duration))
 			|| (body.doing == Doing::Stunned && over(body, c.stun_freeze))) {
 			body.doing = Doing::Moves;

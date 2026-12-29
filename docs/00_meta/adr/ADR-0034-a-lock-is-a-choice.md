@@ -63,7 +63,7 @@ The two open questions were read up in the reference before building:
 ### Negative — stated honestly
 - **Hunting is harder than yesterday**: nothing says any longer that it is the right one.
 - A sign over a body is what never-do #12 is careful about. This one shows only what the player chose.
-- The stand-ins need no lock, since they know their contract. That waits for the work on the bots.
+- The stand-ins lock onto whom they strike, in the moment they strike (ADR-0035).
 
 ### Neutral
 - `sv::CompassLock` stays in the core: `SCORE-LONGHUNT` counts from it. Nobody is shown it.

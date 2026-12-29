@@ -49,5 +49,7 @@ bool plays_a_round();
 bool walks_along();
 /// And only whom one has picked out is struck: test_lock.cpp.
 bool strikes_whom_it_picked();
+/// They can be fooled, and patience beats them.
+bool stand_ins_play_fair();
 
 }  // namespace sv_test

@@ -2,6 +2,7 @@
 // together and walk on. A player hides among them, so nothing here knows who is a player.
 #pragma once
 
+#include <map>
 #include <optional>
 #include <vector>
 
@@ -106,6 +107,7 @@ private:
 	};
 	void walk_on(Company& company);
 	void step(Company& company, int tick, double dt);
+	void keep_up(Figure& one, Vec3 place, double led, double pace, int tick, double dt);
 	Vec3 place_of(const Company& company, int index) const;
 
 	const Streets& streets_;
@@ -113,6 +115,8 @@ private:
 	Tuning tuning_;
 	std::vector<Figure> people_;
 	std::vector<Company> companies_;
+	/// Ways of those who have lost their company round a corner.
+	std::map<int, Feet> detours_;
 };
 
 }  // namespace sv

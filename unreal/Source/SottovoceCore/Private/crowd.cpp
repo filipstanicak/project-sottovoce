@@ -24,6 +24,10 @@ constexpr double kCatchesUp = 1.6;
 /// A company comes to rest over this last stretch, instead of stopping dead.
 constexpr float kArrived = 0.6f;
 
+/// Metres behind, with a corner in between, and ticks between two looks for a way.
+constexpr double kLosesThem = 1.2;
+constexpr int kLooksAgain = 30;
+
 constexpr double kHasTheWord = 5.0;
 constexpr double kLies = 14.0;
 constexpr float kOutOfSight = 26.0f;
@@ -123,8 +127,35 @@ Vec3 Crowd::place_of(const Company& company, int index) const {
 	} else {
 		place = walking_place(company.lead, index);
 	}
-	const Vec3 there = company.lead.at + place;
-	return streets_.open(there) ? there : company.lead.at + place * 0.3f;
+	// Where it is narrow they draw in, and no further than they must: a place that leaps is lost.
+	float out = 1.0f;
+	while (out > 0.3f && !streets_.open(company.lead.at + place * out)) out -= 0.1f;
+	return company.lead.at + place * out;
+}
+
+/// Everybody to their own place, along walls and not through them; whoever has lost sight of it
+/// finds a way of their own.
+void Crowd::keep_up(Figure& one, Vec3 place, double led, double pace, int tick, double dt) {
+	const MovementTuning& m = tuning_.movement;
+	const Vec3 before = one.at;
+	const double behind = (place - one.at).length();
+	const double wants = behind < 0.12 && led < 0.1 ? 0.0 : std::min(led + behind * kCatchesUp, pace * 1.5);
+	const auto mine = detours_.find(one.id);
+	const bool on_the_way = mine != detours_.end() && !mine->second.there();
+	if ((behind > kLosesThem || on_the_way) && !streets_.straight(one.at, place)) {
+		Feet& own = detours_[one.id];
+		if (own.there() || (tick + one.id) % kLooksAgain == 0) own.go(streets_.way(one.at, place));
+		own.step(one, wants, dt, m);
+	} else {
+		detours_.erase(one.id);
+		carry(one, place, wants, dt, m);
+	}
+	one.at = streets_.step(before, one.at);
+	if (one.at.distance_to(before) >= float(one.pace * dt * 0.2)) return;
+	// Up against a wall: legs that walk on the spot are worse than a gap in a circle, and whoever is
+	// led on goes round it.
+	if (led < 0.1) one.pace = 0.0;
+	else if (!on_the_way) detours_[one.id].go(streets_.way(one.at, place));
 }
 
 void Crowd::step(Company& company, int tick, double dt) {
@@ -144,8 +175,7 @@ void Crowd::step(Company& company, int tick, double dt) {
 		one.talks = together && one.pace < 0.1 && std::size_t(tick / net_ticks(kHasTheWord, tuning_)) % company.members.size() == i;
 		if (one.doing != Doing::Moves) continue;
 		const Vec3 place = place_of(company, int(i));
-		const double behind = (place - one.at).length();
-		carry(one, place, behind < 0.12 && company.lead.pace < 0.1 ? 0.0 : std::min(company.lead.pace + behind * kCatchesUp, pace * 1.5), dt, m);
+		keep_up(one, place, company.lead.pace, pace, tick, dt);
 		if (together && one.pace < 0.1) {
 			const Vec3 in = company.lead.at - one.at;
 			one.yaw = turn_to(one.yaw, std::atan2(double(in.x), double(in.z)), 2.5 * dt);

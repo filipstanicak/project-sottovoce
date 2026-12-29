@@ -153,18 +153,23 @@ bool turned_aside(const Round& round, int runner, sv::Local& you) {
 bool a_quick_one_takes_the_runner() {
 	int tried = 0;
 	int took = 0;
-	for (std::uint64_t seed = 1; seed <= 4; ++seed) {
+	for (std::uint64_t seed = 1; seed <= 12; ++seed) {
 		Round round = begun(seed);
 		for (int i = 0; i < 3000 && tried < 12; ++i) {
 			sv::Local you;
 			you.at = round.player(sv::kYou).body.at;
 			for (const sv::Player& p : round.players()) {
-				if (p.body.id == sv::kYou || p.body.pace < 3.6 || i % 40 != 0) continue;
+				if (p.body.id == sv::kYou || p.body.pace < 3.6 || i % 10 != 0) continue;
 				you = facing(round, p.body.id, 7.0f, Lock::Quick);
 				if (locked(round) != sv::kNobody || !turned_aside(round, p.body.id, you)) break;
 				round.tick(you);
 				const int got = locked(round);
-				if (got == sv::kNobody) break;
+				// Gone round a corner, or down, in that same moment: nobody ran there to be taken.
+				const Figure& runner = of(round, p.body.id);
+				const Vec3 chest = {0.0f, 1.55f, 0.0f};
+				const double beside = std::remainder(std::atan2(double(runner.at.x - you.at.x), double(runner.at.z - you.at.z)) - you.look, sv::kTau);
+				if (std::abs(beside) > sv::deg_to_rad(kTuning.compass.lock_cone) * 0.5) break;
+				if (got == sv::kNobody || runner.pace < 3.4 || sv::cast_ray(sv::vetraio::kSolid, you.at + chest, runner.at + chest)) break;
 				++tried;
 				took += of(round, got).pace > 3.0 ? 1 : 0;
 				you.lock = Lock::Quick;
