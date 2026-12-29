@@ -40,6 +40,15 @@ const ALL: Array[StringName] = [
 	Ids.SCORE_ESCAPE,
 	Ids.SCORE_CLOSECALL,
 	Ids.SCORE_DEATH,
+	# The Unreal build pays these (ADR-0032). They hold their bytes here so the two agree.
+	Ids.SCORE_FIRSTBLOOD,
+	Ids.SCORE_ACROBATIC,
+	Ids.SCORE_GROUNDED,
+	Ids.SCORE_POACHER,
+	Ids.SCORE_SAVIOR,
+	Ids.SCORE_CHAIN,
+	Ids.SCORE_LURE,
+	Ids.SCORE_SHAKEN,
 ]
 
 ## An id nothing in `ALL` matches. **255 rather than 0**, because 0 is

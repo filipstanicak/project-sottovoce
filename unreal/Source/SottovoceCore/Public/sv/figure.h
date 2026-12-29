@@ -16,10 +16,14 @@ inline constexpr double kReach = 0.90;
 inline constexpr double kLastPull = 1.30;
 /// Off a wall further than this the feet find nothing to push against, and hang.
 inline constexpr double kFeetReach = 0.35;
+/// Falling faster than this, in metres a second, it is no jump any more: the arms go looking for hold.
+inline constexpr double kPlunges = 6.5;
+/// Metres of air in one round of that.
+inline constexpr double kPlungeRound = 6.0;
 /// The share of the last pull-up that still goes up; the rest goes in over the edge.
 inline constexpr double kPullShare = 0.60;
 
-enum class Act { None, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun };
+enum class Act { None, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun, Plunge };
 
 struct Acting {
 	Act act = Act::None;

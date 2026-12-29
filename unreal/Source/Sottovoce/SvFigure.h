@@ -22,9 +22,12 @@ public:
 	void SetAct(sv::figure::Act Act, double Part);
 	/// In the core's metres.
 	void SetHands(const sv::figure::Hands& Hands);
+	/// Where a joint of it was last drawn. For measuring.
+	FVector Joint(FName Name) const;
 
 private:
 	void StandIn();
+	class USvFigureAnim* Anim() const;
 
 	UPROPERTY()
 	TArray<TObjectPtr<USkeletalMeshComponent>> Parts;

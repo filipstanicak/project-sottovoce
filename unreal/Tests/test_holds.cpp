@@ -83,17 +83,29 @@ bool goes_aside_and_ends_where_the_hold_does() {
 	c.press();
 	c.step(60);
 	const float from = c.pawn.position.x;
-	c.ask(1.0, 0.0, 60);
+	c.ask(1.0, 0.0, 90);
 	bool good = check(c.pawn.position.x < from - 1.5f, "right is not to the right");
+	good &= check(c.pawn.position.x > from - 1.5f * kTuning.movement.hold_aside_speed - 0.1f, "along a wall it is as fast as up it");
 	c.asked.look_yaw = sv::kPi;
 	const float turned = c.pawn.position.x;
-	c.ask(1.0, 0.0, 60);
+	c.ask(1.0, 0.0, 90);
 	good &= check(c.pawn.position.x > turned + 1.5f, "aside does not follow the view");
 	c.ask(1.0, 0.0, 300);
 	good &= check(c.on(3.6f) && std::fabs(c.pawn.grip.at.x - 6.0f) < 0.01f, "it goes on beyond the end");
 	c.asked.look_yaw = 0.0;
 	c.ask(0.0, 1.0, 60);
 	return good & check(c.on(3.6f), "there is a way up where nothing is");
+}
+
+bool goes_up_faster_than_along() {
+	Climber c(-3.5f);
+	c.press();
+	c.step(60);
+	const Vec3 from = c.pawn.position;
+	c.ask(0.0, 1.0, 1);
+	const double way = c.pawn.way_to.y - from.y;
+	c.ask(0.0, 0.0, int(way / kTuning.movement.climb * 60.0) + 2);
+	return check(way > 0.4 && c.pawn.position.distance_to(c.pawn.way_to) < 1e-4f, "up a wall it is as slow as along it");
 }
 
 bool lets_go_only_when_it_means_to() {
@@ -230,6 +242,7 @@ bool hands_do_not_jump() {
 bool climbs_by_holds() {
 	bool good = takes_only_what_is_in_reach();
 	good &= hangs_until_it_is_asked();
+	good &= goes_up_faster_than_along();
 	good &= goes_aside_and_ends_where_the_hold_does();
 	good &= lets_go_only_when_it_means_to();
 	good &= catches_a_hold_late();

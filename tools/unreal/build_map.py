@@ -25,7 +25,7 @@ LOOK = {
     "motion_blur_amount": 0.0,
     "bloom_intensity": 0.5,
     "film_grain_intensity": 0.0,
-    "film_toe": 0.42,
+    "film_toe": 0.40,
     "film_slope": 0.90,
 }
 
@@ -61,7 +61,7 @@ def light():
     tell(sky, sky_luminance_factor=unreal.LinearColor(2.54, 2.4, 2.16, 1), mie_scattering_scale=0.012)
     glow = put(unreal.SkyLight, (0, 8, 0)).light_component
     glow.set_mobility(unreal.ComponentMobility.MOVABLE)
-    tell(glow, real_time_capture=True, intensity=1.6)
+    tell(glow, real_time_capture=True, intensity=3.2)
     put(unreal.VolumetricCloud)
     haze = put(unreal.ExponentialHeightFog, (60, 0, -60)).component
     tell(haze, fog_density=0.012, fog_height_falloff=0.05, enable_volumetric_fog=True)

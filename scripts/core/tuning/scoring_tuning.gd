@@ -63,9 +63,10 @@ extends Resource
 ## TUN-SCORE-FOCUS
 @export_range(100.0, 200.0, 0.1) var focus: float = 150.0
 
-## The required unbroken-LOS duration.
+## The required unbroken-LOS duration. 6.0 → 3.0 on 2026-12-29 (ADR-0032): the reference asks for
+## three seconds.
 ## TUN-SCORE-FOCUS-WINDOW
-@export_range(4.0, 10.0, 0.1) var focus_window: float = 6.0
+@export_range(2.0, 10.0, 0.1) var focus_window: float = 3.0
 
 ## LOS may lapse this long (an NPC passing between you) without resetting the window. Without it
 ## the bonus is unearnable in a crowd — which is exactly where it should be earned.
@@ -110,16 +111,78 @@ extends Resource
 ## TUN-SCORE-LONGHUNT-T2
 @export_range(35.0, 70.0, 0.1) var longhunt_t2: float = 45.0
 
-## Killing the player who last killed you. Only the most recent killer counts, and only until you
-## die again. Emotional payoff, cheap to implement, generates stories.
+## 100 → 50 on 2026-12-29 (ADR-0032), the reference's value. Killing the player who last killed
+## you. Only the most recent killer counts, and only until you die again. Emotional payoff, cheap
+## to implement, generates stories.
 ## TUN-SCORE-VENDETTA
-@export_range(75.0, 150.0, 0.1) var vendetta: float = 100.0
+@export_range(25.0, 150.0, 0.1) var vendetta: float = 50.0
 
-## n = bonus types earned on this kill for the first time in the current life. Excludes itself,
+## The Godot build only: the Unreal build pays the three steps below instead (ADR-0032). n =
+## bonus types earned on this kill for the first time in the current life. Excludes itself,
 ## SCORE-CONTRACT and SCORE-RECKLESS. Resets on death. Pays for varying your approach across a
 ## streak. (ASM-0017)
 ## TUN-SCORE-VARIETY
 @export_range(25.0, 75.0, 0.1) var variety: float = 50.0
+
+## The match's first kill of a contract. The reference's value. This row and the thirteen under
+## it are new since 2026-12-29 (ADR-0032) and are the Unreal build's.
+## TUN-SCORE-FIRSTBLOOD
+@export_range(25.0, 100.0, 0.1) var firstblood: float = 50.0
+
+## The kill began on a wall or in the air. The reference's value; it pays for the route nobody on
+## the street is watching.
+## TUN-SCORE-ACROBATIC
+@export_range(50.0, 150.0, 0.1) var acrobatic: float = 100.0
+
+## The target could not stand up to it: stunned, staggered or choking. The reference's value.
+## TUN-SCORE-GROUNDED
+@export_range(25.0, 100.0, 0.1) var grounded: float = 50.0
+
+## Another hunter of the same target stood within TUN-SCORE-NEAR-RADIUS: the kill was taken from
+## them. The reference's value.
+## TUN-SCORE-POACHER
+@export_range(25.0, 100.0, 0.1) var poacher: float = 50.0
+
+## The target was within TUN-SCORE-NEAR-RADIUS of its own target, who now lives. The reference's
+## value.
+## TUN-SCORE-SAVIOR
+@export_range(25.0, 100.0, 0.1) var savior: float = 50.0
+
+## What counts as near for Poacher and Savior. The reference's distance.
+## TUN-SCORE-NEAR-RADIUS
+@export_range(6.0, 15.0, 0.1) var near_radius: float = 10.0
+
+## A kill within TUN-SCORE-CHAIN-WINDOW of shaking off a hunter: from prey to hunter in one move.
+## The reference's value.
+## TUN-SCORE-CHAIN
+@export_range(25.0, 100.0, 0.1) var chain: float = 50.0
+
+## How long an escape is still warm.
+## TUN-SCORE-CHAIN-WINDOW
+@export_range(6.0, 15.0, 0.1) var chain_window: float = 10.0
+
+## Your hunter killed a civilian who wears your face while you stood within TUN-SCORE-NEAR-RADIUS
+## of it. The reference pays 50 to 100 for it; ours is the top of that, because hiding among
+## one's own likes is what the crowd is for (law 4).
+## TUN-SCORE-LURE
+@export_range(50.0, 100.0, 0.1) var lure: float = 100.0
+
+## The escape got away from n hunters at once: 50 for two, 100 for three, as the reference pays.
+## TUN-SCORE-SHAKEN
+@export_range(25.0, 100.0, 0.1) var shaken: float = 50.0
+
+## Five different bonuses earned in this match. Counted over the whole match and not over a life,
+## because the reference counts so: dying does not take back what a player has shown they can do.
+## TUN-SCORE-VARIETY-FIVE
+@export_range(100.0, 300.0, 0.1) var variety_five: float = 200.0
+
+## Ten different ones, on top of the first step.
+## TUN-SCORE-VARIETY-TEN
+@export_range(200.0, 600.0, 0.1) var variety_ten: float = 400.0
+
+## Fifteen, on top of both. Eighteen can be earned today.
+## TUN-SCORE-VARIETY-FIFTEEN
+@export_range(300.0, 900.0, 0.1) var variety_fifteen: float = 600.0
 
 ## Suspicion ≥ TUN-SUSPICION-TIER-EXPOSED at initiation. Neutralised 2026-08-26 from −50
 ## (ADR-0013): the reference has no penalty of any kind. Its enforcement is that a careless kill
@@ -150,8 +213,8 @@ extends Resource
 @export_range(75.0, 150.0, 0.1) var escape: float = 100.0
 
 ## Added 2026-08-29 (US-0097, ADR-0014). …and the hunter was still within TUN-PURSUIT-CLOSECALL-
-## RADIUS 5.0 m when it emptied. The reference's own value. Half an escape, because escaping from
-## under the hunter's nose is the same achievement performed under pressure rather than a
+## RADIUS 10.0 m when it emptied. The reference's own value. Half an escape, because escaping
+## from under the hunter's nose is the same achievement performed under pressure rather than a
 ## different achievement.
 ## TUN-SCORE-CLOSECALL
 @export_range(25.0, 100.0, 0.1) var closecall: float = 50.0

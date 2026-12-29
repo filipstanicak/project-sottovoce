@@ -25,10 +25,11 @@ double target_speed(PawnState state, const MovementTuning& m) {
 	}
 }
 
-double wanted_speed(PawnState state, const Command& c, const MovementTuning& m) {
+double wanted_speed(const Pawn& pawn, const Command& c, const MovementTuning& m) {
 	if (!c.wants_movement()) return 0.0;
-	double wanted = target_speed(state, m);
+	double wanted = target_speed(pawn.state, m);
 	if (c.has(buttons::kSlow) || c.has(buttons::kScan)) wanted = std::min(wanted, double(m.blend_walk));
+	if (pawn.faces_its_way) return wanted;
 	const bool backwards = c.ahead / std::sqrt(c.right * c.right + c.ahead * c.ahead) < -0.5;
 	return backwards && !c.has(buttons::kFollow) ? wanted * m.backpedal_mult : wanted;
 }
@@ -36,7 +37,7 @@ double wanted_speed(PawnState state, const Command& c, const MovementTuning& m) 
 void accelerate(Pawn& pawn, const Command& c, double dt, const MovementTuning& m) {
 	Vec3 desired = camera_arm::right(c.look_yaw) * float(c.right) + camera_arm::forward(c.look_yaw) * float(c.ahead);
 	if (desired.dot(desired) > 1.0f) desired = desired.normalized();
-	desired = desired * float(wanted_speed(pawn.state, c, m));
+	desired = desired * float(wanted_speed(pawn, c, m));
 	const Vec3 flat{pawn.velocity.x, 0.0f, pawn.velocity.z};
 	const double rate = desired.length() < flat.length() ? m.decel : m.accel;
 	const Vec3 stepped = toward(flat, desired, rate * dt);
@@ -89,6 +90,24 @@ double facing(const Pawn& pawn, const Command& command) {
 	const double speed = std::hypot(double(pawn.velocity.x), double(pawn.velocity.z));
 	if (!command.has(buttons::kFollow) || speed < 0.2) return command.look_yaw;
 	return std::atan2(double(pawn.velocity.x), double(pawn.velocity.z));
+}
+
+double turned(const Pawn& pawn, const Command& command, double dt, const MovementTuning& m) {
+	Vec3 to = camera_arm::right(command.look_yaw) * float(command.right) + camera_arm::forward(command.look_yaw) * float(command.ahead);
+	// A press is for what lies that way, now: it may not wait for the body to come round.
+	bool at_once = command.has(buttons::kTraverse);
+	if (command.has(buttons::kFollow)) {
+		to = pawn.velocity;
+	} else if (traversal::drives_position(pawn.state)) {
+		to = pawn.state == PawnState::Climb && pawn.grip.found ? pawn.grip.out * -1.0f : pawn.way_to - pawn.way_from;
+		at_once = true;
+	} else if (at_once && !command.wants_movement()) {
+		to = camera_arm::forward(command.look_yaw);
+	}
+	if (std::hypot(double(to.x), double(to.z)) < 0.05) return pawn.yaw;
+	const double left = std::remainder(std::atan2(double(to.x), double(to.z)) - pawn.yaw, kTau);
+	const double most = at_once ? kPi : deg_to_rad(m.turn_rate_ground) * dt;
+	return std::remainder(pawn.yaw + std::clamp(left, -most, most), kTau);
 }
 
 double wanted_fov(PawnState state, bool scanning, bool motion_reduction, const CameraTuning& t) {

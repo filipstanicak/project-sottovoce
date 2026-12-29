@@ -149,7 +149,11 @@ void report(const std::string& line, const Case& c, const Answers& ours, double 
 int main(int argc, char** argv) {
 	std::ifstream golden(argc > 1 ? argv[1] : "unreal/Tests/golden/core.txt");
 	std::map<std::string, int> judged;
-	int wrong = (figure_holds() ? 0 : 1) + (climbs_by_holds() ? 0 : 1) + (holds_lead_up() ? 0 : 1) + (leaps_from_hold_to_hold() ? 0 : 1);
+	int wrong = 0;
+	for (const auto holds : {figure_holds, climbs_by_holds, holds_lead_up, leaps_from_hold_to_hold, faces_its_own_way,
+			pays_as_the_reference}) {
+		wrong += holds() ? 0 : 1;
+	}
 	for (std::string line; std::getline(golden, line);) {
 		std::istringstream words(line);
 		std::string what;

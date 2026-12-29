@@ -34,6 +34,7 @@ struct MovementTuning {
 	double hold_first_running = 3.7;  // TUN-TRAVERSE-HOLD-FIRST-RUNNING
 	double hold_reach_up = 1.6;  // TUN-TRAVERSE-HOLD-REACH-UP
 	double hold_reach_aside = 1.2;  // TUN-TRAVERSE-HOLD-REACH-ASIDE
+	double hold_aside_speed = 1.6;  // TUN-TRAVERSE-HOLD-ASIDE-SPEED
 	double leap_up = 2.4;  // TUN-TRAVERSE-LEAP-UP
 	double leap_aside = 2.8;  // TUN-TRAVERSE-LEAP-ASIDE
 	int probe_count = 3;  // TUN-TRAVERSE-PROBE-COUNT
@@ -131,7 +132,7 @@ struct ContractTuning {
 	double pursuit_duration = 10.72;  // TUN-PURSUIT-DURATION
 	double pursuit_sight_range = 25.0;  // TUN-PURSUIT-SIGHT-RANGE
 	double pursuit_sight_cone = 90.0;  // TUN-PURSUIT-SIGHT-CONE
-	double pursuit_closecall_radius = 5.0;  // TUN-PURSUIT-CLOSECALL-RADIUS
+	double pursuit_closecall_radius = 10.0;  // TUN-PURSUIT-CLOSECALL-RADIUS
 };
 
 struct CombatTuning {
@@ -218,7 +219,7 @@ struct ScoringTuning {
 	double halfseen = 50.0;  // TUN-SCORE-HALFSEEN
 	double masked = 150.0;  // TUN-SCORE-MASKED
 	double focus = 150.0;  // TUN-SCORE-FOCUS
-	double focus_window = 6.0;  // TUN-SCORE-FOCUS-WINDOW
+	double focus_window = 3.0;  // TUN-SCORE-FOCUS-WINDOW
 	double focus_break_grace = 0.4;  // TUN-SCORE-FOCUS-BREAK-GRACE
 	double fromabove = 100.0;  // TUN-SCORE-FROMABOVE
 	double fromabove_height = 3.0;  // TUN-SCORE-FROMABOVE-HEIGHT
@@ -228,8 +229,21 @@ struct ScoringTuning {
 	double longhunt_2 = 150.0;  // TUN-SCORE-LONGHUNT-2
 	double longhunt_t1 = 20.0;  // TUN-SCORE-LONGHUNT-T1
 	double longhunt_t2 = 45.0;  // TUN-SCORE-LONGHUNT-T2
-	double vendetta = 100.0;  // TUN-SCORE-VENDETTA
+	double vendetta = 50.0;  // TUN-SCORE-VENDETTA
 	double variety = 50.0;  // TUN-SCORE-VARIETY
+	double firstblood = 50.0;  // TUN-SCORE-FIRSTBLOOD
+	double acrobatic = 100.0;  // TUN-SCORE-ACROBATIC
+	double grounded = 50.0;  // TUN-SCORE-GROUNDED
+	double poacher = 50.0;  // TUN-SCORE-POACHER
+	double savior = 50.0;  // TUN-SCORE-SAVIOR
+	double near_radius = 10.0;  // TUN-SCORE-NEAR-RADIUS
+	double chain = 50.0;  // TUN-SCORE-CHAIN
+	double chain_window = 10.0;  // TUN-SCORE-CHAIN-WINDOW
+	double lure = 100.0;  // TUN-SCORE-LURE
+	double shaken = 50.0;  // TUN-SCORE-SHAKEN
+	double variety_five = 200.0;  // TUN-SCORE-VARIETY-FIVE
+	double variety_ten = 400.0;  // TUN-SCORE-VARIETY-TEN
+	double variety_fifteen = 600.0;  // TUN-SCORE-VARIETY-FIFTEEN
 	double reckless = 0.0;  // TUN-SCORE-RECKLESS
 	double stun = 200.0;  // TUN-SCORE-STUN
 	double escape = 100.0;  // TUN-SCORE-ESCAPE
@@ -354,6 +368,7 @@ void for_each_tunable(const Tuning& t, Visit visit) {
 	visit("TUN-TRAVERSE-HOLD-FIRST-RUNNING", static_cast<double>(t.movement.hold_first_running));
 	visit("TUN-TRAVERSE-HOLD-REACH-UP", static_cast<double>(t.movement.hold_reach_up));
 	visit("TUN-TRAVERSE-HOLD-REACH-ASIDE", static_cast<double>(t.movement.hold_reach_aside));
+	visit("TUN-TRAVERSE-HOLD-ASIDE-SPEED", static_cast<double>(t.movement.hold_aside_speed));
 	visit("TUN-TRAVERSE-LEAP-UP", static_cast<double>(t.movement.leap_up));
 	visit("TUN-TRAVERSE-LEAP-ASIDE", static_cast<double>(t.movement.leap_aside));
 	visit("TUN-TRAVERSE-PROBE-COUNT", static_cast<double>(t.movement.probe_count));
@@ -529,6 +544,19 @@ void for_each_tunable(const Tuning& t, Visit visit) {
 	visit("TUN-SCORE-LONGHUNT-T2", static_cast<double>(t.scoring.longhunt_t2));
 	visit("TUN-SCORE-VENDETTA", static_cast<double>(t.scoring.vendetta));
 	visit("TUN-SCORE-VARIETY", static_cast<double>(t.scoring.variety));
+	visit("TUN-SCORE-FIRSTBLOOD", static_cast<double>(t.scoring.firstblood));
+	visit("TUN-SCORE-ACROBATIC", static_cast<double>(t.scoring.acrobatic));
+	visit("TUN-SCORE-GROUNDED", static_cast<double>(t.scoring.grounded));
+	visit("TUN-SCORE-POACHER", static_cast<double>(t.scoring.poacher));
+	visit("TUN-SCORE-SAVIOR", static_cast<double>(t.scoring.savior));
+	visit("TUN-SCORE-NEAR-RADIUS", static_cast<double>(t.scoring.near_radius));
+	visit("TUN-SCORE-CHAIN", static_cast<double>(t.scoring.chain));
+	visit("TUN-SCORE-CHAIN-WINDOW", static_cast<double>(t.scoring.chain_window));
+	visit("TUN-SCORE-LURE", static_cast<double>(t.scoring.lure));
+	visit("TUN-SCORE-SHAKEN", static_cast<double>(t.scoring.shaken));
+	visit("TUN-SCORE-VARIETY-FIVE", static_cast<double>(t.scoring.variety_five));
+	visit("TUN-SCORE-VARIETY-TEN", static_cast<double>(t.scoring.variety_ten));
+	visit("TUN-SCORE-VARIETY-FIFTEEN", static_cast<double>(t.scoring.variety_fifteen));
 	visit("TUN-SCORE-RECKLESS", static_cast<double>(t.scoring.reckless));
 	visit("TUN-SCORE-STUN", static_cast<double>(t.scoring.stun));
 	visit("TUN-SCORE-ESCAPE", static_cast<double>(t.scoring.escape));

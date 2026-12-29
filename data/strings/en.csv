@@ -43,6 +43,14 @@ bonus.closecall,Close Call
 bonus.poisoned,Poisoned
 bonus.reckless,Reckless
 bonus.death,Death
+bonus.firstblood,First Blood
+bonus.acrobatic,Acrobatic
+bonus.grounded,Grounded
+bonus.poacher,Poacher
+bonus.savior,Saviour
+bonus.chain,Chain
+bonus.lure,Lure
+bonus.shaken,Shaken Off
 ability.cinderfall.name,Cinderfall
 ability.cinderfall.desc,A burst of ember and ash at your feet. Everyone else in it coughs and cannot move.
 ability.lunge.name,Lunge

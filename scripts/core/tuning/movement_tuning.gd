@@ -176,6 +176,12 @@ extends Resource
 ## TUN-TRAVERSE-HOLD-REACH-ASIDE
 @export_range(0.8, 1.5, 0.1) var hold_reach_aside: float = 1.2
 
+## How fast a body goes along a wall hand over hand (ADR-0031). It was the climbing speed, 2.8
+## m/s, which is six hand changes a second: nobody's arms do that, and in the reference going
+## along a ledge is plainly slower than going up.
+## TUN-TRAVERSE-HOLD-ASIDE-SPEED
+@export_range(1.0, 2.4, 0.1) var hold_aside_speed: float = 1.6
+
 ## How far up a leap from one hold carries to another: pressed for, with the stick up (ADR-0030).
 ## A flight and not a pull, so it is over in the 0.7 s gravity takes for it. It must be longer
 ## than TUN-TRAVERSE-HOLD-REACH-UP, or pressing buys nothing.

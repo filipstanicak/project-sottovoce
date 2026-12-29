@@ -44,6 +44,25 @@ bool climbs_without_a_jump(const sv::Tuning& t) {
 	return good & check(last.act == Act::TopOut && last.part > 0.999, "it does not end standing on top");
 }
 
+/// A jump keeps its arms; a fall from a roof goes round and round, by the metre.
+bool plunges_from_high_up(const sv::Tuning& t) {
+	sv::Pawn pawn;
+	pawn.grounded = false;
+	pawn.velocity.y = -6.0f;
+	bool good = check(sv::figure::acting(pawn, t).act == Act::Air, "a jump down flails");
+	pawn.velocity.y = -7.0f;
+	pawn.position.y = 9.0f;
+	double last = sv::figure::acting(pawn, t).part;
+	for (int cm = 0; cm < 900; cm += 10) {
+		pawn.position.y -= 0.1f;
+		const sv::figure::Acting now = sv::figure::acting(pawn, t);
+		const double by = now.part - last + (now.part < last - 0.5 ? 1.0 : 0.0);
+		good &= check(now.act == Act::Plunge && by > 0.0 && by < 0.05, "a fall does not go round");
+		last = now.part;
+	}
+	return good;
+}
+
 bool falls_and_lands(const sv::Tuning& t) {
 	sv::Pawn pawn = climber(0.0);
 	pawn.state = sv::PawnState::Drop;
@@ -65,5 +84,5 @@ bool falls_and_lands(const sv::Tuning& t) {
 }  // namespace
 
 bool sv_test::figure_holds() {
-	return climbs_without_a_jump(kTuning) & falls_and_lands(kTuning);
+	return climbs_without_a_jump(kTuning) & falls_and_lands(kTuning) & plunges_from_high_up(kTuning);
 }

@@ -9,8 +9,8 @@ import unreal
 
 FROM = os.environ["SV_MOVES"]
 # WallRun before Run: a clip is known by how its name ends.
-CLIPS = ("Idle", "Walk", "Talk", "Work", "Sit", "WallRun", "Run", "Sprint", "Climb", "TopOut", "Vault", "Air", "Land", "Hang", "LeapUp",
-         "LeapLeft", "LeapRight")
+CLIPS = ("Idle", "Walk", "Stroll", "Kill", "Stun", "Fall", "Rise", "Die", "Stagger", "SitDown", "StandUp",
+         "Talk", "Work", "Sit", "WallRun", "Run", "Sprint", "Climb", "TopOut", "Vault", "Air", "Land", "Hang", "LeapUp", "Plunge", "Roll", "LeapLeft", "LeapRight")
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 
@@ -22,6 +22,8 @@ def bring(who):
     common = pipeline.get_editor_property("common_skeletal_meshes_and_animations_properties")
     common.set_editor_property("import_only_animations", True)
     common.set_editor_property("skeleton", skeleton)
+    # As they are made: at the engine's own thirty a second a run is sixteen poses.
+    pipeline.get_editor_property("animation_pipeline").set_editor_property("custom_bone_animation_sample_rate", 60)
     task = unreal.AssetImportTask()
     task.filename = "%s/%s.glb" % (FROM, who.upper())
     task.destination_path = "/Game/Import/" + who

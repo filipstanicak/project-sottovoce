@@ -27,6 +27,7 @@ public:
 	void Step(const sv::Command& Command);
 	const sv::Pawn& State() const { return Now; }
 	const sv::Command& LastCommand() const { return Last; }
+	const USvFigure& Body() const { return *Figure; }
 	double StepSeconds() const;
 
 	/// Walls as the reference build climbs them, by their bare face. Only to be compared with it.

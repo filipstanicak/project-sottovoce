@@ -19,6 +19,11 @@ SV_API void step(Pawn& pawn, const Command& command, double dt, const Tuning& t)
 /// Where the body turns: with the view, or along its way while a group walks it.
 SV_API double facing(const Pawn& pawn, const Command& command);
 
+/// Where a body that faces its own way is turned after `dt`: toward the stick, at the pace of a
+/// turn; along a planned way or to the wall it hangs on; and standing, wherever it was left.
+/// Asked BEFORE a step and before its feelers, which reach out the way the body faces.
+SV_API double turned(const Pawn& pawn, const Command& command, double dt, const MovementTuning& m);
+
 /// The field of view follows the STATE, never the velocity: it is feedback for a decision.
 SV_API double wanted_fov(PawnState state, bool scanning, bool motion_reduction, const CameraTuning& t);
 SV_API double step_fov(double current, double wanted, double dt, const CameraTuning& t);

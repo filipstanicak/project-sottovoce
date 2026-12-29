@@ -124,11 +124,11 @@ account** and is therefore fixed by definition rather than tuned.
 | **Silent** `SCORE-SILENT` | +200 | 2.0 | Suspicion ≤ 29 (Anonymous) at initiation | **Re-priced 2026-08-26 from +100, ADR-0013.** The reference pays exactly this for exactly this condition: a hunter who was briefly conspicuous during the approach but is not conspicuous at the kill. It is no longer "the floor of competence worth one unit" — with the recklessness penalty gone, this bonus and the one below it are the *only* thing enforcing the thesis. |
 | **Patient** `SCORE-PATIENT` | +100 | 1.0 | Never exceeded `TUN-SCORE-PATIENT-SPEED` in the 10 s before initiation | **Re-priced 2026-08-26 from +150, ADR-0013, and it is now the smaller half.** The old derivation argued sustained discipline should price above an instantaneous state. The reference disagrees: it pays 200 for being unseen at the kill and 300 for having been unseen throughout, so the sustained half is worth **+100 on top**, not more than the instantaneous half. **What matters is that the pair sums to 300** — three base kills, which is invariant §17.18. |
 | **Masked** `SCORE-MASKED` | +150 | 1.5 | `ABIL-SECONDFACE` active at initiation | Set **equal to Patient** deliberately: disguise is a different route to the same virtue (being unreadable), and equal pricing says the game does not prefer one route. |
-| **Focus** `SCORE-FOCUS` | +150 | 1.5 | Unbroken LOS on the contract for `TUN-SCORE-FOCUS-WINDOW` 6 s | **Re-priced 2026-08-26 from +100, ADR-0013**, to the reference's exact value. Pays for the hardest *perceptual* skill in the game — tracking one person in a moving crowd. |
+| **Focus** `SCORE-FOCUS` | +150 | 1.5 | Unbroken LOS on the contract for `TUN-SCORE-FOCUS-WINDOW` 3 s | **Re-priced 2026-08-26 from +100, ADR-0013**, to the reference's exact value. Pays for the hardest *perceptual* skill in the game — tracking one person in a moving crowd. |
 | **From Above** `SCORE-FROMABOVE` | +100 | 1.0 | Initiated from ≥ `TUN-SCORE-FROMABOVE-HEIGHT` 3 m above the target | **Derived from the roof's cost.** A roof approach forfeits Silent (−100) and usually Patient (−150) because of `TUN-SUSPICION-GAIN-ROOF` +18/s. +100 does *not* make the roof break even — it reduces the penalty from −250 to −150. That is intentional: the roof route should be a deliberate ~150-point investment in speed and position, not a free alternative. |
 | **Blended** `SCORE-BLENDED` | +200 | **2.0** | Inside a blend action within `TUN-BLEND-SCORE-GRACE` 1.0 s of initiation | **Unchanged, and the reference pays exactly 200 for the same thing** — a kill made from a blending spot. One of the few numbers in this table that needed no re-pricing at all. It requires the hardest thing to do: *predicting where your target will be and being there first, motionless*, and it is the only bonus that cannot be earned reactively. |
 | **Long Hunt** `SCORE-LONGHUNT` | +50 / +150 | 0.5 / 1.5 | Chase > 20 s / > 45 s, measured from first Compass lock | **Derived from time cost.** At the modelled patient rate (§4) a player earns ~7.1 points/second. A 45 s hunt versus a 20 s hunt costs 25 seconds ≈ **178 points** of foregone scoring. The +100 step between tiers compensates most of that, so patience across a long hunt is roughly time-neutral rather than time-punished. Without this bonus, rushing would be correct even under the current bonus structure. |
-| **Vendetta** `SCORE-VENDETTA` | +100 | 1.0 | Killing the player who last killed you | **Not derived from the model** — it is an emotional payoff. Priced at one base kill: noticeable, but never worth *seeking*. If it were higher, dying deliberately to set up a revenge kill would become a strategy. |
+| **Vendetta** `SCORE-VENDETTA` | +50 | 0.5 | Killing the player who last killed you | **Not derived from the model** — it is an emotional payoff. The reference's price since 2026-12-29 (ADR-0032), half a base kill: noticeable, but never worth *seeking*. If it were higher, dying deliberately to set up a revenge kill would become a strategy. |
 | **Poisoned** `SCORE-POISONED` | +75 | 0.75 | Delayed-kill ability | **Dormant in MVP** (ASM-0016). No MVP ability triggers it; implemented and tested, reserved for post-MVP `ABIL-NIGHTSHADE`. |
 | **Variety** `SCORE-VARIETY` | +50 × n | 0.5n | n = bonus types earned for the first time in the current life | See §3.1 — this one needs its own discussion. |
 | **Halfseen** `SCORE-HALFSEEN` | +50 | 0.5 | Suspicion 30–69 (**Noticed**) at initiation | **Added 2026-08-27 by the fidelity re-audit.** The ladder had a hole in the middle: `SCORE-SILENT` pays 200 at Anonymous, `SCORE-RECKLESS` pays 0 at Exposed, and **a kill at Noticed paid nothing either way** — so being glimpsed and being caught in the open scored identically, which is the one comparison the suspicion economy most needs to make. The reference pays its lowest rung here. **The number is the weakest-sourced in this table** and is recorded as such in TUNABLES; the *shape* — a positive floor — is what the audit established. Invariant 32 keeps it strictly between Silent and Reckless. |
@@ -144,6 +144,22 @@ unchanged — these are a second, much smaller fold beside it, not a thirteenth 
 case inside it.
 | **Death** | 0 | — | — | **Dying costs no points, only time.** A points penalty would make a trailing player's position unrecoverable and push them toward the safest, most passive play — the opposite of what a trailing player should do. It also protects the low-investment player persona ("Mei", [`01_vision.md`](01_vision.md) §3.3) from being driven into a hole. |
 | **Invalid stun** | 0 | — | Stunning a non-pursuer | Plus `TUN-STUN-INVALID-STAGGER` 2.0 s and `TUN-STUN-INVALID-SUSPICION` +20. |
+
+### 3.0.1 What the Unreal build pays besides (ADR-0032)
+
+| Bonus | Value | Condition |
+|---|---|---|
+| **First Blood** `SCORE-FIRSTBLOOD` | +50 | The match's first contract killed |
+| **Acrobatic** `SCORE-ACROBATIC` | +100 | Begun on a wall or in the air |
+| **Grounded** `SCORE-GROUNDED` | +50 | The target was stunned, staggered or choking |
+| **Poacher** `SCORE-POACHER` | +50 | Another hunter of the same target within `TUN-SCORE-NEAR-RADIUS` |
+| **Saviour** `SCORE-SAVIOR` | +50 | The target was that near to its own target |
+| **Chain** `SCORE-CHAIN` | +50 | Within `TUN-SCORE-CHAIN-WINDOW` of an escape |
+| **Lure** `SCORE-LURE` | +100 | Your hunter killed your double beside you |
+| **Shaken Off** `SCORE-SHAKEN` | +50 a head | An escape from more than one hunter at once |
+| **Variety** `SCORE-VARIETY` | +200, +400, +600 | Five, ten, fifteen different bonuses in this match. Instead of §3.1's |
+
+§4's ratios are worked out without them.
 
 ### 3.1 A finding about `SCORE-VARIETY`
 

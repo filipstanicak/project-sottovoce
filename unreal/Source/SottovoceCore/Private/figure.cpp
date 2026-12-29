@@ -92,7 +92,13 @@ Acting down(const Pawn& p, const Tuning& t) {
 	return {Act::Air, p.manoeuvre == Manoeuvre::GapJump || p.manoeuvre == Manoeuvre::Leap ? part : 0.5 + 0.5 * part};
 }
 
+Acting plunging(const Pawn& p) {
+	const double rounds = -double(p.position.y) / kPlungeRound;
+	return {Act::Plunge, rounds - std::floor(rounds)};
+}
+
 Acting in_the_air(const Pawn& p, const Tuning& t) {
+	if (p.velocity.y < -kPlunges) return plunging(p);
 	const double rise = p.velocity.y / std::max(double(t.movement.hop_standing), 0.001);
 	return {Act::Air, std::clamp(0.5 - 0.5 * rise, 0.0, 1.0)};
 }

@@ -6,6 +6,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "SvBody.h"
 #include "SvFigure.h"
 #include "SvSpace.h"
@@ -47,7 +49,10 @@ double ASvPawn::StepSeconds() const { return 1.0 / Tuning.net.client_input_rate;
 void ASvPawn::BeginPlay()
 {
 	Super::BeginPlay();
-	Figure->Wear(TEXT("vetraio"));
+	// Until personas are dealt; -SvWear=lucerna to look at another.
+	FString Who = TEXT("vetraio");
+	FParse::Value(FCommandLine::Get(), TEXT("SvWear="), Who);
+	Figure->Wear(Who.ToLower());
 	SeeThrough = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/World/Mat/SeeThrough.SeeThrough"));
 	StandAt(sv::vetraio::kSpawns[0]);
 }
@@ -56,6 +61,7 @@ void ASvPawn::StandAt(sv::Vec3 Feet)
 {
 	Now = sv::Pawn();
 	Now.position = Feet;
+	Now.faces_its_way = !bBareWalls;
 	Before = Now;
 	Owed = 0.0;
 }
@@ -63,10 +69,17 @@ void ASvPawn::StandAt(sv::Vec3 Feet)
 void ASvPawn::Step(const sv::Command& Command)
 {
 	Before = Now;
+	if (Now.faces_its_way)
+	{
+		Now.yaw = sv::gait::turned(Now, Command, StepSeconds(), Tuning.movement);
+	}
 	Now.probe = bBareWalls ? sv::traversal::look(Now, sv::vetraio::kSolid, Tuning.movement)
 		: sv::traversal::look(Now, sv::vetraio::kSolid, sv::vetraio::kHolds, Tuning.movement);
 	sv::gait::step(Now, Command, StepSeconds(), Tuning);
-	Now.yaw = sv::gait::facing(Now, Command);
+	if (!Now.faces_its_way)
+	{
+		Now.yaw = sv::gait::facing(Now, Command);
+	}
 	if (!sv::traversal::drives_position(Now.state))
 	{
 		SvBody::Move(*GetWorld(), Now, StepSeconds());

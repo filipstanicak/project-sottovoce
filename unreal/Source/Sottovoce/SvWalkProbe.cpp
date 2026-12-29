@@ -6,6 +6,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
+#include "SvFigure.h"
 #include "SvPawn.h"
 #include "UnrealClient.h"
 
@@ -84,6 +85,11 @@ void ASvWalkProbe::Tick(float DeltaSeconds)
 		++Frames;
 		Slowest = FMath::Max(Slowest, double(DeltaSeconds));
 	}
+	const FString Feet = Argument(TEXT("SvFeet="));
+	if (!Feet.IsEmpty())
+	{
+		Watch(*Pawn, DeltaSeconds);
+	}
 	const FString Folder = Argument(TEXT("SvShots="));
 	double Every = BetweenPictures;
 	FParse::Value(FCommandLine::Get(), TEXT("SvEvery="), Every);
@@ -95,8 +101,24 @@ void ASvWalkProbe::Tick(float DeltaSeconds)
 	if (Next >= Asked.Num() && (Folder.IsEmpty() || Seconds > Asked.Num() / Numbers * Pawn->StepSeconds() + 3.0))
 	{
 		UE_LOG(LogTemp, Display, TEXT("SVWALK %d frames, %.1f ms on average, %.1f ms at worst"), Frames, (Seconds - 3.0) / FMath::Max(Frames, 1) * 1000.0, Slowest * 1000.0);
+		if (!Feet.IsEmpty())
+		{
+			FFileHelper::SaveStringToFile(Seen, *Feet);
+		}
 		FPlatformMisc::RequestExit(false);
 	}
+}
+
+void ASvWalkProbe::Watch(const ASvPawn& Pawn, double DeltaSeconds)
+{
+	const sv::Pawn& S = Pawn.State();
+	Seen += FString::Printf(TEXT("%.4f %.3f %d"), Seconds, FMath::Sqrt(FMath::Square(double(S.velocity.x)) + FMath::Square(double(S.velocity.z))), int(S.state));
+	for (const TCHAR* Joint : {TEXT("Foot0"), TEXT("Foot1"), TEXT("Hips"), TEXT("Neck"), TEXT("Hand0"), TEXT("Hand1")})
+	{
+		const FVector At = Pawn.Body().Joint(Joint);
+		Seen += FString::Printf(TEXT(" %.2f %.2f %.2f"), At.X, At.Y, At.Z);
+	}
+	Seen += TEXT("\n");
 }
 
 void ASvWalkProbe::PressKeys(APlayerController& Player, const ASvPawn& Pawn)

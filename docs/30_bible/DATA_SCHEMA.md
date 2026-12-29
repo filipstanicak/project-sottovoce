@@ -132,6 +132,7 @@ block says what it used to get wrong.*
 | `hold_first_running` | float | 3.2–4.2 | 3.7 |
 | `hold_reach_up` | float | 1.2–1.9 | 1.6 |
 | `hold_reach_aside` | float | 0.8–1.5 | 1.2 |
+| `hold_aside_speed` | float | 1–2.4 | 1.6 |
 | `leap_up` | float | 1.8–2.8 | 2.4 |
 | `leap_aside` | float | 2.0–3.4 | 2.8 |
 | `probe_count` | int | — | 3 |
@@ -270,7 +271,7 @@ block says what it used to get wrong.*
 | `pursuit_duration` | float | 8–16 | 10.72 |
 | `pursuit_sight_range` | float | 16–40 | 25 |
 | `pursuit_sight_cone` | float | 60–120 | 90 |
-| `pursuit_closecall_radius` | float | 3–8 | 5 |
+| `pursuit_closecall_radius` | float | 3–12 | 10 |
 
 ### 3.6 `CrowdTuning` — TUNABLES §9
 
@@ -347,7 +348,7 @@ reckless −50), called `variety` `variety_per_type`, and left out `patient_spee
 | `halfseen` | float | 25–100 | 50 |
 | `masked` | float | 100–200 | 150 |
 | `focus` | float | 100–200 | 150 |
-| `focus_window` | float | 4–10 | 6 |
+| `focus_window` | float | 2–10 | 3 |
 | `focus_break_grace` | float | 0.2–0.8 | 0.4 |
 | `fromabove` | float | 75–150 | 100 |
 | `fromabove_height` | float | 2.5–4.5 | 3 |
@@ -357,8 +358,21 @@ reckless −50), called `variety` `variety_per_type`, and left out `patient_spee
 | `longhunt_2` | float | 100–200 | 150 |
 | `longhunt_t1` | float | 15–30 | 20 |
 | `longhunt_t2` | float | 35–70 | 45 |
-| `vendetta` | float | 75–150 | 100 |
+| `vendetta` | float | 25–150 | 50 |
 | `variety` | float | 25–75 | 50 |
+| `firstblood` | float | 25–100 | 50 |
+| `acrobatic` | float | 50–150 | 100 |
+| `grounded` | float | 25–100 | 50 |
+| `poacher` | float | 25–100 | 50 |
+| `savior` | float | 25–100 | 50 |
+| `near_radius` | float | 6–15 | 10 |
+| `chain` | float | 25–100 | 50 |
+| `chain_window` | float | 6–15 | 10 |
+| `lure` | float | 50–100 | 100 |
+| `shaken` | float | 25–100 | 50 |
+| `variety_five` | float | 100–300 | 200 |
+| `variety_ten` | float | 200–600 | 400 |
+| `variety_fifteen` | float | 300–900 | 600 |
 | `reckless` | float | −100–0 | 0 |
 | `stun` | float | 75–250 | 200 |
 | `escape` | float | 75–150 | 100 |
