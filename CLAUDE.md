@@ -291,9 +291,10 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
-- **2026-12-29 — in Unreal one sees where one can hide (#269–#271).** `sv::Crowd::nets` lays the net,
+- **2026-12-29 — in Unreal one sees where one can hide (#269–#274).** `sv::Crowd::nets` lays the net,
   `USvNets` draws it, the hidden player's own group is greyed. Carts and stalls stop the body, a skirt lies
-  down with its wearer. `-SvStage=<folder>` photographs all nine figures through every clip: look there first.
+  down with its wearer. `-SvStage=<folder>` photographs all nine figures through every clip: look there first. The smoke makes them cough, the
+  view opens in the shade, and the death card waits for the blade.
 - **2026-12-29 — Unreal has a match (owner decision 25, ADR-0033).** `unreal.bat`, Play: five stand-ins, 48
   people, menus, HUD and results as the reference lays them out, Cinderfall and Second Face, the hunter
   picks the figure (ADR-0025). `sv::Round` in the core holds it; one machine, no network, no sound, no Lunge.

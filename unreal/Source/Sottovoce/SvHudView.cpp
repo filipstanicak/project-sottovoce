@@ -340,17 +340,22 @@ void SSvHudView::Rows(FSvPaint& P) const
 void SSvHudView::Death(FSvPaint& P) const
 {
 	P.Edges(SvColour::Faded(FLinearColor(0.02f, 0.0f, 0.0f), 0.85), 420.0);
-	P.Slate(690.0, 760.0, 540.0, 168.0, SvColour::Deep, SvColour::Alarm, 18.0);
+	if (View->BackIn <= 0.0)
+	{
+		return;  // The blade is still on its way: who it was, and how long, is told when it lands.
+	}
+	// At the foot of the screen, so that the fall itself is seen.
+	P.Slate(690.0, 888.0, 540.0, 168.0, SvColour::Deep, SvColour::Alarm, 18.0);
 	P.Above();
-	P.Plate(714.0, 780.0, 128.0, 128.0, SvColour::Faded(SvColour::Persona(View->KillerFace), 0.6));
+	P.Plate(714.0, 908.0, 128.0, 128.0, SvColour::Faded(SvColour::Persona(View->KillerFace), 0.6));
 	if (Faces != nullptr && Faces->IsValidIndex(View->KillerFace) && (*Faces)[View->KillerFace].IsValid())
 	{
-		P.Picture((*Faces)[View->KillerFace].Get(), 714.0, 780.0, 128.0, 128.0);
+		P.Picture((*Faces)[View->KillerFace].Get(), 714.0, 908.0, 128.0, 128.0);
 	}
-	P.Text(866.0, 784.0, SvWords::Say(TEXT("ui.death.by")), 18.0, SvColour::Quiet);
-	P.Text(866.0, 806.0, View->Killer, 34.0, SvColour::Paper);
-	P.Text(866.0, 850.0, SvWords::Persona(View->KillerFace), 20.0, SvColour::Paper);
-	P.Text(866.0, 880.0, SvWords::Say(TEXT("ui.death.back"), {FMath::CeilToInt32(View->BackIn)}), 18.0, SvColour::Doubt);
+	P.Text(866.0, 912.0, SvWords::Say(TEXT("ui.death.by")), 18.0, SvColour::Quiet);
+	P.Text(866.0, 934.0, View->Killer, 34.0, SvColour::Paper);
+	P.Text(866.0, 978.0, SvWords::Persona(View->KillerFace), 20.0, SvColour::Paper);
+	P.Text(866.0, 1008.0, SvWords::Say(TEXT("ui.death.back"), {FMath::CeilToInt32(View->BackIn)}), 18.0, SvColour::Doubt);
 }
 
 void SSvHudView::Marks(FSvPaint& P) const
