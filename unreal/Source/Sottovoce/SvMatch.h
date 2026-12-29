@@ -48,6 +48,7 @@ private:
 	};
 
 	void LayStreets();
+	static void StandInTheWay(class UStaticMeshComponent& Thing);
 	void TickOnce(ASvPawn& Pawn);
 	void Told(ASvPawn& Pawn, const sv::Player& You, bool bWasDead);
 	void Draw(double Part, double DeltaSeconds);

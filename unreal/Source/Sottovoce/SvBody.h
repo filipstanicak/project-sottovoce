@@ -10,6 +10,8 @@ class UWorld;
 
 /// Solid district and nothing else: no figure, no dressing.
 inline constexpr ECollisionChannel SvWorldChannel = ECC_GameTraceChannel1;
+/// Carts, stalls and pots, which the core's own district does not hold. They stop a body and no camera.
+inline constexpr ECollisionChannel SvThingChannel = ECC_GameTraceChannel2;
 
 namespace SvBody
 {

@@ -16,8 +16,16 @@ namespace
 
 	bool Sweep(const UWorld& World, const FVector& From, const FVector& To, FHitResult& Hit)
 	{
-		return World.SweepSingleByChannel(Hit, From, To, FQuat::Identity, SvWorldChannel,
-			FCollisionShape::MakeCapsule(SvBody::Radius, SvBody::HalfHeight));
+		const FCollisionShape Body = FCollisionShape::MakeCapsule(SvBody::Radius, SvBody::HalfHeight);
+		const bool bWorld = World.SweepSingleByChannel(Hit, From, To, FQuat::Identity, SvWorldChannel, Body);
+		// Whoever stands in a thing walks out of it: it is not solid enough to be held by.
+		FHitResult Thing;
+		if (World.SweepSingleByChannel(Thing, From, To, FQuat::Identity, SvThingChannel, Body) && !Thing.bStartPenetrating && (!bWorld || Thing.Time < Hit.Time))
+		{
+			Hit = Thing;
+			return true;
+		}
+		return bWorld;
 	}
 
 	/// A planned way may end closer to a wall than a body is wide.
