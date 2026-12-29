@@ -1,6 +1,7 @@
 #include "SvFigure.h"
 
 #include "Animation/AnimSequence.h"
+#include "Animation/MorphTarget.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -13,6 +14,9 @@ namespace
 	/// Metres from which the plainer meshes do, and how far one has to come back for the better one.
 	constexpr double PlainFrom[] = {14.0, 34.0};
 	constexpr double ComesBack = 1.5;
+	/// The part of a movement in which the cloth sinks, or in getting up is lifted again.
+	struct FSinks { sv::figure::Act Act; double From; double To; };
+	constexpr FSinks Sinks[] = {{sv::figure::Act::Die, 0.30, 0.55}, {sv::figure::Act::Fall, 0.05, 0.40}, {sv::figure::Act::Rise, 0.60, 0.25}};
 
 	int32 PlainnessOf(const FString& Mesh) { return Mesh.EndsWith(TEXT("_L1")) ? 1 : Mesh.EndsWith(TEXT("_L2")) ? 2 : 0; }
 }
@@ -67,6 +71,7 @@ void USvFigure::TakeOff()
 	Parts.Reset();
 	Plain.Reset();
 	Shown = 0;
+	Lying = 0.0;
 	if (Capsule != nullptr)
 	{
 		Capsule->DestroyComponent();
@@ -129,8 +134,36 @@ void USvFigure::SetPace(double MetresPerSecond)
 	}
 }
 
+/// A gown has a second shape, sunk onto the legs. Without it a stiff one stands open like an
+/// umbrella over whoever lies in it. A figure without such cloth has no such shape.
+/// The importer drops the shapes' names. A face has eight of them and cloth has this one.
+void USvFigure::LetTheClothLie(sv::figure::Act Act, double Part)
+{
+	double Lies = 0.0;
+	for (const FSinks& One : Sinks)
+	{
+		if (One.Act == Act)
+		{
+			Lies = FMath::SmoothStep(0.0, 1.0, (Part - One.From) / (One.To - One.From));
+		}
+	}
+	if (FMath::IsNearlyEqual(Lies, Lying, 0.001))
+	{
+		return;
+	}
+	Lying = Lies;
+	for (USkeletalMeshComponent* One : Parts)
+	{
+		if (const auto& Shapes = One->GetSkeletalMeshAsset()->GetMorphTargets(); Shapes.Num() == 1)
+		{
+			One->SetMorphTarget(Shapes[0]->GetFName(), float(Lies));
+		}
+	}
+}
+
 void USvFigure::SetAct(sv::figure::Act Act, double Part)
 {
+	LetTheClothLie(Act, Part);
 	if (USvFigureAnim* Is = Anim())
 	{
 		Is->SetAct(Act, Part);

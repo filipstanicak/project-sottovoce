@@ -31,6 +31,7 @@ public:
 
 private:
 	void StandIn();
+	void LetTheClothLie(sv::figure::Act Act, double Part);
 	void PutOn(class USkeletalMesh* Mesh, int32 Plainness);
 	class USvFigureAnim* Anim() const;
 
@@ -41,4 +42,5 @@ private:
 	/// Of each part: 0 the full one, 1 and 2 the plainer ones.
 	TArray<int32> Plain;
 	int32 Shown = 0;
+	double Lying = 0.0;
 };
