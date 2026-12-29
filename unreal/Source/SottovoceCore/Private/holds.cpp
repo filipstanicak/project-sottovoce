@@ -4,6 +4,7 @@
 #include <optional>
 
 #include "sv/camera_arm.h"
+#include "sv/leaps.h"
 
 namespace sv::holds {
 namespace {
@@ -15,6 +16,9 @@ constexpr double kOneOverTheOther = 0.24;  // On something upright.
 constexpr double kInwards = 0.50;        // How far past an edge one stands up.
 constexpr double kMostInOrOut = 1.0;     // Under a balcony's edge the hands go this far out.
 constexpr double kAtChest = 1.2;
+constexpr double kFurther = 0.30;        // Past the near end of what is leapt to, or half a hand misses it.
+constexpr double kLeastLeap = 0.75;      // Aside. Nearer than this is hand over hand.
+constexpr double kMostDown = 1.2;        // How much lower than it began a leap aside may end.
 
 Vec3 up(double by) { return {0.0f, float(by), 0.0f}; }
 double flat(Vec3 v) { return std::sqrt(double(v.x) * v.x + double(v.z) * v.z); }
@@ -108,7 +112,49 @@ struct Search {
 		check_the_top(solids, best);
 		return best;
 	}
+
+	/// What a leap that way ends at. Up it is the highest thing in reach. Aside it is the next
+	/// thing along, and only if there is none as far along the same one as a leap goes.
+	Grip leap(Vec3 way, double reach) const {
+		const bool upright = way.y != 0.0f;
+		Grip best;
+		double most = -kInf;
+		const auto weigh = [&](const Hold& hold, Vec3 at, double worth) {
+			const Grip g = grip_on(hold, at);
+			const Vec3 by = body_at(g) - body_at(pawn.grip);
+			const double along = by.dot(way);
+			const double askew = upright ? std::abs(double(by.dot(rightwards(pawn.grip.out)))) : std::abs(double(by.y));
+			if (along < (upright ? kLeast : kLeastLeap) || along > reach) return;
+			if (askew > (!upright && by.y < 0.0f ? kMostDown : double(m.traverse_magnet_radius))) return;
+			if (std::abs(double(by.dot(pawn.grip.out))) > kMostInOrOut) return;
+			const double score = worth + (upright ? along : -along) - 2.0 * askew;
+			if (score <= most || !clear(solids, body_at(pawn.grip), g)) return;
+			best = g;
+			most = score;
+		};
+		for (const Hold& hold : all) {
+			const Vec3 near_end = nearest(hold, pawn.grip.at);
+			if (near_end.distance_to(pawn.grip.at) > reach + kMostInOrOut || hold.out.dot(pawn.grip.out) < 0.5f) continue;
+			const Vec3 far_end = nearest(hold, pawn.grip.at + way * float(reach - kLeast));
+			weigh(hold, upright ? far_end : nearest(hold, near_end + way * float(kFurther)), 0.0);
+			if (!upright) weigh(hold, far_end, -100.0);
+		}
+		check_the_top(solids, best);
+		return best;
+	}
 };
+
+/// How high a hold may be for somebody who jumps at the wall from the ground, wherever in the
+/// jump they come to it: the last of the height is a step up the wall.
+double highest(const Pawn& pawn, Solids solids, const MovementTuning& m) {
+	const bool runs = pawn.state == PawnState::Run || pawn.state == PawnState::Sprint;
+	const double from_ground = runs ? m.hold_first_running : m.hold_first;
+	if (pawn.grounded) return from_ground;
+	const double in_the_air = kHang + m.traverse_magnet_radius;
+	if (!pawn.hopped || pawn.state == PawnState::Drop) return in_the_air;
+	const auto ground = cast_ray(solids, pawn.position + up(0.1), pawn.position - up(m.hold_first));
+	return ground ? std::max(in_the_air, from_ground - (double(pawn.position.y) - ground->at.y)) : in_the_air;
+}
 
 /// The bare top of a wall is an edge like any other, whatever has been built on its face.
 std::optional<Hold> own_edge(const Pawn& pawn, Solids solids, const MovementTuning& m) {
@@ -127,8 +173,7 @@ Vec3 body_at(const Grip& grip) { return grip.at + grip.out * float(kOffTheHold) 
 
 Grip first(const Pawn& pawn, Solids solids, Holds all, const MovementTuning& m) {
 	const bool falls = pawn.state == PawnState::Drop;
-	const bool runs = pawn.state == PawnState::Run || pawn.state == PawnState::Sprint;
-	const double most = !pawn.grounded ? kHang + m.traverse_magnet_radius : runs ? m.hold_first_running : m.hold_first;
+	const double most = highest(pawn, solids, m);
 	const double least = pawn.grounded ? double(m.probe_height_chest) : kHang - m.traverse_magnet_radius;
 	const Vec3 ahead = camera_arm::forward(pawn.yaw);
 	Grip best;
@@ -167,6 +212,12 @@ void around(const Pawn& pawn, Solids solids, Holds all, const MovementTuning& m,
 	probe.down = search.next(up(-1.0), m.hold_reach_up);
 	probe.right = search.next(right, m.hold_reach_aside);
 	probe.left = search.next(right * -1.0f, m.hold_reach_aside);
+	probe.leap_up = search.leap(up(1.0), m.leap_up);
+	probe.leap_right = search.leap(right, m.leap_aside);
+	probe.leap_left = search.leap(right * -1.0f, m.leap_aside);
+	probe.off_right = leaps::landing(solids, pawn.position, right, m);
+	probe.off_left = leaps::landing(solids, pawn.position, right * -1.0f, m);
+	probe.off_back = leaps::landing(solids, pawn.position, pawn.grip.out, m);
 	const Vec3 feet = pawn.position + up(0.2);
 	if (const auto ground = cast_ray(solids, feet, feet - up(m.gap_probe_depth))) {
 		probe.below = std::max(double(pawn.position.y) - ground->at.y, 0.0);

@@ -21,8 +21,9 @@ SV_API Manoeuvre classify(const Pawn& pawn, const MovementTuning& m);
 /// Counts the forgiveness of a press made too early and of a ledge caught too late.
 void tick(Pawn& pawn, const Command& command, const Tuning& t);
 
-/// Spends a waiting press: plans the way and answers the state for it, or hops and stays.
-PawnState resolve(Pawn& pawn, const Tuning& t);
+/// Spends a waiting press: plans the way and answers the state for it, or hops and stays. A jump
+/// at a wall takes hold of it without a second press.
+PawnState resolve(Pawn& pawn, const Command& command, const Tuning& t);
 
 /// One step along the plan. Answers the state to go to, or the one it is in.
 PawnState follow(Pawn& pawn, const Command& command, const Tuning& t);

@@ -7,8 +7,13 @@ REM    unreal.bat            build what changed, then play in a window
 REM    unreal.bat editor     build what changed, then open the editor
 REM
 REM  WASD walk, mouse look, Shift run (tap, then hold: sprint), Ctrl blend-walk,
-REM  middle mouse scan the crowd. Space vaults, takes hold of a wall and catches in a fall; on a
-REM  wall WASD climbs, letting go of them hangs, and S with Space lets go. Esc lets the mouse go, a click takes it back.
+REM  middle mouse scan the crowd. Esc lets the mouse go, a click takes it back.
+REM
+REM  Space vaults, and run or walk at a wall it jumps up and takes hold. On a wall:
+REM    W A S D            climbs, hand over hand; letting go of them hangs
+REM    Space with W A D   LEAPS up, left or right, to the next window or ledge
+REM    Space alone        pushes off backwards;  Space with S  lets go
+REM    Space kept down    in a fall catches the next thing that goes by
 REM  There is no match in it yet: docs/40_backlog/UNREAL_MIGRATION.md says what is.
 REM
 REM  Set UE_ROOT if the engine is somewhere else.

@@ -79,7 +79,7 @@ void step(Pawn& pawn, const Command& command, double dt, const Tuning& t) {
 		to = traversal::follow(pawn, command, t);
 	} else {
 		accelerate(pawn, command, dt, t.movement);
-		to = traversal::resolve(pawn, t);
+		to = traversal::resolve(pawn, command, t);
 		if (to == pawn.state) to = next(pawn.state, command);
 	}
 	if (to != pawn.state) enter(pawn, to);

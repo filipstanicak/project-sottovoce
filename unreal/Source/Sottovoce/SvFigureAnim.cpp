@@ -12,9 +12,10 @@
 
 namespace
 {
-	enum EClip { Idle, Walk, Run, Sprint, Climb, TopOut, Vault, Air, Land, Hang };
+	enum EClip { Idle, Walk, Run, Sprint, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun };
 	const TCHAR* const Names[] = {TEXT("Idle"), TEXT("Walk"), TEXT("Run"), TEXT("Sprint"), TEXT("Climb"),
-		TEXT("TopOut"), TEXT("Vault"), TEXT("Air"), TEXT("Land"), TEXT("Hang")};
+		TEXT("TopOut"), TEXT("Vault"), TEXT("Air"), TEXT("Land"), TEXT("Hang"), TEXT("LeapUp"), TEXT("LeapLeft"), TEXT("LeapRight"),
+		TEXT("WallRun")};
 	static_assert(UE_ARRAY_COUNT(Names) == USvFigureAnim::ClipCount);
 
 	/// The paces the clips were made at, by the metre a second (tools/blender: motion.py, moves.py).

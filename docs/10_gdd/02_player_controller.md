@@ -562,20 +562,29 @@ Evaluated in this order. **First match wins.** This ordering is normative and is
 opportunity.** That is enormous by action-game standards, and it is correct: the player's
 attention should be on the *crowd*, not on their own footwork.
 
-### 7.3.1 Climbing by holds — the Unreal build (ADR-0029)
+### 7.3.1 Climbing by holds — the Unreal build (ADR-0029, ADR-0030)
 
 Row 6 above is the Godot build's. In Unreal **a wall is climbed by what is on it**: a sill, a course, a
 grille, a pipe, a creeper, a cloth hung from a window, an eave. Nothing there, no way up.
 
 | Asked | Happens |
 |---|---|
-| Traverse at a wall | The highest hold within `TUN-TRAVERSE-HOLD-FIRST` 2.9 m, or at a run `TUN-TRAVERSE-HOLD-FIRST-RUNNING` 3.7 m |
+| Traverse at a wall | **A jump up it**, one step on the wall, to the highest hold within `TUN-TRAVERSE-HOLD-FIRST` 2.9 m, or at a run `TUN-TRAVERSE-HOLD-FIRST-RUNNING` 3.7 m |
+| Traverse before a wall | The hop, and where it comes to the wall the hands take hold by themselves, while the stick points at it. No higher than from the ground |
+| Traverse kept down, running at a wall | The same, once there |
 | Stick at rest | **Hangs**, for as long as one likes |
 | Forward | The next hold up, within `TUN-TRAVERSE-HOLD-REACH-UP` 1.6 m; over an eave, onto the roof |
-| Aside | Hand over hand, within `TUN-TRAVERSE-HOLD-REACH-ASIDE` 1.2 m, and round a corner |
+| Aside | Hand over hand, within `TUN-TRAVERSE-HOLD-REACH-ASIDE` 1.2 m, and round a corner. **Over bare wall, a short leap** |
 | Back | The next hold down; from the last one a step to the ground, if the drop is safe |
+| Forward and traverse | **Leaps** to the highest hold within `TUN-TRAVERSE-LEAP-UP` 2.4 m. With none there, up and back to the same hold |
+| Aside and traverse | **Leaps** to the next hold within `TUN-TRAVERSE-LEAP-ASIDE` 2.8 m. With none there, off the wall that way |
+| Traverse, stick at rest | Pushes off the wall backwards, and comes down where that ends |
 | Back and traverse | Lets go, from any height |
 | Traverse in a fall | Catches a hold within `TUN-TRAVERSE-MAGNET-RADIUS`, up to 0.25 s late |
+| Traverse kept down in a fall | The same without a second press, but never the hold just let go |
+
+A leap lasts as long as gravity takes for it and cannot be steered (ADR-0030). A press in the last
+0.2 s of one is the next.
 
 ### 7.4 The level-design contract
 

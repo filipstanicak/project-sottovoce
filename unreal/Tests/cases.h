@@ -38,5 +38,7 @@ bool figure_holds();
 /// test_holds_routes.cpp.
 bool climbs_by_holds();
 bool holds_lead_up();
+/// And through the air from one to the next: test_leaps.cpp.
+bool leaps_from_hold_to_hold();
 
 }  // namespace sv_test

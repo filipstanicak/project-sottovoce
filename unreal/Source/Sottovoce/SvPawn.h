@@ -54,6 +54,8 @@ private:
 	sv::Command Last;
 	FSvInput Hands;
 	double Owed = 0.0;
+	/// Where the figure is drawn facing, a little behind where the rule has it.
+	double Facing = 0.0;
 	double Arm = 0.0;
 	double Fov = 0.0;
 	bool bMouseHeld = false;

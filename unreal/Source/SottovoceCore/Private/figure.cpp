@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "sv/leaps.h"
 #include "sv/ticks.h"
 #include "sv/traversal.h"
 
@@ -12,6 +13,10 @@ namespace {
 /// Of the way: when the first hand is there, and when the other lets go.
 constexpr double kLeadArrives = 0.65;
 constexpr double kTrailLeaves = 0.35;
+/// The same of a flight: both hands let go at once, and one closes before the other.
+constexpr double kLetGo = 0.12;
+constexpr double kFirstCloses = 0.90;
+constexpr double kClosing = 0.22;
 
 double flat(Vec3 a, Vec3 b) { return std::hypot(double(b.x) - a.x, double(b.z) - a.z); }
 
@@ -48,6 +53,29 @@ Acting hanging(const Pawn& p) {
 	return now;
 }
 
+double flown(const Pawn& p, const Tuning& t) { return std::min(double(p.state_timer) / leaps::flight_ticks(p, t), 1.0); }
+
+/// Through the air to a hold: up it, along it, or from the street with a step on the wall.
+Acting leaping(const Pawn& p, const Tuning& t) {
+	const Vec3 way = p.way_to - p.way_from;
+	const double aside = way.x * p.grip.out.z - way.z * p.grip.out.x;
+	const Act along = aside > 0.0 ? Act::LeapRight : Act::LeapLeft;
+	const Act act = !p.grip_before.found ? Act::WallRun : std::abs(aside) > std::abs(double(way.y)) ? along : Act::LeapUp;
+	return {act, flown(p, t), yaw_of(p.grip)};
+}
+
+/// The hands of somebody who leaps: off the one hold, and onto the other as the body gets there.
+Hands flying(const Pawn& p, const Tuning& t) {
+	const double part = flown(p, t);
+	if (part < kLetGo) {
+		if (!p.grip_before.found) return {};
+		return {p.grip_before.left, p.grip_before.right, 1.0 - part / kLetGo, 1.0 - part / kLetGo};
+	}
+	const double first = std::clamp((part - kFirstCloses + kClosing) / kClosing, 0.0, 1.0);
+	const double second = std::clamp((part - 1.0 + kClosing) / kClosing, 0.0, 1.0);
+	return {p.grip.left, p.grip.right, p.right_leads ? second : first, p.right_leads ? first : second};
+}
+
 /// One wrist on its way: off the wall in the middle of it, and there before the body is.
 Vec3 reaching(Vec3 from, Vec3 to, Vec3 out, double part) {
 	const double eased = part * part * (3.0 - 2.0 * part);
@@ -61,7 +89,7 @@ Acting down(const Pawn& p, const Tuning& t) {
 		return {Act::Land, std::min((p.state_timer - flight) / rest, 1.0)};
 	}
 	const double part = double(p.state_timer) / flight;
-	return {Act::Air, p.manoeuvre == Manoeuvre::GapJump ? part : 0.5 + 0.5 * part};
+	return {Act::Air, p.manoeuvre == Manoeuvre::GapJump || p.manoeuvre == Manoeuvre::Leap ? part : 0.5 + 0.5 * part};
 }
 
 Acting in_the_air(const Pawn& p, const Tuning& t) {
@@ -74,6 +102,7 @@ Acting in_the_air(const Pawn& p, const Tuning& t) {
 Acting acting(const Pawn& p, const Tuning& t) {
 	Acting now;
 	if (p.state == PawnState::Climb && p.manoeuvre == Manoeuvre::Hold) return hanging(p);
+	if (p.state == PawnState::Climb && p.manoeuvre == Manoeuvre::Leap) return leaping(p, t);
 	if (p.state == PawnState::Vault && p.manoeuvre == Manoeuvre::Vault) {
 		const int ticks = std::max(step_ticks(t.movement.vault_duration, t), 1);
 		now = {Act::Vault, std::min(double(p.state_timer) / ticks, 1.0)};
@@ -89,8 +118,9 @@ Acting acting(const Pawn& p, const Tuning& t) {
 	return now;
 }
 
-Hands hands(const Pawn& p, const Tuning&) {
+Hands hands(const Pawn& p, const Tuning& t) {
 	if (p.state != PawnState::Climb) return {};
+	if (p.manoeuvre == Manoeuvre::Leap) return flying(p, t);
 	if (p.manoeuvre == Manoeuvre::Climb && p.grip_before.found) {
 		// Over an edge: they hold it until the last pull-up takes them on top of it.
 		const double holds = double(p.way_to.y) - p.position.y > kLastPull ? 1.0 : 0.0;

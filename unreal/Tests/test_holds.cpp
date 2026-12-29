@@ -3,12 +3,8 @@
 #include <cmath>
 #include <cstdio>
 
-#include "cases.h"
+#include "climber.h"
 #include "sv/figure.h"
-#include "sv/gait.h"
-#include "sv/holds.h"
-#include "sv/ticks.h"
-#include "sv/traversal.h"
 
 namespace sv_test {
 namespace {
@@ -16,8 +12,6 @@ namespace {
 using sv::PawnState;
 using sv::Vec3;
 
-constexpr double kDt = 1.0 / 60.0;
-constexpr int kLongest = 1200;
 /// Its face is the plane z = 0, and it is looked at from the side of the smaller z.
 const sv::Box kWorld[] = {{"street", {0.0f, -0.5f, 0.0f}, {60.0f, 1.0f, 60.0f}}, {"house", {0.0f, 4.0f, 5.0f}, {20.0f, 8.0f, 10.0f}}};
 constexpr Vec3 kOut{0.0f, 0.0f, -1.0f};
@@ -35,45 +29,12 @@ constexpr sv::Hold spot(float x, float y, float top = sv::Hold::kNoTop) { return
 const sv::Hold kOddFront[] = {
 	spot(-9.5f, 2.8f), spot(-9.5f, 1.6f), spot(-7.5f, 5.0f), spot(-7.5f, 6.9f), spot(-4.0f, 5.0f), spot(-3.1f, 6.0f),
 	spot(0.0f, 3.6f), spot(0.0f, 5.1f), spot(4.0f, 3.6f), spot(4.0f, 5.1f), spot(8.0f, 7.35f, 7.6f),
+	spot(-1.6f, 1.6f),
 };
 
-struct Climber {
-	sv::Solids solids = kWorld;
-	sv::Holds front = kFront;
-	sv::Pawn pawn;
-	sv::Command asked;
-	bool good = true;
-
-	explicit Climber(float x, PawnState state = PawnState::Idle) {
-		pawn.position = {x, 0.0f, -0.6f};
-		pawn.state = state;
-	}
-	void step(int times = 1) {
-		for (int i = 0; i < times; ++i) {
-			pawn.probe = sv::traversal::look(pawn, solids, front, kTuning.movement);
-			sv::gait::step(pawn, asked, kDt, kTuning);
-			if (sv::traversal::drives_position(pawn.state) || pawn.grounded) continue;
-			pawn.velocity.y -= float(sv::kGravity * kDt);
-			pawn.position = pawn.position + pawn.velocity * float(kDt);
-		}
-	}
-	void press() {
-		asked.buttons |= sv::buttons::kTraverse;
-		step();
-		asked.buttons &= ~sv::buttons::kTraverse;
-	}
-	void ask(double right, double ahead, int times) {
-		asked.right = right;
-		asked.ahead = ahead;
-		step(times);
-	}
-	/// Climbs until it hangs at that height. A rule gone wrong ends the test; it never hangs it.
-	void up_to(float height) {
-		ask(0.0, 1.0, 0);
-		for (int i = 0; i < kLongest && !on(height); ++i) step();
-		ask(0.0, 0.0, 60);
-	}
-	bool on(float height) const { return pawn.state == PawnState::Climb && pawn.grip.found && std::fabs(pawn.grip.at.y - height) < 0.01f; }
+/// At the foot of the wall, a step from it.
+struct Climber : sv_test::Climber {
+	explicit Climber(float x, PawnState state = PawnState::Idle) : sv_test::Climber(kWorld, kFront, {x, 0.0f, -0.6f}, state) {}
 };
 
 bool check(bool good, const char* what) {
@@ -216,6 +177,12 @@ bool odd_places() {
 	good &= check(stays(0.0f, 3.6f, 1.0), "it hangs with its head in a slab");
 	good &= check(stays(4.0f, 3.6f, 1.0), "it climbs through a board");
 	good &= check(stays(8.0f, 7.35f, 1.0), "it stands up on a roof that is not there");
+	Climber shelf(-1.6f);
+	shelf.solids = kOddWorld;
+	shelf.front = kOddFront;
+	shelf.press();
+	shelf.step(60);
+	good &= check(shelf.on(1.6f) && shelf.pawn.position.y == 0.0f, "a hold at the chest is not taken standing");
 	Climber low(-9.5f);
 	low.solids = kOddWorld;
 	low.front = kOddFront;
@@ -243,6 +210,7 @@ bool hands_do_not_jump() {
 		const sv::figure::Hands now = sv::figure::hands(c.pawn, kTuning);
 		const double yaw = sv::figure::acting(c.pawn, kTuning).yaw;
 		over = over || c.pawn.manoeuvre == sv::Manoeuvre::Climb;
+		good &= c.pawn.grounded == (c.pawn.manoeuvre == sv::Manoeuvre::Climb);
 		held = held || (c.pawn.manoeuvre == sv::Manoeuvre::Climb && now.left_holds == 1.0 && now.right_holds == 1.0);
 		if (last.left_holds == 1.0 && now.left_holds == 1.0) {
 			good &= now.left.distance_to(last.left) < 0.2f && now.right.distance_to(last.right) < 0.2f;

@@ -132,6 +132,8 @@ block says what it used to get wrong.*
 | `hold_first_running` | float | 3.2–4.2 | 3.7 |
 | `hold_reach_up` | float | 1.2–1.9 | 1.6 |
 | `hold_reach_aside` | float | 0.8–1.5 | 1.2 |
+| `leap_up` | float | 1.8–2.8 | 2.4 |
+| `leap_aside` | float | 2.0–3.4 | 2.8 |
 | `probe_count` | int | — | 3 |
 | `probe_height_chest` | float | — | 1.35 |
 | `probe_height_waist` | float | — | 0.85 |
