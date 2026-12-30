@@ -308,7 +308,7 @@ void ASvPawn::ShowFace(sv::Vec3 Feet, double DeltaSeconds)
 	{
 		// For cutting the faces the contract shows: tools/unreal/import_faces.py.
 		At = Figure->Joint(TEXT("Neck")) + FVector(0.0, 0.0, 15.0);
-		Eye = At + Ahead * 150.0 + Aside * 38.0 + FVector(0.0, 0.0, 4.0);
+		Eye = At + Ahead * 150.0 + Aside * 38.0 + FVector(0.0, 0.0, -14.0);   // From a little below, or a brim hides whose eyes they are.
 	}
 #endif
 	Camera->SetWorldLocationAndRotation(Eye, (At - Eye).Rotation());

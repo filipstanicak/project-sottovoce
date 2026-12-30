@@ -522,6 +522,12 @@ arm goes round faster than 1 150° a second. A clip is measured with `human.py`,
 150°, wrist 82°, knee 150°, ankle 45° up and 58° down. Knees fold as hinges in all of the nine figures' 431 clips but two, which are a degree over. What is left beyond a range is
 short, and most of it is a hip, a wrist or a fast arm in a leap, a roll or a fall.
 
+**An ankle is no ball joint either.** Feet had stood turned and tilted against the shin further than one can bend them.
+`hinges.py` holds every foot to 25° of turning and 26° to 34° of tilting, and evens out a thigh or a knee that jumped from one
+picture to the next. In a kill an arm that is held stays outside the body it is held against: from up to 9 cm in it, to
+6 at the most. **Not everything is within range**: of the surgeon's 60 clips 22 still pass one somewhere, mostly for a few
+pictures: a hip in a roll, a leap or a fall to the side, an arm in a fall.
+
 **A foot comes down from above.** The clips' feet skimmed the last 20 cm of each step a centimetre over the ground.
 `FSvFeet` holds a swinging foot up to 5 cm above the ground by how fast it goes, and it comes down as it slows; one that
 closes a stand is over its place before it is down. The longest a foot now slides in a stop or a turn is 9 cm, from 27.

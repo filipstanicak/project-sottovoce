@@ -291,6 +291,8 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-30 — in Unreal the Cerusico is black from beak to boots (ADR-0037, amended).** A smooth beak, feathers, 1.86 m.
+  Ankles have a range too (`hinges.py`), for all eleven figures.
 - **2026-12-30 — in Unreal there are six personas, and all of them look dangerous (ADR-0037).** The Cerusico (plague
   surgeon) and the Giullare (tumbler), four kills each; the four are armed, darker and masked, their clones alike.
   Sixty people. `SvClips.h` names the clips. No `PERSONA-` id yet: Godot knows four. A figure's cloth had stayed
