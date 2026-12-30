@@ -99,6 +99,34 @@ void SvLimbs::Reach(FCompactPose& Pose, const FName (&Limb)[3], const FTransform
 	FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(Whole), Pose);
 }
 
+void SvLimbs::Unwind(FCompactPose& Pose)
+{
+	static const FName Parts[2][2] = {{TEXT("Fore0"), TEXT("Mid0")}, {TEXT("Fore1"), TEXT("Mid1")}};
+	const FBoneContainer& Bones = Pose.GetBoneContainer();
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		FCompactPoseBoneIndex At[3] = {FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE)};
+		const int32 Own[2] = {Bones.GetPoseBoneIndexForBoneName(Parts[Side][0]), Bones.GetPoseBoneIndexForBoneName(Parts[Side][1])};
+		if (Own[0] == INDEX_NONE || Own[1] == INDEX_NONE || !Find(Pose, Arms[Side], At))
+		{
+			continue;
+		}
+		const FVector Along = Pose.GetRefPose(At[2]).GetLocation().GetSafeNormal();
+		const FQuat Turned = Pose.GetRefPose(At[1]).GetRotation().Inverse() * Pose[At[1]].GetRotation();
+		const FQuat Back(Along, -FMath::UnwindRadians(Turned.GetTwistAngle(Along)));
+		const double Shares[2] = {1.0, 0.5};
+		for (int32 K = 0; K < 2; ++K)
+		{
+			const FCompactPoseBoneIndex Bone = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Own[K]));
+			if (Bone != INDEX_NONE)
+			{
+				Pose[Bone] = Pose.GetRefPose(Bone);
+				Pose[Bone].SetRotation(FQuat::Slerp(FQuat::Identity, Back, Shares[K]));
+			}
+		}
+	}
+}
+
 void FSvFeet::Update(double InDt, bool bInStand, bool bInOnGround, bool bInCovers, const double (&InGround)[2], const FTransform& InStands, double Dip, const FStance& InStance)
 {
 	Dt = InDt;

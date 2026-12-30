@@ -545,6 +545,10 @@ have a bone for the toes now (`tools/unreal/toe_bones.py`, which reads where the
 to the ground, and only while that tip hardly moves, or a low swing would bend it too. The ankle comes down by what the
 bent foot is shorter. A walk bends them by some 35°, a kneeling foot by 38° at most.
 
+**A forearm turns along its whole length.** What a palm is turned by lay at the elbow, 45° to 86° of it in 34 of the
+glassmaker's clips, and wrung the sleeve there. Two more bones, `Fore` and `Mid` (`tools/unreal/forearm_bones.py`), take
+all of it back at the elbow and half of it in the middle (`SvLimbs::Unwind`).
+
 ---
 
 ## 10. Retired clips

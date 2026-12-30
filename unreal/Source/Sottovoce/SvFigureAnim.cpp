@@ -190,6 +190,7 @@ namespace
 				}
 			}
 			Fingers.Apply(Output.Pose);
+			SvLimbs::Unwind(Output.Pose);
 			// Asked twice in one frame, nothing moves on.
 			bCut = false;
 			Dt = 0.0;
