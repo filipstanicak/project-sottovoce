@@ -26,11 +26,12 @@ namespace
 {
 	/// Two or more of whom are here is a match; six is what the map has places for.
 	constexpr int32 Players = 6;
-	constexpr int32 People = 48;
+	/// Eight clones of each persona, and twelve who are nobody's.
+	constexpr int32 People = 60;
 	constexpr int32 MostTicksAFrame = 4;
 	constexpr double TreeKerb = 145.0;
 	constexpr double WidestThing = 520.0;   // Centimetres. What is wider is a house or a roof.
-	const TCHAR* const Folders[] = {TEXT("vetraio"), TEXT("lucerna"), TEXT("pesatore"), TEXT("cantatrice"),
+	const TCHAR* const Folders[] = {TEXT("vetraio"), TEXT("lucerna"), TEXT("pesatore"), TEXT("cantatrice"), TEXT("cerusico"), TEXT("giullare"),
 		TEXT("porter"), TEXT("fishwife"), TEXT("mendicant"), TEXT("watercarrier"), TEXT("child")};
 	static_assert(UE_ARRAY_COUNT(Folders) == sv::kFaces);
 }

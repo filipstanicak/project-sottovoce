@@ -10,7 +10,7 @@ import os
 
 import unreal
 
-WHO = ("vetraio", "cantatrice", "lucerna", "pesatore", "child", "fishwife", "mendicant", "porter", "watercarrier")
+WHO = ("vetraio", "cantatrice", "lucerna", "pesatore", "cerusico", "giullare", "child", "fishwife", "mendicant", "porter", "watercarrier")
 OURS = ("Elbow", "Fore", "Mid")
 queries = unreal.GeometryScript_MeshQueries
 

@@ -11,7 +11,7 @@ import os
 
 import unreal
 
-WHO = ("vetraio", "lucerna", "pesatore", "fishwife", "mendicant")
+WHO = ("vetraio", "lucerna", "pesatore", "cerusico", "fishwife", "mendicant")
 KEY = "Lies"
 NOT_CLOTH = ("Shoulder", "Elbow", "Hand", "Fist", "Grip", "Tip", "Thumb", "Tool", "Neck")
 SKIN = (7.0, 12.0)      # Centimetres from the middle of a leg: the leg itself, and what is worn over it.

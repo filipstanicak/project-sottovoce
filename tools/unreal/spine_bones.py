@@ -10,7 +10,7 @@ import os
 
 import unreal
 
-WHO = ("vetraio", "cantatrice", "lucerna", "pesatore", "child", "fishwife", "mendicant", "porter", "watercarrier")
+WHO = ("vetraio", "cantatrice", "lucerna", "pesatore", "cerusico", "giullare", "child", "fishwife", "mendicant", "porter", "watercarrier")
 RIBS = (0.08, 0.50)  # Of the way from the hips to the neck: from here to there `Loin` hands over to `Spine`.
 queries = unreal.GeometryScript_MeshQueries
 

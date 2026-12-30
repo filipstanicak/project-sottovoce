@@ -8,7 +8,7 @@
 namespace
 {
 	const TCHAR* const Section = TEXT("Sottovoce");
-	const TCHAR* const Personas[] = {TEXT("vetraio"), TEXT("lucerna"), TEXT("pesatore"), TEXT("cantatrice")};
+	const TCHAR* const Personas[] = {TEXT("vetraio"), TEXT("lucerna"), TEXT("pesatore"), TEXT("cantatrice"), TEXT("cerusico"), TEXT("giullare")};
 	/// In the order of sv::ScoreKind.
 	const TCHAR* const Bonuses[] = {TEXT("contract"), TEXT("silent"), TEXT("patient"), TEXT("masked"), TEXT("focus"),
 		TEXT("fromabove"), TEXT("blended"), TEXT("longhunt"), TEXT("vendetta"), TEXT("poisoned"), TEXT("variety"),

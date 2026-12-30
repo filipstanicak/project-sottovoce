@@ -31,10 +31,10 @@ documentation, not part of a game build.
 
 | File | What it shows | How it was taken |
 |---|---|---|
-| `match.jpg`, `city.jpg` | a stand-in's own match, from behind it, seed 71 | `-SvSelf -SvPlay=71 -SvFace=1 -SvShots=<folder>` |
-| `hide.jpg` | a player hidden in a company | `-SvPlay=42 -SvShots=<folder>` |
+| `match.jpg`, `city.jpg`, `hide.jpg` | a stand-in's own match, from behind it, seed 47 | `-SvSelf -SvPlay=47 -SvFace=4 -SvShots=<folder>` |
 | `climb.jpg` | a climb from window to window | `-SvWalk=<script> -SvShots=<folder>` |
-| `kill.jpg` | one of the lamp-tender's four kills | `-SvDuel=<folder> -SvFrom=6 -SvTo=6` |
+| `kill.jpg` | one of the tumbler's four kills | `-SvDuel=<folder> -SvFrom=22 -SvTo=22` |
+| `cast.jpg` | the six personas | `-SvPortrait -SvWear=<name> -SvShots=<folder>` |
 
 What is in them is ours, except: bodies, skins, eyes and hair are built on MakeHuman assets (CC0), and
 walking, standing and talking come from The 100STYLE Dataset by Ian Mason (CC BY 4.0, changed).

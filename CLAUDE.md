@@ -291,6 +291,10 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-30 — in Unreal there are six personas, and all of them look dangerous (ADR-0037).** The Cerusico (plague
+  surgeon) and the Giullare (tumbler), four kills each; the four are armed, darker and masked, their clones alike.
+  Sixty people. `SvClips.h` names the clips. No `PERSONA-` id yet: Godot knows four. A figure's cloth had stayed
+  a blur whenever nobody near wore the same, player or clone: `USvFigure::Wear` keeps it resident.
 - **2026-12-30 — in Unreal hands have fingers and feet a ball, and coats lie down (ANIMATION_SPEC §12.4).** `FSvFingers`
   and `FSvToes` bend them by what the body does; no clip knows of it. **A mesh imported anew loses them**: run
   `.ci/add_unreal_fingers.sh`, then `toe_`, `forearm_`, `spine_`, `shoulder_bones.py` and `lying_cloth.py` over it.
@@ -299,7 +303,7 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
   ranges: run it on every new one. A foot comes down from above; the fallen are whole in a kill's last shot.
 - **2026-12-30 — in Unreal every kill is a scene (ADR-0036).** Four for each persona and one for whoever lies there, 2.6 s, the
   blade at 1.1 s. It happens in the street as everybody sees it; only the two it is between see it from nearer
-  (`FSvFilm`). `sv::duel` picks and places, `-SvDuel=<folder>` photographs all 17. A child is never struck.
+  (`FSvFilm`). `sv::duel` picks and places, `-SvDuel=<folder>` photographs all 25. A child is never struck.
 - **2026-12-30 — in Unreal hiding looks as in the reference (GDD-03 §4.1.6).** Colour drains from the shoes up, threads of
   light on body and ground, a bowed head; on the hidden player's own screen alone (`FSvVeil`, `make_hiding.py`). And a
   guest is led round corners and into the circle: 22 of 120 had lost their company in 30 s, now 2.
@@ -322,7 +326,7 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
   `arc_halfwidth_for`. The stroll no longer limps, the eye turns every frame, turning about never stands.
 - **2026-12-29 — in Unreal one sees where one can hide (#269–#274).** `sv::Crowd::nets` lays the net,
   `USvNets` draws it, the hidden player's own group is greyed. Carts and stalls stop the body, a skirt lies
-  down with its wearer. `-SvStage=<folder>` photographs all nine figures through every clip: look there first. The smoke makes them cough, the
+  down with its wearer. `-SvStage=<folder>` photographs all eleven figures through every clip: look there first. The smoke makes them cough, the
   view opens in the shade, and the death card waits for the blade.
 - **2026-12-29 — Unreal has a match (owner decision 25, ADR-0033).** `unreal.bat`, Play: five stand-ins, 48
   people, menus, HUD and results as the reference lays them out, Cinderfall and Second Face, the hunter
@@ -487,6 +491,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 26 | A lock instead of *Identified* | **Settled 2026-12-29**, ADR-0034, Unreal only. Open: braking slower in the rules too (`TUN-SPEED-DECEL` 24) | no: slow must stay always available (ADR-0012) |
 | 27 | Bots with believable ways | **Settled 2026-12-29**, ADR-0035, Unreal only. Open: roofs and climbing for them | after the first human playtest |
 | 28 | Kills as scenes, seen alike by everybody | **Settled 2026-12-30**, ADR-0036, Unreal only. Open: blood; own scenes from above, on a bench, out of a hiding place | from above first |
+| 29 | More personas, and more dangerous ones | **Settled 2026-12-30**, ADR-0037, Unreal only: Cerusico and Giullare. Open: ids for them once the network is built | — |
 | 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.
@@ -503,7 +508,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | Tests | **66 arch + 259 unit + 34 integration scripts**, holding 268 + 2 137 + 248 tests and 1 929 + 38 481 + 717 assertions (measured 2026-12-28; integration 192.3 s here, 178 s in CI). **Eight are `pending` by design**, seven unit and one integration, each reporting a finding code cannot fix — among them upstream at 145 % and downstream at 112 % of budget, the crowd's wire cost, two spawn rules GDD-05 §2.7 is short of, and an NPC aimed into the void. The script counts are guarded by `test_claude_md_counts_are_current.gd`; the rest is a snapshot. The integration budget is 220 s, enforced in CI |
 | Tuning | **328** tunables in 14 resource classes; **39** cross-field invariants, all asserting. Eight IDs deprecated and never reused (TUNABLES §19); three neutralised at 0 with their IDs live: `TUN-SCORE-RECKLESS` (ADR-0013), `TUN-SUSPICION-GAIN-OPEN` (ADR-0020) and `TUN-STUN-MIN-TIER` (ADR-0022 A). `test_tunables_match_the_document.gd` holds the shipped profile to TUNABLES |
 | Autoloads | Eight. `Tuning` precomputes durations into two tick tables, 30 Hz and 60 Hz — trap 9 |
-| Strings | `data/strings/en.csv`, 228 keys, read by both builds |
+| Strings | `data/strings/en.csv`, 232 keys, read by both builds |
 | Boot | Branches on `--server`; 8 CLI flags parsed in pure Core; 5 export presets. The server boots into `LOBBY` and **simulates nothing** below `TUN-LOBBY-MIN-PLAYERS` 4 — `--min-players` lowers it, and `sandbox.bat` passes 1 |
 | Map | `MAP-VETRAIO`, a greybox of 120 × 120 m **dressed on the client since US-0108** (`DistrictDressing`: 58 550 triangles, ten materials, no texture and no collider; `WorldLook` is the sun and sky); the generated scene is unchanged; the navmesh is baked at build time and committed (281 polygons since the five benches, each carved out by an obstacle, 0.400 m above the street). `MAP-SANDBOX` is the 40 m debug bench. Both generated — trap 1 |
 | Pawn | **17 states.** `PawnStateId.ALL`'s order is the wire and append-only (`Staggered` 14, `Lunging` 15, `Choking` 16), paired with `PROTOCOL_VERSION` by a test. `Blended` is declared and **unreachable** — its entry condition is server-only, so `SYS-BLEND` writes `blend_state` instead. Every living state can reach `Dead`. `Staggered` is interruptible and keeps the camera; `Choking` has no exit of its own and the server releases it |

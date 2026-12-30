@@ -30,7 +30,7 @@ scored, and want to play again.
 |---|---|---|---|
 | 1 | **One map** | `MAP-VETRAIO`, ~120 × 120 m playable, three vertical strata, 5 hiding spots, 4 blend circuits, 6 spawn points, 2 theatre spaces. Greybox art acceptable at ship. | M0 (blockout) → M6 (dressed) |
 | 2 | **One mode** | Free-for-all "Contract". No teams, no objectives beyond the contract cycle. | M4 |
-| 3 | **Four personas** | `PERSONA-VETRAIO`, `PERSONA-CANTATRICE`, `PERSONA-LUCERNA`, `PERSONA-PESATORE`. Silhouette-distinct at 40 m. | M3 |
+| 3 | **Four personas** | `PERSONA-VETRAIO`, `PERSONA-CANTATRICE`, `PERSONA-LUCERNA`, `PERSONA-PESATORE`. Silhouette-distinct at 40 m. **Six in the Unreal build since 2026-12-30**: Cerusico and Giullare, owner decision 29, [ADR-0037](adr/ADR-0037-six-who-look-the-part.md). | M3 |
 | 4 | **Three abilities + one passive slot** | `ABIL-CINDERFALL`, `ABIL-SECONDFACE`, `ABIL-LUNGE`; passives `PASV-STILLNESS`, `PASV-COLDREAD`, `PASV-SECONDWIND`. Two abilities + one passive equipped, locked at match start. **`ABIL-WHISPERBOLT` was deferred to post-MVP on 2026-08-27** and is what pays for IN #5's escape verb — see OUT #18. | M5 |
 | 5 | **The full loop** | Compass, suspicion, blending, detection, kill, stun, **escape**, respawn, contract reassignment, scoring with every bonus in the table. **Escape added 2026-08-26 by [ADR-0014](adr/ADR-0014-the-escape-verb.md)**: a hunt that can only ever end in a death is half a loop, and the enumeration above described that half for four milestones without anybody noticing. | M4 (core) → M5 (bonuses, escape) |
 | 6 | **Crowd AI** | 60–90 NPCs, 8–12 clones per persona, filler archetypes, Stroll / Idle / WalkingGroup / Startle / Gawk behaviours, ≤ 2.0 ms/frame. | M3 |

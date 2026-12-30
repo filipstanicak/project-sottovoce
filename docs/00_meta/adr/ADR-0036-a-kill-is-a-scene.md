@@ -31,7 +31,8 @@ and the street goes on.
 ## Decision
 
 1. **Every persona has four of its own**: calm from the front, calm from behind, at a run from the front, at a run
-   from behind. One more is shared by all, for somebody who lies on the ground. Seventeen, in `sv::duel`.
+   from behind. One more is shared by all, for somebody who lies on the ground. Seventeen, in `sv::duel`, and
+   twenty-five since ADR-0037 brought two more personas.
 2. **It happens in the world.** The two are brought to the distance and the way of looking the scene was made for, their
    clips run in step, and everybody in the street sees exactly that. They give way to a wall by up to 2 m, and meet
    on the lower ground of the two.
@@ -73,7 +74,7 @@ and the street goes on.
 - `unreal/Tests/test_duel.cpp`: four of its own for each, none another's; 3 000 places in the streets, level, from
   above and from below: as far apart as it was made, nobody in a wall; in whole matches both of a kill are in the
   same scene at the same moment; and a hand raised beside a child strikes nobody.
-- `-SvDuel=<folder>` photographs all seventeen at nine moments, from the scene's view and from across the street.
+- `-SvDuel=<folder>` photographs all of them at nine moments, from the scene's view and from across the street.
 - `tools/blender/duels.py` refuses a pair whose hands miss what they hold, or in which anybody goes into the ground.
 
 ## Revisit trigger

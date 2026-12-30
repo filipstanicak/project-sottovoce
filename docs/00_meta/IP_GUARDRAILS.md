@@ -149,7 +149,7 @@ Current registry summary:
 |---|---|
 | **City** | Vessalia |
 | **Map** | Rione Vetraio (the Glassmakers' Quarter), `MAP-VETRAIO` |
-| **Personas** | Vetraio (Glasswright), Cantatrice (Street Singer), Lucerna (Lamp-Tender), Pesatore (Weighmaster) |
+| **Personas** | Vetraio (Glasswright), Cantatrice (Street Singer), Lucerna (Lamp-Tender), Pesatore (Weighmaster), Cerusico (Plague Surgeon), Giullare (Tumbler) |
 | **Abilities** | Cinderfall, Whisperbolt, Second Face, Lunge |
 | **Passives** | Stillness, Cold Read, Second Wind |
 | **Score bonuses** | Contract Fulfilled, Silent, Patient, Masked, Focus, From Above, Blended, Poisoned, Long Hunt, Vendetta, Variety, Reckless |

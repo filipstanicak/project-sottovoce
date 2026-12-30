@@ -19,7 +19,9 @@ namespace
 		{TEXT("vetraio"), 21.0, 3.8, 1.4, 10.0, TEXT("molten"), TEXT("bronze")},
 		{TEXT("pesatore"), 23.0, 2.0, 1.5, 10.0, TEXT("iron"), TEXT("gilt")},
 		{TEXT("cantatrice"), 17.0, 1.0, 1.0, 5.0, TEXT("gilt"), TEXT("gilt")},
-		{TEXT("lucerna"), 15.0, 2.4, 0.8, 9.0, TEXT("iron"), TEXT("leather")}};
+		{TEXT("lucerna"), 15.0, 2.4, 0.8, 9.0, TEXT("iron"), TEXT("leather")},
+		{TEXT("cerusico"), 14.0, 0.7, 0.7, 11.0, TEXT("iron"), TEXT("bronze")},      // What he has in it goes in through that.
+		{TEXT("giullare"), 25.0, 3.0, 0.9, 11.0, TEXT("iron"), TEXT("gilt")}};
 
 	/// As the skeleton was built.
 	FTransform RestOf(const FReferenceSkeleton& Bones, FName Name)

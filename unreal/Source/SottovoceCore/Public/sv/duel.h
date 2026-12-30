@@ -1,6 +1,6 @@
 // THE SCENE A KILL IS, and where the two of them stand in it. ADR-0036.
 //
-// Each of the four has their own way of it: calm or at a run, from the front or from behind, and
+// Each persona has their own way of it: calm or at a run, from the front or from behind, and
 // one more for somebody who lies on the ground already. The rules choose, once and for everybody,
 // so whoever watches from across the street sees the very thing the two of them see. Only the
 // camera of the two is another (Sottovoce/SvFilm.h). Made by tools/blender/slayings.py.

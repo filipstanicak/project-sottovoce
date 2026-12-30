@@ -89,8 +89,10 @@ void SSvMenu::Items(FSvPaint& P) const
 void SSvMenu::About(FSvPaint& P) const
 {
 	const int32 Face = Looked();
-	static const TCHAR* const Tells[] = {TEXT("persona.vetraio.about"), TEXT("persona.lucerna.about"), TEXT("persona.pesatore.about"), TEXT("persona.cantatrice.about")};
-	const FString Says = SvWords::Say(Tells[FMath::Clamp(Face, 0, 3)]);
+	static const TCHAR* const Tells[] = {TEXT("persona.vetraio.about"), TEXT("persona.lucerna.about"), TEXT("persona.pesatore.about"), TEXT("persona.cantatrice.about"),
+		TEXT("persona.cerusico.about"), TEXT("persona.giullare.about")};
+	static_assert(UE_ARRAY_COUNT(Tells) == sv::kPersonas);
+	const FString Says = SvWords::Say(Tells[FMath::Clamp(Face, 0, sv::kPersonas - 1)]);
 	const double W = FMath::Max(P.Width(Says, 20.0, false), P.Width(SvWords::Persona(Face), 36.0)) + 56.0;
 	P.Slate(1824.0 - W, 900.0, W, 104.0, SvColour::Ink, SvColour::Persona(Face), 14.0);
 	P.Above();

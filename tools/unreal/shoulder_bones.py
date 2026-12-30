@@ -10,7 +10,7 @@ import os
 
 import unreal
 
-WHO = ("vetraio", "cantatrice", "lucerna", "pesatore", "child", "fishwife", "mendicant", "porter", "watercarrier")
+WHO = ("vetraio", "cantatrice", "lucerna", "pesatore", "cerusico", "giullare", "child", "fishwife", "mendicant", "porter", "watercarrier")
 ROUND = (0.18, 0.75)   # In lengths of an upper arm from the joint: from here on less, and there nothing.
 ABOVE = (-0.22, 0.10)  # The same, up and down: the armpit stays.
 queries = unreal.GeometryScript_MeshQueries

@@ -58,6 +58,12 @@ Chosen for orthogonality on two axes (height, width) plus one distinguishing app
 element above the head survives crowd occlusion better than anything at torso height. It is
 deliberately given to the tallest persona so the two cues reinforce.
 
+**In the Unreal build there are six (ADR-0037).** The **Cerusico** (Plague Surgeon) is a wide flat disc over a beak, 1.80 m,
+a long straight coat below; the **Giullare** (Tumbler) two horns that part above the head, 1.72 m, a dagged skirt over thin
+legs. Neither outline occurs a second time. **And each of the six shows what they are there for**: a face one cannot
+read (lenses, a hood, a patch, a mask), dark cloth, and blades in plain sight, all of them on the clones as well.
+Never a pale hood with a red sash (IP_GUARDRAILS).
+
 ### 1.2 The silhouette test
 
 Run at every art milestone, and it is a **gate**, not a review note:
@@ -140,6 +146,8 @@ own teal.*
 | `PERSONA-CANTATRICE` | Rose | (0.66, 0.36, 0.44) |
 | `PERSONA-LUCERNA` | Yellow | (0.78, 0.66, 0.32) |
 | `PERSONA-PESATORE` | Olive green | (0.44, 0.50, 0.36) |
+| Cerusico (Unreal only) | Violet | (0.46, 0.36, 0.60): his cape alone, the coat is black |
+| Giullare (Unreal only) | Scarlet | (0.72, 0.22, 0.13), broken by black and gold |
 | Ability — Cinderfall | Hot orange | The only fire-bright value in the game |
 | Ability — Whisperbolt | Steel white | |
 | Ability — Second Face | Violet | |

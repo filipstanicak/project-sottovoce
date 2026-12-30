@@ -35,7 +35,7 @@ const sv::Streets& streets() {
 }
 
 Round match(std::uint64_t seed) {
-	return Round(streets(), sv::vetraio::kSolid, {std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns)}, kTuning, seed, 0, 6, 48);
+	return Round(streets(), sv::vetraio::kSolid, {std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns)}, kTuning, seed, 0, 6, 60);
 }
 
 /// A player with one idea, on legs that are as fast as anybody's.
