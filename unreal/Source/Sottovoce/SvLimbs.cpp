@@ -99,7 +99,8 @@ void SvLimbs::Reach(FCompactPose& Pose, const FName (&Limb)[3], const FTransform
 	FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(Whole), Pose);
 }
 
-void SvLimbs::Unwind(FCompactPose& Pose)
+/// What a hand is turned by, along the forearm: none of it at the elbow, half in the middle.
+static void Unwind(FCompactPose& Pose)
 {
 	static const FName Parts[2][2] = {{TEXT("Fore0"), TEXT("Mid0")}, {TEXT("Fore1"), TEXT("Mid1")}};
 	const FBoneContainer& Bones = Pose.GetBoneContainer();
@@ -107,7 +108,7 @@ void SvLimbs::Unwind(FCompactPose& Pose)
 	{
 		FCompactPoseBoneIndex At[3] = {FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE)};
 		const int32 Own[2] = {Bones.GetPoseBoneIndexForBoneName(Parts[Side][0]), Bones.GetPoseBoneIndexForBoneName(Parts[Side][1])};
-		if (Own[0] == INDEX_NONE || Own[1] == INDEX_NONE || !Find(Pose, Arms[Side], At))
+		if (Own[0] == INDEX_NONE || Own[1] == INDEX_NONE || !Find(Pose, SvLimbs::Arms[Side], At))
 		{
 			continue;
 		}
@@ -124,6 +125,25 @@ void SvLimbs::Unwind(FCompactPose& Pose)
 				Pose[Bone].SetRotation(FQuat::Slerp(FQuat::Identity, Back, Shares[K]));
 			}
 		}
+	}
+}
+
+void SvLimbs::ShareOut(FCompactPose& Pose)
+{
+	Unwind(Pose);
+	const FBoneContainer& Bones = Pose.GetBoneContainer();
+	const int32 Own[2] = {Bones.GetPoseBoneIndexForBoneName(TEXT("Spine")), Bones.GetPoseBoneIndexForBoneName(TEXT("Loin"))};
+	if (Own[0] == INDEX_NONE || Own[1] == INDEX_NONE)
+	{
+		return;
+	}
+	const FCompactPoseBoneIndex Spine = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Own[0]));
+	const FCompactPoseBoneIndex Loin = Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Own[1]));
+	if (Spine != INDEX_NONE && Loin != INDEX_NONE)
+	{
+		const FQuat Turned = Pose.GetRefPose(Spine).GetRotation().Inverse() * Pose[Spine].GetRotation();
+		Pose[Loin] = Pose.GetRefPose(Loin);
+		Pose[Loin].SetRotation(FQuat::Slerp(FQuat::Identity, Turned.Inverse(), 0.5));
 	}
 }
 
