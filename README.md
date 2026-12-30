@@ -70,12 +70,12 @@ There is no minimap, and no name hangs over anybody. The Compass narrows the sea
 ### Six people with a trade and a contract
 
 <p align="center">
-  <img src=".github/readme/cast.jpg" alt="The six personas: glassblower with smoked lenses, lamplighter with a covered face, weigher with an eyepatch, singer in a half mask, plague surgeon with a beaked mask, tumbler with a grinning mask." width="100%">
+  <img src=".github/readme/cast.jpg" alt="The six personas: glassblower with smoked lenses, lamplighter with a covered face, weigher with a plumed beret and a sword, singer in a half mask, plague surgeon with a beaked mask, tumbler with a grinning mask." width="100%">
 </p>
 
 | Vetraio | Lucerna | Pesatore | Cantatrice | Cerusico | Giullare |
 |---|---|---|---|---|---|
-| The glassblower. Smoked lenses and hot glass. | The lamplighter. No face, and a long reach. | The weigher of the market. One eye, and it counts. | The singer. Those are not hairpins. | The plague surgeon. Hold still, it helps. | The tumbler. He bows before, and after. |
+| The glassblower. Smoked lenses and hot glass. | The lamplighter. No face, and a long reach. | The weigher of the market. What you owe, he collects. | The singer. Those are not hairpins. | The plague surgeon. Hold still, it helps. | The tumbler. He bows before, and after. |
 
 Everybody has four ways to kill that nobody else has. And eight people in the crowd look exactly like each of them, down to the last knife.
 

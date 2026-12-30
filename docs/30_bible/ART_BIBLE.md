@@ -61,8 +61,10 @@ deliberately given to the tallest persona so the two cues reinforce.
 **In the Unreal build there are six (ADR-0037).** The **Cerusico** (Plague Surgeon) is a wide flat disc over a black beak, 1.86 m,
 feathered shoulders and a long straight coat below; the **Giullare** (Tumbler) two horns that part above the head, 1.72 m, a dagged skirt over thin
 legs. Neither outline occurs a second time. **And each of the six shows what they are there for**: a face one cannot
-read (lenses, a hood, a patch, a mask), dark cloth, and blades in plain sight, all of them on the clones as well.
+read (lenses, a hood, a brim, a mask), dark cloth, and blades in plain sight, all of them on the clones as well.
 Never a pale hood with a red sash (IP_GUARDRAILS).
+**The Pesatore there is another man than in §1.1's table**: lean, 1.75 m, a wide tilted beret with a plume, half a cape over the left shoulder and
+a rapier that stands out behind the hip. The round middle with the ledger box is the Godot build's.
 
 ### 1.2 The silhouette test
 

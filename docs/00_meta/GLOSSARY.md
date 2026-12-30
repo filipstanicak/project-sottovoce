@@ -341,7 +341,8 @@ crowd. A persona must be identifiable from its silhouette alone at 40 m.
 
 ### Pesatore
 **PERSONA-PESATORE.** The Weighmaster. One of four MVP **personas**. Silhouette: a rounded
-robe, flat cap, and a ledger box carried under one arm — the rounded mid-height silhouette.
+robe, flat cap, and a ledger box carried under one arm — the rounded mid-height silhouette. In the Unreal build a lean swordsman
+with a plumed beret, half a cape and a rapier, who collects what is owed (ADR-0037).
 
 ### Prey
 The role you occupy with respect to your **pursuer**. You do not know who your pursuer is.

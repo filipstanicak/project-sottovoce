@@ -1,7 +1,7 @@
 ---
 id: ADR-0037
 title: Six personas, and each of them looks like somebody to be afraid of
-version: 1.0.0
+version: 1.1.0
 status: accepted
 owner: Lead Game Designer
 last_updated: 2026-12-30
@@ -48,6 +48,19 @@ and all of them show at second glance what they are there for: covered faces, da
 geben."* The beak was the colour of bone and ringed from root to tip. It is one smooth black sweep now, like a raven's, under
 two glasses in bronze; three rows of black feathers lie on his shoulders, he stands 1.86 m instead of 1.80, holds
 himself upright in a kill and lays his head to one side as a bird does. Every clone of his is made the same way.
+
+**Amended a second time the same day (owner decision 30):** *"ein neues Konzept für ihn, auch als dünnere sportliche Figur. Etwas was
+zu der Zeit auch gut passen könnte."* The **Pesatore** of the Unreal build is no longer the round man with a ledger. He is lean and wears
+a sword: a slashed jerkin of black waxed leather, a steel gorget, half a cape in his sage green over the left shoulder, a wide beret with a
+long plume, a rapier at the hip. His trade is still the scale: eight coins on the strap over his chest, a small balance at the belt, and
+he collects what is owed. Two of his four kills are the sword's (ADR-0036). His hue is kept; his outline is new, and none of the other five
+has a cape on one side or a plume. A swordsman of the sixteenth century is of the district's own time. *Kept as they were:*
+the name, the id, and the Pesatore of the Godot build.
+
+**And all six have airs of their own.** Standing and talking had been one recorded stranger for each. Now the glassmaker works his
+fist in his palm, the lamplighter's hood goes slowly round, the singer reaches for a hairpin, the weigher keeps a hand on the
+pommel, the surgeon lays his head to one side and the tumbler plays to somebody who is not there. **A clone does exactly the same**, so a gesture says which
+persona it is and never who.
 
 ## Consequences
 

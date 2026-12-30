@@ -291,6 +291,10 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-30 — in Unreal the Pesatore is a lean swordsman, and all six have airs of their own (ADR-0037, amended).** Two of his
+  kills are the rapier's; blades had been grey for good, their stuff was looked for in a folder that does not exist.
+- **2026-12-30 — in Unreal rolls, vaults and falls are our own (`tumble.py`, ANIMATION_SPEC §12.4).** A hip goes to its end and the
+  small of the back does the rest. `test_bots.cpp` plays 12 matches a side: six were a coin's toss.
 - **2026-12-30 — in Unreal the Cerusico is black from beak to boots (ADR-0037, amended).** A smooth beak, feathers, 1.86 m.
   Ankles have a range too (`hinges.py`), for all eleven figures.
 - **2026-12-30 — in Unreal there are six personas, and all of them look dangerous (ADR-0037).** The Cerusico (plague
@@ -494,6 +498,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 27 | Bots with believable ways | **Settled 2026-12-29**, ADR-0035, Unreal only. Open: roofs and climbing for them | after the first human playtest |
 | 28 | Kills as scenes, seen alike by everybody | **Settled 2026-12-30**, ADR-0036, Unreal only. Open: blood; own scenes from above, on a bench, out of a hiding place | from above first |
 | 29 | More personas, and more dangerous ones | **Settled 2026-12-30**, ADR-0037, Unreal only: Cerusico and Giullare. Open: ids for them once the network is built | — |
+| 30 | A new Pesatore, airs for all six, falls and rolls anew | **Settled 2026-12-30**, ADR-0037 and ADR-0036 amended, Unreal only | — |
 | 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.

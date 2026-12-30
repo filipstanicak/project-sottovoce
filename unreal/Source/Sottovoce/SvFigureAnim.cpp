@@ -43,8 +43,8 @@ namespace
 	constexpr double DeepestDip = 1000.0;
 	constexpr double RollsFrom = 850.0;      // So fast nobody runs on: he goes over his shoulder.
 	constexpr double RollsAtPace = 2.5;
-	constexpr double RollBegins = 0.10;      // Of the clip, which stands up at its end.
-	constexpr double RollEnds = 0.80;
+	constexpr double RollBegins = 0.0;
+	constexpr double RollEnds = 1.0;
 	constexpr double RollTakes = 0.72;       // Seconds.
 	constexpr double BrakeHalf = 0.07;       // Into the wide step he is thrown,
 	constexpr double RisesHalf = 0.09;       // and out of it he comes by himself.
@@ -351,7 +351,7 @@ namespace
 		double Part = 0.0;
 		/// Where in its round every gait is, and where the standing one is in its own.
 		double Phase = 0.0;
-		double Waited = 0.0;
+		double Waited = FMath::FRand();   // Drawn only: or everybody strokes his beard in the same moment.
 		double Turned = 0.0;
 		double Half = GaitHalf;
 		/// Centimetres a second downwards, the last of it before the ground.

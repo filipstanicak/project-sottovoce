@@ -37,14 +37,15 @@ public:
 	FVector Joint(FName Name) const;
 	/// A place on its body, `Off` metres from a joint as that joint is turned now, by its own size.
 	FVector On(FName Name, const FVector& Off) const;
-	/// The blade in one of its hands, or none.
-	void Show(int32 InHand, bool bIs);
+	/// The blade in one of its hands, or none. A sword is the one from its own hip, which is gone from there meanwhile.
+	void Show(int32 InHand, bool bIs, bool bSword = false);
 	bool Armed() const { return Blade != nullptr; }
 
 private:
 	void StandIn();
 	void LetTheClothLie(sv::figure::Act Act, double Part);
 	void Forge(int32 InHand);
+	void Draw(bool bIs);
 	void PutAway();
 	void PutOn(class USkeletalMesh* Mesh, int32 Plainness);
 	class USvFigureAnim* Anim() const;
@@ -57,6 +58,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<USceneComponent> Blade;
 	int32 BladeIn = INDEX_NONE;
+	bool bDrawn = false;
 	FString Who;
 	/// Of each part: 0 the full one, 1 and 2 the plainer ones.
 	TArray<int32> Plain;

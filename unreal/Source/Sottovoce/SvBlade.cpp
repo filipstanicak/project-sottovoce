@@ -4,6 +4,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
+#include "Rendering/SkeletalMeshRenderData.h"
 #include "SvFigure.h"
 #include "SvLimbs.h"
 
@@ -12,6 +13,10 @@ namespace
 	/// How high the neck of somebody of 1.75 m is, for whom the places on a body are written down.
 	constexpr double NeckOfEveryman = 146.0;
 	constexpr double Fist = 7.0;             // Centimetres from the wrist to the middle of the closed hand.
+
+	/// The fist is at its middle and the point is up.
+	const TCHAR* const Rapier = TEXT("/Game/Props/Rapier/StaticMeshes/Rapier.Rapier");
+	const TCHAR* const HiltIsOf = TEXT("steel");
 
 	/// Centimetres: of the blade its length, how wide and how thick it is; and of the grip.
 	struct FMade { const TCHAR* Who; double Long; double Wide; double Thick; double Grip; const TCHAR* Blade; const TCHAR* Handle; };
@@ -62,12 +67,23 @@ void USvFigure::Forge(int32 InHand)
 	Blade->SetupAttachment(Parts[0], SvLimbs::Arms[InHand][2]);
 	Blade->RegisterComponent();
 	Blade->SetRelativeLocationAndRotation(Hand.InverseTransformVector(Way) * Fist, FRotationMatrix::MakeFromZ(Hand.InverseTransformVector(Way)).ToQuat());
+	BladeIn = InHand;
+	if (bDrawn)
+	{
+		UStaticMeshComponent* Sword = NewObject<UStaticMeshComponent>(GetOwner());
+		Sword->SetupAttachment(Blade);
+		Sword->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, Rapier));
+		Sword->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Sword->SetReceivesDecals(false);
+		Sword->RegisterComponent();
+		return;
+	}
 	const auto Piece = [&](const TCHAR* Shape, const TCHAR* Stuff, const FVector& At, const FVector& Size)
 	{
 		UStaticMeshComponent* One = NewObject<UStaticMeshComponent>(GetOwner());
 		One->SetupAttachment(Blade);
 		One->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, Shape));
-		One->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/Cast/Mat/%s.%s"), Stuff, Stuff)));
+		One->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/Mat/%s.%s"), Stuff, Stuff)));
 		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		One->SetReceivesDecals(false);
 		One->SetRelativeLocation(At);
@@ -78,7 +94,32 @@ void USvFigure::Forge(int32 InHand)
 	Piece(Round, Is->Handle, FVector::ZeroVector, FVector(2.2, 2.2, Is->Grip));
 	Piece(Round, Is->Handle, FVector(0.0, 0.0, Is->Grip * 0.5), FVector(Is->Wide * 1.9, 1.8, 1.0));
 	Piece(TEXT("/Engine/BasicShapes/Cone.Cone"), Is->Blade, FVector(0.0, 0.0, (Is->Grip + Is->Long) * 0.5), FVector(Is->Wide, Is->Thick, Is->Long));
-	BladeIn = InHand;
+}
+
+/// The hilt at the hip is a stuff of its own, so that it can be gone from there while it is in the hand.
+void USvFigure::Draw(bool bIs)
+{
+	bDrawn = bIs;
+	for (USkeletalMeshComponent* Part : Parts)
+	{
+		const USkeletalMesh* Mesh = Part->GetSkeletalMeshAsset();
+		const FSkeletalMeshRenderData* Drawn = Mesh->GetResourceForRendering();
+		const int32 Slot = Mesh->GetMaterials().IndexOfByPredicate([](const FSkeletalMaterial& One)
+		{
+			return One.MaterialInterface != nullptr && One.MaterialInterface->GetName() == HiltIsOf;
+		});
+		for (int32 Lod = 0; Slot != INDEX_NONE && Drawn != nullptr && Lod < Drawn->LODRenderData.Num(); ++Lod)
+		{
+			const auto& Sections = Drawn->LODRenderData[Lod].RenderSections;
+			for (int32 I = 0; I < Sections.Num(); ++I)
+			{
+				if (Sections[I].MaterialIndex == Slot)
+				{
+					Part->ShowMaterialSection(Slot, I, !bIs, Lod);
+				}
+			}
+		}
+	}
 }
 
 void USvFigure::PutAway()
@@ -95,17 +136,25 @@ void USvFigure::PutAway()
 		Blade = nullptr;
 	}
 	BladeIn = INDEX_NONE;
+	if (bDrawn)
+	{
+		Draw(false);
+	}
 }
 
-void USvFigure::Show(int32 InHand, bool bIs)
+void USvFigure::Show(int32 InHand, bool bIs, bool bSword)
 {
 	if (!bIs || Parts.IsEmpty())
 	{
 		PutAway();
 	}
-	else if (BladeIn != InHand)
+	else if (BladeIn != InHand || bDrawn != bSword)
 	{
 		PutAway();
+		if (bSword)
+		{
+			Draw(true);
+		}
 		Forge(InHand);
 	}
 }

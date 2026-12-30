@@ -525,8 +525,22 @@ short, and most of it is a hip, a wrist or a fast arm in a leap, a roll or a fal
 **An ankle is no ball joint either.** Feet had stood turned and tilted against the shin further than one can bend them.
 `hinges.py` holds every foot to 25° of turning and 26° to 34° of tilting, and evens out a thigh or a knee that jumped from one
 picture to the next. In a kill an arm that is held stays outside the body it is held against: from up to 9 cm in it, to
-6 at the most. **Not everything is within range**: of the surgeon's 60 clips 22 still pass one somewhere, mostly for a few
-pictures: a hip in a roll, a leap or a fall to the side, an arm in a fall.
+6 at the most.
+
+**A hip goes so far, and the small of the back does the rest.** A crouch had asked a thigh for up to 154° against the pelvis, and whoever
+fell on his side had his legs crossed by up to 50°. Now the pelvis gives once a thigh is at 116° or 26° across, and the back takes the
+same angle the other way, so the feet and the trunk stay where the clip has them (`moves.figure`, `pairs.Actor.stand`).
+
+**A roll, a vault and a fall onto the back are our own** (`tumble.py`), and no longer a library's. The roll is hands, right shoulder, back, left hip,
+feet, and the hips are as high as whatever is lowest lets them be. The vault is a runner's: one hand on the wall from a fifth to two thirds of
+the way, both legs past it on the other side, the head hardly higher than before. Who is struck down has his head thrown back first, takes a step that
+does not hold him, sits down, and only then lies.
+
+**What is left** of 614 clips of eleven figures: 147 pass a range somewhere, mostly for one to three pictures and by a few degrees: an arm in a fall or
+in a blow, a foot under somebody who tips over. Of the surgeon's 60 it is 9, from 22.
+
+**Everybody stands and talks in their own way** (`airs.py`, ADR-0037): `Idle` is 10 s for the six and has one gesture of the trade in it, `Talk` 5 s. Players and
+clones have the same clip and enter it at different moments.
 
 **A foot comes down from above.** The clips' feet skimmed the last 20 cm of each step a centimetre over the ground.
 `FSvFeet` holds a swinging foot up to 5 cm above the ground by how fast it goes, and it comes down as it slows; one that

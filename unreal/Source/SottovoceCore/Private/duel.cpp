@@ -11,7 +11,7 @@ constexpr double kFacing = kTau * 0.5;
 constexpr Scene kAll[kScenes] = {
 	{0.78f, kFacing, 1.5f}, {0.46f, 0.0, 0.5f}, {0.42f, kFacing, 1.8f}, {0.42f, 0.0, 1.8f},   // vetraio
 	{1.18f, kFacing, 0.8f}, {0.42f, 0.0, 1.6f}, {1.05f, kFacing, 1.4f}, {1.05f, 0.0, 0.8f},   // lucerna
-	{0.92f, kFacing, 0.5f}, {0.50f, 0.0, 1.4f}, {0.62f, kFacing, 1.3f}, {0.50f, 0.0, 0.9f},   // pesatore
+	{0.92f, kFacing, 0.5f}, {1.46f, 0.0, 1.4f}, {1.96f, kFacing, 1.4f}, {0.50f, 0.0, 0.9f},   // pesatore
 	{0.80f, kFacing, 0.5f}, {0.44f, 0.0, 0.5f}, {0.82f, kFacing, 1.5f}, {0.40f, 0.0, 1.7f},   // cantatrice
 	{0.76f, kFacing, 0.5f}, {0.46f, 0.0, 0.5f}, {0.42f, kFacing, 1.5f}, {0.50f, 0.0, 1.8f},   // cerusico
 	{0.80f, kFacing, 0.5f}, {0.56f, 0.0, 1.4f}, {0.42f, kFacing, 1.4f}, {0.46f, 0.0, 1.7f},   // giullare
