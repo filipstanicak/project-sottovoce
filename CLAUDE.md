@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-30 — in Unreal a run leans, a stop braces and a turn stands, as measured in the reference itself.**
+  26° instead of 15°; `FSvBrake` throws a foot ahead to where the body will stand, `FSvPivot` keeps both down while it
+  comes round (ANIMATION_SPEC §12). Drawn only. `SV_ONLY=Run,Sprint` imports just those clips, not all 270.
 - **2026-12-29 — in Unreal the stand-ins know what a player knows (ADR-0035).** `sv::Mind`: they hunt by Compass,
   glow and face, can take the wrong one, fear runners and hide in companies. Hidden one dies 2.2 times a match,
   running 5.0. Nobody walks through a wall or a tree any more. They stay on the ground.
@@ -298,7 +301,7 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
   pressed it takes, held it aims; kill and stun then go to that figure or to nobody. *Identified* is gone, as in
   the reference. `FSvHeft` draws a body 0.11 s after its rule: no rule changed, but the look now trails it.
 - **2026-12-29 — in Unreal a run is built from what is measured on people (`running.py`, ANIMATION_SPEC §12).** The
-  old one rocked 29° from side to side and hardly leaned; now 4°, and 15° ahead from the ankle. Walks waddle no more.
+  old one rocked 29° from side to side and hardly leaned; now 4°, and ahead from the ankle. Walks waddle no more.
 - **2026-12-29 — in Unreal a body has weight.** `FSvSway`: it leans into a start, against a stop and into a
   turn, arms come after, the head stays level. A foot that is down stays down. Two jolts found by measuring:
   a walk whose arms swung a quarter round late, and stopping through every slower gait. No number changed.

@@ -9,13 +9,15 @@ const FName SvLimbs::Legs[2][3] = {{TEXT("Thigh0"), TEXT("Knee0"), TEXT("Foot0")
 
 namespace
 {
-	constexpr double OutOfPlace = 5.0;        // Centimetres a standing foot may be from where it belongs.
-	constexpr double OutOfTurn = 0.35;        // Radians.
-	constexpr double TooFar = 75.0;           // No leg holds on to that.
+	constexpr double TooFar = 75.0;           // Centimetres. No leg holds on to that,
+	constexpr double TooFarThrown = 170.0;    // but a runner's last step covers it.
+	constexpr double ThrowTakes = 0.13;       // Seconds that step has.
 	constexpr double StepTakes = 0.20;        // Seconds, and more for a longer one.
 	constexpr double StepTakesPerMetre = 0.28;
 	constexpr double StepLifts = 2.0;         // Centimetres, and more for a longer one.
 	constexpr double StepLiftsShare = 0.14;
+	constexpr double SetsOffIn = 0.30;        // Seconds: the first stride out of standing, blended with standing,
+	constexpr double SetsOffLifts = 7.0;      // drags its foot. It is lifted by so much more.
 	constexpr double GroundHalf = 0.045;
 	constexpr double ComesDown = 1.5;         // Centimetres above where a foot stands: it is down,
 	constexpr double LiftsOff = 3.0;          // and above this it is not.
@@ -93,9 +95,10 @@ void SvLimbs::Reach(FCompactPose& Pose, const FName (&Limb)[3], const FTransform
 	FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(Whole), Pose);
 }
 
-void FSvFeet::Update(double InDt, bool bInStand, bool bInOnGround, bool bInCovers, const double (&InGround)[2], const FTransform& InStands, double Dip)
+void FSvFeet::Update(double InDt, bool bInStand, bool bInOnGround, bool bInCovers, const double (&InGround)[2], const FTransform& InStands, double Dip, const FStance& InStance)
 {
 	Dt = InDt;
+	Stance = InStance;
 	bStand = bInStand;
 	bOnGround = bInOnGround;
 	bCovers = bInCovers;
@@ -112,12 +115,12 @@ FTransform FSvFeet::Stand(FFoot& Foot, const FFoot& Other, const FTransform& Wan
 	const double Off = FVector::Dist2D(Foot.Held.GetLocation(), Wants.GetLocation());
 	if (Foot.Step < 0.0)
 	{
-		const bool bTurned = Foot.Held.GetRotation().AngularDistance(Wants.GetRotation()) > OutOfTurn;
-		if (Off > TooFar)
+		const bool bTurned = Foot.Held.GetRotation().AngularDistance(Wants.GetRotation()) > Stance.Turned;
+		if (Off > (Stance.Throws == INDEX_NONE ? TooFar : TooFarThrown))
 		{
 			Foot.Held = Wants;
 		}
-		else if (Other.Step < 0.0 && (Off > OutOfPlace || bTurned))
+		else if (Other.Step < 0.0 && (Off > Stance.Far || bTurned))
 		{
 			Foot.Step = 0.0;
 			Foot.From = Foot.Held;
@@ -177,6 +180,12 @@ void FSvFeet::Walk(FFoot& Foot, FTransform& At, double Rest)
 		}
 		SvSpring::Rest(Foot.Off, Foot.OffSpeed, LetsGoHalf, Dt);
 	}
+	if (Foot.Sets >= 0.0)
+	{
+		Foot.Sets += Dt / SetsOffIn;
+		At.AddToTranslation(FVector(0.0, 0.0, SetsOffLifts * FMath::Sin(UE_PI * FMath::Min(Foot.Sets, 1.0))));
+		Foot.Sets = Foot.Sets < 1.0 ? Foot.Sets : -1.0;
+	}
 	Foot.Clips = Clips;
 	Foot.Own = Own;
 	At.AddToTranslation(Foot.Off);
@@ -195,17 +204,20 @@ void FSvFeet::Apply(FCompactPose& Pose)
 		Rest[Side] = RestOf(Pose, Side);
 		Wants[Side].AddToTranslation(FVector(0.0, 0.0, Feet[Side].Ground));
 		Wants[Side] = Wants[Side] * Stands;
+		Wants[Side].AddToTranslation(Stance.Ahead);
 	}
 	Pose[FCompactPoseBoneIndex(0)].AddToTranslation(FVector(0.0, 0.0, Lowered));
 	const bool bBegins = bStand && !bStood;
+	const double Holds = Stance.Throws == INDEX_NONE ? TooFar : TooFarThrown;
 	const bool bEnds = !bStand && bStood;
+	const int32 Sets = StepsFirst(Stands, 0.0);
 	bStood = bStand;
 	// Whichever is further from its place steps first.
 	const int32 First = FVector::Dist2D(Feet[1].Seen, Wants[1].GetLocation()) > FVector::Dist2D(Feet[0].Seen, Wants[0].GetLocation()) ? 1 : 0;
 	for (const int32 Side : {First, 1 - First})
 	{
 		FFoot& Foot = Feet[Side];
-		const bool bNear = FVector::Dist(Foot.Seen, Wants[Side].GetLocation()) < TooFar;
+		const bool bNear = FVector::Dist(Foot.Seen, Wants[Side].GetLocation()) < Holds;
 		if (bBegins)
 		{
 			Foot.Held = bNear ? FTransform(Foot.SeenTurn, Foot.Seen) : Wants[Side];
@@ -217,6 +229,12 @@ void FSvFeet::Apply(FCompactPose& Pose)
 				Foot.From = Foot.Held;
 				Foot.Takes = StepTakes;
 			}
+			if (Side == Stance.Throws)
+			{
+				Foot.Step = 0.0;
+				Foot.From = Foot.Held;
+				Foot.Takes = ThrowTakes;
+			}
 		}
 		FTransform At = Wants[Side];
 		if (bStand)
@@ -227,9 +245,11 @@ void FSvFeet::Apply(FCompactPose& Pose)
 		{
 			if (bEnds)
 			{
-				Foot.Off = bNear ? Foot.Seen - Wants[Side].GetLocation() : FVector::ZeroVector;
+				// However far behind it was left: it comes after and is not suddenly there.
+				Foot.Off = FVector::Dist(Foot.Seen, Wants[Side].GetLocation()) < TooFarThrown ? Foot.Seen - Wants[Side].GetLocation() : FVector::ZeroVector;
 				Foot.OffSpeed = FVector::ZeroVector;
 				Foot.bDown = false;
+				Foot.Sets = Side == Sets ? 0.0 : -1.0;
 			}
 			Walk(Foot, At, Rest[Side]);
 		}

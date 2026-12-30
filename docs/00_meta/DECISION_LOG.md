@@ -153,6 +153,7 @@ Otherwise a log line is sufficient.
 | 2026-12-29 | ADR-0034 | **Accepted: a lock is the player's own choice, and confirms nothing — owner decision 26.** A press locks onto somebody in sight, a hold aims; kill and stun go to that figure or to nobody. *Identified* and the mark over the true contract are gone. Unreal only. |
 | 2026-12-29 | ADR-0035 | **Accepted: a stand-in knows what a player knows — owner decision 27.** It hunts by the Compass, the glow and the face, compares, and can take the wrong one; it fears strangers, breaks the line of sight and goes to ground in a company. Each has its own nerve, patience and eye. Hiding now beats running against them. Unreal only. |
 | 2026-12-29 | US-0107 | **In Unreal too a company walks a player along, until they walk out.** Only somebody who has walked into it within the last second joins: whoever just stands there while a company comes by is not swept off. A guest's place is behind the company's own people, so no civilian makes room for a player and gives them away. `sv::follow::steer` writes the command, as in Godot; the same `TUN-BLEND-FOLLOW-*`. |
+| 2026-12-30 | ANIMATION_SPEC §12 | **In Unreal the lean, the stop and the turn about are the reference's, measured in it.** Owner: *"Bau Neigung, Abbremsen und Umdrehen wie im Original ein."* A run leans 26° and a sprint 30°, a stopped runner braces on one foot, a standing one turns over planted feet. Drawn only: no rule, no tunable and no tick changed. The reference was played and watched, and nothing was taken out of it. |
 
 ---
 

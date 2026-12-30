@@ -2,6 +2,7 @@
 # Brings the figures' movements into the content repository (tools/unreal/import_moves.py).
 #
 #     .ci/import_unreal_moves.sh FOLDER       a folder of NAME.glb, as moves.py writes them
+#     SV_ONLY=Run,Sprint .ci/import_unreal_moves.sh FOLDER       of those only these clips, which is quicker
 #
 # An editor run answers 0 over a script that threw, so the answer is read from its log.
 set -euo pipefail

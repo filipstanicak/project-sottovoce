@@ -10,6 +10,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "SvBody.h"
+#include "SvBrake.h"
 #include "SvEase.h"
 #include "SvLimbs.h"
 #include "SvSpace.h"
@@ -18,10 +19,11 @@
 namespace
 {
 	enum EClip { Idle, Walk, Stroll, Run, Sprint, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun, Plunge,
-		Kill, Stun, Die, Fall, Rise, Talk, Cough, Roll };
+		Kill, Stun, Die, Fall, Rise, Talk, Cough, Roll, BrakeL, BrakeR };
 	const TCHAR* const Names[] = {TEXT("Idle"), TEXT("Walk"), TEXT("Stroll"), TEXT("Run"), TEXT("Sprint"), TEXT("Climb"),
 		TEXT("TopOut"), TEXT("Vault"), TEXT("Air"), TEXT("Land"), TEXT("Hang"), TEXT("LeapUp"), TEXT("LeapLeft"), TEXT("LeapRight"),
-		TEXT("WallRun"), TEXT("Plunge"), TEXT("Kill"), TEXT("Stun"), TEXT("Die"), TEXT("Fall"), TEXT("Rise"), TEXT("Talk"), TEXT("Cough"), TEXT("Roll")};
+		TEXT("WallRun"), TEXT("Plunge"), TEXT("Kill"), TEXT("Stun"), TEXT("Die"), TEXT("Fall"), TEXT("Rise"), TEXT("Talk"), TEXT("Cough"), TEXT("Roll"),
+		TEXT("BrakeL"), TEXT("BrakeR")};
 	static_assert(UE_ARRAY_COUNT(Names) == USvFigureAnim::ClipCount);
 
 	/// The paces the gaits were made at, by the metre a second (tools/blender: motion.py, moves.py),
@@ -48,6 +50,12 @@ namespace
 	constexpr double RollBegins = 0.10;      // Of the clip, which stands up at its end.
 	constexpr double RollEnds = 0.80;
 	constexpr double RollTakes = 0.72;       // Seconds.
+	constexpr double BrakeHalf = 0.07;       // Into the wide step he is thrown,
+	constexpr double RisesHalf = 0.09;       // and out of it he comes by himself.
+	constexpr double BracesFar = 24.0;       // Centimetres and radians a foot stays put in it,
+	constexpr double BracesTurned = 1.2;
+	constexpr double PivotsFar = 34.0;       // and under a body that turns about.
+	constexpr double PivotsTurned = 2.2;
 	constexpr double StepsOver = 55.0;       // How far above and below the ground is looked for.
 
 	/// Lives on the animation thread: takes what it needs from the instance once a frame.
@@ -96,14 +104,18 @@ namespace
 			const bool bActs = Doing != INDEX_NONE && Clips[Doing] != nullptr;
 			const bool bWalked = Now == Walk;
 			Slow = FMath::Min(Pace, WantedPace) > (bWalked ? Stops : Moves) ? 0.0 : Slow + Dt;
-			const int32 Next = bActs ? Doing : Slow <= (bWalked ? StopsAfter : 0.0) ? int32(Walk) : int32(Idle);
+			const int32 Next = bActs ? Doing : OnFoot(Slow <= (bWalked ? StopsAfter : 0.0) ? int32(Walk) : int32(Idle));
+			const bool bBraked = Now >= BrakeL;
 			bCut = Next != Now;
-			Half = Next == Talk || Now == Talk || Now == Cough ? TalkHalf : bActs || Now >= Climb ? ActHalf : GaitHalf;
+			Half = Next == Talk || Now == Talk || Now == Cough ? TalkHalf : Next >= BrakeL ? BrakeHalf : bBraked ? RisesHalf : bActs || Now >= Climb ? ActHalf : GaitHalf;
 			if (bCut && Next == Walk && Now == Idle)
 			{
 				Mix = MadeAt[Walk];
 				MixSpeed = RestsSpeed = 0.0;
 				Rests = 1.0;
+			}
+			if (bCut && Next == Walk && (Now == Idle || bBraked))
+			{
 				Phase = FeetTogether + (Feet.StepsFirst(Stands, Sway.Turning()) == 0 ? 0.5 : 0.0);
 			}
 			Now = Next;
@@ -132,7 +144,7 @@ namespace
 				Turned = 0.0;
 			}
 			SvSpring::Rest(Dip, DipSpeed, DipHalf, Dt);
-			Feet.Update(Dt, Now == Idle, !bActs, Sway.Goes() > 0.5 * Pace, Ground, Stands, Dip + (bActs ? 0.0 : Sway.Gives()));
+			Feet.Update(Dt, Now == Idle || Now >= BrakeL, !bActs, Sway.Goes() > 0.5 * Pace, Ground, Stands, Dip + (bActs ? 0.0 : Sway.Gives()), Stance());
 		}
 
 		virtual bool Evaluate(FPoseContext& Output) override
@@ -170,6 +182,25 @@ namespace
 		}
 
 	private:
+		/// Somebody on his own two feet: whether he walks as asked, turns about first, or is being stopped.
+		int32 OnFoot(int32 Asked)
+		{
+			Pivot.Update(Now == Idle, Sway.Way(), Stands.GetRotation().RotateVector(FVector::YAxisVector), Sway.Turning(), Feet.OffFeet(Stands), Dt);
+			Brake.Update(WantedPace, Phase, Now == Walk || Now >= BrakeL, Dt);
+			const int32 Braces = Brake.Foot() == 0 ? BrakeL : BrakeR;
+			Part = Brake.Is() ? Brake.At() : Part;
+			return Brake.Is() && Clips[Braces] != nullptr ? Braces : Pivot.Is() ? int32(Idle) : Asked;
+		}
+
+		FSvFeet::FStance Stance() const
+		{
+			if (Now >= BrakeL)
+			{
+				return {BracesFar, BracesTurned, Brake.Foot(), Sway.Way().GetSafeNormal2D() * FSvBrake::Left(WantedPace) * 100.0};
+			}
+			return Pivot.Is() ? FSvFeet::FStance{PivotsFar, PivotsTurned} : FSvFeet::FStance{};
+		}
+
 		/// Out of the air the knees give, by how fast it came down; and at a run from high up it
 		/// rolls. Drawn only: the rule has it running on at once, and so it does, over the shoulder.
 		void Land(int32& Doing)
@@ -283,6 +314,8 @@ namespace
 		FSvEase Ease;
 		FSvFeet Feet;
 		FSvSway Sway;
+		FSvBrake Brake;
+		FSvPivot Pivot;
 		FTransform Stands;
 		FVector Place[2] = {FVector::ZeroVector, FVector::ZeroVector};
 		FVector Goal[2] = {FVector::ZeroVector, FVector::ZeroVector};
