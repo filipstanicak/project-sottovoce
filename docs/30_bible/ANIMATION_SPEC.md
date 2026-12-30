@@ -539,6 +539,12 @@ second shape, `Lies`, sunk onto its legs, which `USvFigure` blends in as the hip
 the bench; `tools/unreal/lying_cloth.py` makes the other five's, at all three distances. In the moment of the fall itself,
 with the legs in the air, a long coat still stands open.
 
+**Feet roll over the ball.** A foot was one piece from heel to toe and left the ground like a board. All nine figures
+have a bone for the toes now (`tools/unreal/toe_bones.py`, which reads where the ball is from the foot itself).
+`FSvToes` keeps them flat on the ground while the heel is up already: by how steep the foot stands, how close its tip is
+to the ground, and only while that tip hardly moves, or a low swing would bend it too. The ankle comes down by what the
+bent foot is shorter. A walk bends them by some 35°, a kneeling foot by 38° at most.
+
 ---
 
 ## 10. Retired clips
