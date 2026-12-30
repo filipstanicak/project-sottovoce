@@ -58,8 +58,8 @@ Chosen for orthogonality on two axes (height, width) plus one distinguishing app
 element above the head survives crowd occlusion better than anything at torso height. It is
 deliberately given to the tallest persona so the two cues reinforce.
 
-**In the Unreal build there are six (ADR-0037).** The **Cerusico** (Plague Surgeon) is a wide flat disc over a beak, 1.80 m,
-a long straight coat below; the **Giullare** (Tumbler) two horns that part above the head, 1.72 m, a dagged skirt over thin
+**In the Unreal build there are six (ADR-0037).** The **Cerusico** (Plague Surgeon) is a wide flat disc over a black beak, 1.86 m,
+feathered shoulders and a long straight coat below; the **Giullare** (Tumbler) two horns that part above the head, 1.72 m, a dagged skirt over thin
 legs. Neither outline occurs a second time. **And each of the six shows what they are there for**: a face one cannot
 read (lenses, a hood, a patch, a mask), dark cloth, and blades in plain sight, all of them on the clones as well.
 Never a pale hood with a red sash (IP_GUARDRAILS).

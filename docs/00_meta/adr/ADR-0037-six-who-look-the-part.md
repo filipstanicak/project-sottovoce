@@ -25,8 +25,8 @@ and all of them show at second glance what they are there for: covered faces, da
 
 ## Decision
 
-1. **Two more personas.** The **Cerusico**, a plague surgeon: a waxed black coat, a wide hat, a mask of bone with a
-   beak, phials and scalpels on a strap. The **Giullare**, a tumbler: lozenges of red, black and gold, a hood with two
+1. **Two more personas.** The **Cerusico**, a plague surgeon: a waxed black coat, a wide hat, a black mask with a
+   beak, feathers over the shoulders, phials and scalpels on a strap. The **Giullare**, a tumbler: lozenges of red, black and gold, a hood with two
    horns and bells, a white mask that grins, knives for throwing. Each has four kills of their own (ADR-0036): the
    surgeon is careful and silent, the tumbler plays to a gallery, before it and after it.
 2. **The four are armed and darker**, and keep their outline and their hue. The Vetraio looks through smoked lenses and
@@ -43,6 +43,11 @@ and all of them show at second glance what they are there for: covered faces, da
 - *A pale hood, a red sash, a beak on the hood.* IP_GUARDRAILS: that is somebody else's figure. The beak here belongs to
   a physician's mask as they were worn from the seventeenth century on, and the horns to a fool's hood.
 - *The bells ringing.* It would give the tumbler away, or else every clone would have to ring. There is no sound yet.
+
+**Amended the same day, by the owner:** *"einen neuen Schnabel der nicht so wellen hat und in Schwarz, er soll richtig Aura
+geben."* The beak was the colour of bone and ringed from root to tip. It is one smooth black sweep now, like a raven's, under
+two glasses in bronze; three rows of black feathers lie on his shoulders, he stands 1.86 m instead of 1.80, holds
+himself upright in a kill and lays his head to one side as a bird does. Every clone of his is made the same way.
 
 ## Consequences
 
