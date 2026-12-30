@@ -94,6 +94,9 @@ public:
 	Guest welcome(Vec3 at, int tick) const;
 	/// Nothing while the company stands.
 	std::optional<Slot> slot_of(const Guest& guest) const;
+	/// The same for whoever is at `from`: where a wall is in between, the next corner on the way there. Of a
+	/// company that stands, a place in their circle for a guest still outside it.
+	std::optional<Slot> slot_of(const Guest& guest, Vec3 from) const;
 	/// Nobody runs from a corpse in step with it.
 	bool keeps(const Guest& guest, int tick) const;
 

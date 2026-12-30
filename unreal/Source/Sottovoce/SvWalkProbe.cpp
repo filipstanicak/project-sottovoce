@@ -116,8 +116,10 @@ void ASvWalkProbe::Photograph(const FString& Folder)
 {
 	double Every = BetweenPictures;
 	FParse::Value(FCommandLine::Get(), TEXT("SvEvery="), Every);
+	double From = 0.0;
+	FParse::Value(FCommandLine::Get(), TEXT("SvFrom="), From);
 	const bool bWithUi = !Argument(TEXT("SvPlay=")).IsEmpty() || FParse::Param(FCommandLine::Get(), TEXT("SvMenus"));
-	if (!Folder.IsEmpty() && Seconds >= (Pictures + 1) * Every)
+	if (!Folder.IsEmpty() && Seconds >= From + (Pictures + 1) * Every)
 	{
 		++Pictures;
 		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s/walk_%03d.png"), *Folder, Pictures), bWithUi, false);

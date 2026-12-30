@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-30 — in Unreal hiding looks as in the reference (GDD-03 §4.1.6).** Colour drains from the shoes up, threads of
+  light on body and ground, a bowed head; on the hidden player's own screen alone (`FSvVeil`, `make_hiding.py`). And a
+  guest is led round corners and into the circle: 22 of 120 had lost their company in 30 s, now 2.
 - **2026-12-30 — in Unreal a run leans, a stop braces and a turn stands, as measured in the reference itself.**
   26° instead of 15°; `FSvBrake` throws a foot ahead to where the body will stand, `FSvPivot` keeps both down while it
   comes round (ANIMATION_SPEC §12). Drawn only. `SV_ONLY=Run,Sprint` imports just those clips, not all 270.

@@ -128,7 +128,11 @@ void ASvHud::Play(uint64 Seed)
 {
 	Reader.Forget();
 	bToldTheEnd = false;
-	Game->Begin(FSvSettings::Get().Face, Seed);
+	int32 Face = FSvSettings::Get().Face;
+#if !UE_BUILD_SHIPPING
+	FParse::Value(FCommandLine::Get(), TEXT("SvFace="), Face);
+#endif
+	Game->Begin(Face, Seed);
 	Open(ESvScreen::None);
 }
 

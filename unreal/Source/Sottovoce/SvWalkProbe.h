@@ -9,6 +9,7 @@
 ///
 ///     -SvWalk=<commands> -SvPath=<answers>     every step at once, then quits
 ///     -SvWalk=<commands> -SvShots=<folder>     as played, a picture every two seconds
+///                                              (-SvEvery=<seconds>, the first after -SvFrom=<seconds>)
 ///
 ///     -SvWalk=<commands> -SvFeet=<answers>     as played, and where the joints were in every frame
 ///

@@ -113,7 +113,7 @@ public:
 	const std::vector<Cloud>& clouds() const { return clouds_; }
 	std::vector<Net> nets() const { return crowd_.nets(); }
 	/// Where the company one has joined would have one walk. Nothing once a hand is on the stick.
-	std::optional<Slot> led() const { return crowd_.slot_of(guest_); }
+	std::optional<Slot> led() const { return crowd_.slot_of(guest_, player(kYou).body.at); }
 	/// Is this one of the people somebody is hidden among right now?
 	bool hides(const Figure& civilian, int id) const;
 	/// 0 is ready, 1 just used.

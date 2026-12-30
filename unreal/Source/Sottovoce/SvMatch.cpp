@@ -1,11 +1,13 @@
 #include "SvMatch.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PostProcessComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
+#include "Materials/MaterialInterface.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "PhysicsEngine/BodySetup.h"
@@ -39,6 +41,10 @@ ASvMatch::ASvMatch()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Nets = CreateDefaultSubobject<USvNets>(TEXT("Nets"));
 	Nets->SetupAttachment(RootComponent);
+	Pales = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Pales"));
+	Pales->SetupAttachment(RootComponent);
+	Pales->bUnbound = true;
+	Pales->bEnabled = false;
 }
 
 FString ASvMatch::Folder(int32 Face) { return Folders[FMath::Clamp(Face, 0, sv::kFaces - 1)]; }
@@ -130,6 +136,14 @@ void ASvMatch::Begin(int32 Face, uint64 Seed)
 	}
 	const std::vector<sv::Vec3> Spawns(std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns));
 	Now = MakeUnique<sv::Round>(*Streets, sv::vetraio::kSolid, Spawns, Rules, Seed, Face, Players, People);
+	Pales->AddOrUpdateBlendable(LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Fx/M_Hidden.M_Hidden")));
+#if WITH_EDITOR
+	// Not first made when first seen: until it is, the engine shows something green instead.
+	for (const TCHAR* Name : {TEXT("M_Net"), TEXT("M_Woven"), TEXT("M_Threads"), TEXT("M_Hidden"), TEXT("M_Smoke")})
+	{
+		LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/Fx/%s.%s"), Name, Name))->EnsureIsComplete();
+	}
+#endif
 #if !UE_BUILD_SHIPPING
 	Now->plays_itself = FParse::Param(FCommandLine::Get(), TEXT("SvSelf"));
 	int32 RunsFor = 0;
@@ -166,6 +180,12 @@ void ASvMatch::End()
 		One->SetVisibility(false);
 	}
 	Nets->Show({}, 1.0);
+	Nets->Weave({}, FVector::ZeroVector, false, 10.0);
+	Pales->bEnabled = false;
+	if (ASvPawn* Pawn = GetWorld()->GetFirstPlayerController()->GetPawn<ASvPawn>())
+	{
+		Pawn->Hide(false, 10.0);
+	}
 	Figures.Reset();
 	Seen.Reset();
 	Was.Reset();

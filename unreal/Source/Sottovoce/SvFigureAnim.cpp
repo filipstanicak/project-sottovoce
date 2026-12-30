@@ -75,7 +75,7 @@ namespace
 			Act = Figure->Act;
 			Part = Figure->Part;
 			const FTransform Here = Figure->GetSkelMeshComponent()->GetComponentTransform();
-			Sway.Update(Here, Stands, Act == sv::figure::Act::None, DeltaSeconds);
+			Sway.Update(Here, Stands, Act == sv::figure::Act::None, Figure->bBowed, DeltaSeconds);
 			Stands = Here;
 			const double Holds[] = {Figure->Hands.left_holds, Figure->Hands.right_holds};
 			const sv::Vec3 Places[] = {Figure->Hands.left, Figure->Hands.right};

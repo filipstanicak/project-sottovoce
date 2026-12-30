@@ -59,7 +59,8 @@ private:
 	void TickOnce(ASvPawn& Pawn);
 	void Told(ASvPawn& Pawn, const sv::Player& You, bool bWasDead);
 	void Draw(double Part, double DeltaSeconds);
-	void DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, const FVector& Eye);
+	/// Whether any colour is missing of it.
+	bool DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, const FVector& Eye);
 	TArray<const sv::Figure*> Everybody() const;
 	FSeen& Dress(const sv::Figure& One);
 	void DrawClouds();
@@ -75,6 +76,9 @@ private:
 	TArray<TObjectPtr<class UStaticMeshComponent>> Clouds;
 	UPROPERTY()
 	TObjectPtr<class USvNets> Nets;
+	/// Takes the colour out of the hidden, and costs nothing while nobody is.
+	UPROPERTY()
+	TObjectPtr<class UPostProcessComponent> Pales;
 	double Owed = 0.0;
 	bool bKill = false;
 	bool bStun = false;
