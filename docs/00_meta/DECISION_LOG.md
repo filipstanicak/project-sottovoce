@@ -158,6 +158,7 @@ Otherwise a log line is sufficient.
 | 2026-12-30 | ADR-0036 | **Accepted: a kill is a scene of its own, and it happens in the street — owner decision 28.** Four for each persona and one for whoever lies there, 2.6 s, the blade after 1.1 s; everybody sees the same, only the two it is between see it from nearer. `TUN-KILL-SCENE-DURATION` and `TUN-KILL-SCENE-CONTACT` are new, Unreal only. |
 | 2026-12-30 | ADR-0037 | **Accepted: six personas, and each of them looks like somebody to be afraid of — owner decision 29.** The Cerusico, a plague surgeon, and the Giullare, a tumbler, with four kills each; the four armed, darker and harder to read in the face, their clones alike. Sixty civilians instead of 48. No tunable changed. Unreal only. |
 | 2026-12-30 | ADR-0037 | **Amended: the Pesatore is a lean swordsman, and every persona stands and talks in their own way — owner decision 30.** Black jerkin, half a cape, a plumed beret and a rapier; two of his four kills are the sword's, at 1.46 m and 1.96 m (ADR-0036). Name, id and hue kept, no tunable changed, the Godot build as it was. Unreal only. |
+| 2026-12-30 | ADR-0038 | **Accepted: ten figures wear a MetaHuman's head under our own hats — owner decision 31.** Head, skin, eyes, lashes, beards and brows from the engine's presets, made on this machine; body, clothes, skeleton and clips stay ours. The child keeps its own head. Everybody blinks. Kept in the private repository alone. No tunable changed. Unreal only. |
 
 ---
 
@@ -202,6 +203,7 @@ Otherwise a log line is sufficient.
 | [ADR-0035](adr/ADR-0035-a-stand-in-knows-what-a-player-knows.md) | A stand-in knows what a player knows — owner decision 27 | Accepted | — | 2026-12-29 |
 | [ADR-0036](adr/ADR-0036-a-kill-is-a-scene.md) | A kill is a scene of its own, and it happens in the street — owner decision 28 | Accepted | — | 2026-12-30 |
 | [ADR-0037](adr/ADR-0037-six-who-look-the-part.md) | Six personas, and each of them looks like somebody to be afraid of — owner decision 29 | Accepted | — | 2026-12-30 |
+| [ADR-0038](adr/ADR-0038-heads-from-metahuman.md) | Ten figures wear a MetaHuman's head, under our own hats — owner decision 31 | Accepted | — | 2026-12-30 |
 
 **Three rows were missing from this table until 2026-08-26** — ADR-0012, ADR-0013 and ADR-0014
 existed as files and as §1 log lines while this index stopped at ADR-0011. Nothing was wrong

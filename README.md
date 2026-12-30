@@ -172,7 +172,8 @@ Before changing anything, read [CLAUDE.md](CLAUDE.md), the project's operating m
 ## Credits
 
 - **Walking, standing and talking:** [The 100STYLE Dataset](https://www.ianxmason.com/100style/) by Ian Mason, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changed: put onto our skeleton, set to our pace, looped.
-- **Bodies, skins, eyes and hair:** built on [MakeHuman](https://static.makehumancommunity.org/) assets, CC0.
+- **Heads and beards:** ten figures wear heads from [MetaHuman](https://www.metahuman.com/) presets by Epic Games, on bodies of our own. Their files are not in this repository.
+- **Bodies, hands and long hair:** built on [MakeHuman](https://static.makehumancommunity.org/) assets, CC0.
 - **Everything else** in the pictures is modelled, painted and posed by the scripts of this project.
 
 ---

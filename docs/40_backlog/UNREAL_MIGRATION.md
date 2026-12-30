@@ -52,7 +52,7 @@ The enums keep the Godot order: it is the order on the wire and in the recorded 
 | 5 | The crowd: 78 civilians, clones, groups, benches, startle | the census of US-0103, and the frame time | **begun 2026-12-29**: 60 people (48 until ADR-0037) in companies that walk, stand and talk, run from a killing and are buried out of sight, round everything that stands in the street (ADR-0033). A company hides whoever is in it and walks them along, hands off (US-0107). Left: the full number, benches, the census |
 | 6 | The match: phases, contracts, kill, stun, blend, Cinderfall, the Lunge, score | a whole match by bots, its score log folded in both builds | **begun 2026-12-29**: `sv::Round` plays one whole on one machine, with every rule of step 2, Cinderfall and Second Face (ADR-0033). Left: the server's, blend, the Lunge, the comparison of a log |
 | 7 | HUD, results, strings | the HUD probe's pictures side by side | **done for one machine 2026-12-29**: menus, HUD, results, a second reader of the one string table (ADR-0033). Left: a lobby, player names from it, the pictures side by side |
-| 8 | Figures and district as final art, MetaHuman heads, sound | the owner's eye | the models exist (US-0110); sound exists in neither build |
+| 8 | Figures and district as final art, MetaHuman heads, sound | the owner's eye | **ten of the eleven figures wear a MetaHuman's head since 2026-12-30** (ADR-0038), the child its own; the district is dressed. Sound exists in neither build |
 | 9 | A dedicated server | a match over two machines | needs an engine built from source: measured, *Server targets are not currently supported from this engine distribution* |
 
 Steps 2 and 8 need nothing from each other and may run beside the rest.

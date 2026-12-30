@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-30 — in Unreal ten figures wear a MetaHuman's head (ADR-0038).** Heads, skin, eyes and beards from the engine's
+  presets, laid on our own plan of a head; the child keeps its own. In `sottovoce-content` alone, never here. `FSvFace` blinks.
+  A new material on a face needs *used with morph targets*, or the whole face goes grey while it moves.
 - **2026-12-30 — in Unreal the Pesatore is a lean swordsman, and all six have airs of their own (ADR-0037, amended).** Two of his
   kills are the rapier's; blades had been grey for good, their stuff was looked for in a folder that does not exist.
 - **2026-12-30 — in Unreal rolls, vaults and falls are our own (`tumble.py`, ANIMATION_SPEC §12.4).** A hip goes to its end and the
@@ -392,43 +395,7 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
   Anonymous pursuer is stunnable by a press and by a Lunge, and restoring 30 restores the gate.
   Invariant 7 is now *stun floor ≤ warn floor*. **The `stun_ready` hint lights for any figure
   in reach, player or civilian** (owner decision), so it never points the pursuer out.
-- **2026-09-30 — a killed prey escaped ten seconds after dying (#246).** Reported from the
-  controls. `PursuitBoard.close`'s docstring named its callers and **nothing called it**, so
-  the killer's chase on the prey they had just killed drained and scored as an escape: the
-  killer lost the contract they had just been told, the corpse was paid `SCORE-ESCAPE`, and a
-  stunned hunter's prey was paid twice. `ContractSystem.end_stale_chase` now ends every chase
-  whose prey is no longer the announced contract, and the chase's last sighting now lives in
-  its own row, so closing it cannot leave an unearned close call behind (found in review). Found
-  by reproducing, not by reading.
-- **2026-09-30 — the one-line notices (US-0105, #245).** *New pursuer on you.* and *You have
-  taken the lead.* on `NET-S2C-NOTICE`, one byte to the one player concerned, naming nobody;
-  `PROTOCOL_VERSION` 7. None at the countdown's first deal; the lead is the new **sole** top
-  scorer above zero among players present, asked only when `points() != 0` were paid.
-- **2026-09-29 — the Compass says up or down and glows in sight (US-0105, #244).** Three bits
-  in the byte `portrait_revealed` had to itself; `PROTOCOL_VERSION` 6.
-  `TUN-COMPASS-VERTICAL-THRESHOLD` 2.0 m is ours; in-sight is the chase's own sight. The word is
-  `CompassWordWidget`'s, because `test_compass_invents_nothing.gd` forbids text in the ring.
-- **2026-09-29 — the camera rests 13° down; the Compass is a flat ring round the legs (US-0105,
-  #243).** Measured: a level view cut the feet off. `TUN-CAM-REST-PITCH` −13° by owner decision.
-  The ring sits at a fixed screen spot as the reference's does (`CompassWidget.place`,
-  `ground_scale`), held to the figure by `test_the_compass_rings_the_legs.gd`.
-- **2026-09-29 — four guards (#239–#242).** A new pawn state needs a strictly newer
-  `PROTOCOL_VERSION`; DATA_SCHEMA §3 is held to the tuning scripts; every ADR to DECISION_LOG
-  §2.2's template; the crowd max-tick re-measures once rather than loosening.
-- **2026-09-25 — Cinderfall catches everyone in it (US-0104, ADR-0023).** Everyone inside but
-  the caster is `Choking` (state 16) until no cloud holds them; the caster's pursuer inside is
-  stunned; the caster may kill there; NPCs are held too. **Open**: the cloud lasts 6.0 s against
-  the reference's ~4 s (ADR-0023 C).
-- **2026-09-25 — a reference match watched frame by frame: ADR-0022 (proposed), ADR-0023,
-  ADR-0024.** The owner answered all three toward the reference. **Any pursuer can be stunned**
-  and **no ability use is high-profile** are *decided and not built*; the per-(hunter,
-  contract) meter is proposed. ADR-0024 narrowed never-do #12.
-- **2026-09-24/25 — the district wears its personas (US-0100, US-0101), the bots walk like
-  civilians (US-0102), the crowd walks in rows (US-0103).** Personas are dealt at the
-  countdown; every figure is a `PersonaBody` in its hue; `Wardrobe` dresses nobody until it
-  holds both the seed and the roster.
-- **2026-09-15/22 — walking alone costs nothing (ADR-0020); the hunter knows the face from the
-  start (ADR-0021).** `TUN-SUSPICION-GAIN-OPEN` neutralised at 0; ASM-0030 is void.
+*Older entries: [the archive](docs/00_meta/history/M5_the_match_and_the_reference.md), last section.*
 
 ### How the work runs
 
@@ -499,6 +466,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 28 | Kills as scenes, seen alike by everybody | **Settled 2026-12-30**, ADR-0036, Unreal only. Open: blood; own scenes from above, on a bench, out of a hiding place | from above first |
 | 29 | More personas, and more dangerous ones | **Settled 2026-12-30**, ADR-0037, Unreal only: Cerusico and Giullare. Open: ids for them once the network is built | — |
 | 30 | A new Pesatore, airs for all six, falls and rolls anew | **Settled 2026-12-30**, ADR-0037 and ADR-0036 amended, Unreal only | — |
+| 31 | MetaHuman heads for all figures | **Settled 2026-12-30**, ADR-0038, Unreal only. Open: Epic's service for finer skin, which wants the owner's sign-in | after a look at them in play |
 | 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.
