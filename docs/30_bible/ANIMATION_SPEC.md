@@ -533,6 +533,12 @@ nobody apart. A hand made round something its owner always carries has no such b
 and the water carrier's, one of the lamplighter's and the fishwife's. A figure imported anew needs them again:
 `.ci/add_unreal_fingers.sh`.
 
+**Cloth lies down.** A skirt is stiff on its joints and stood open like a bowl round whoever lay on his back; the
+glassmaker's apron stood up like a tent over every one of his deaths. A figure with a coat, a skirt or an apron has a
+second shape, `Lies`, sunk onto its legs, which `USvFigure` blends in as the hips go down. The singer brought hers from
+the bench; `tools/unreal/lying_cloth.py` makes the other five's, at all three distances. In the moment of the fall itself,
+with the legs in the air, a long coat still stands open.
+
 ---
 
 ## 10. Retired clips
