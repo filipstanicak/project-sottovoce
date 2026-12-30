@@ -547,7 +547,11 @@ bent foot is shorter. A walk bends them by some 35°, a kneeling foot by 38° at
 
 **A forearm turns along its whole length.** What a palm is turned by lay at the elbow, 45° to 86° of it in 34 of the
 glassmaker's clips, and wrung the sleeve there. Two more bones, `Fore` and `Mid` (`tools/unreal/forearm_bones.py`), take
-all of it back at the elbow and half of it in the middle (`SvLimbs::Unwind`).
+all of it back at the elbow and half of it in the middle (`SvLimbs::ShareOut`).
+
+**A back bends along its small.** A trunk folded within 5 to 8 cm of the hips and was a board above. `Loin`
+(`tools/unreal/spine_bones.py`) holds the small of the back and takes half of the bend, handing over to the ribs halfway
+up to the neck. Shoulders, neck and every place a hand reaches for stay where the clips put them.
 
 ---
 

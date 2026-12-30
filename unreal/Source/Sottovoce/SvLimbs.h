@@ -15,9 +15,10 @@ namespace SvLimbs
 	/// Bends the limb until it ends at `To`; the end keeps the turn `To` has. `Pole` is where the
 	/// middle joint points, added to where it is.
 	void Reach(FCompactPose& Pose, const FName (&Limb)[3], const FTransform& To, const FVector& Pole);
-	/// What a hand is turned by is spread along the forearm: none of it at the elbow, half in the middle.
-	/// Bones: tools/unreal/forearm_bones.py; without them the whole of it stays at the elbow.
-	void Unwind(FCompactPose& Pose);
+	/// What one joint turns by is spread as in a body: a palm's turn along the forearm, none of it at the
+	/// elbow, and a trunk's bend over the small of the back. Bones: tools/unreal/forearm_bones.py and
+	/// spine_bones.py; a figure without them has the whole of it in the joint.
+	void ShareOut(FCompactPose& Pose);
 }
 
 /// THE FEET OF SOMEBODY WHO STANDS, STAND. When a walk ends they are where the last stride left
