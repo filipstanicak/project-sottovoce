@@ -16,8 +16,8 @@ namespace SvLimbs
 	/// middle joint points, added to where it is.
 	void Reach(FCompactPose& Pose, const FName (&Limb)[3], const FTransform& To, const FVector& Pole);
 	/// What one joint turns by is spread as in a body: a palm's turn along the forearm, none of it at the
-	/// elbow, and a trunk's bend over the small of the back. Bones: tools/unreal/forearm_bones.py and
-	/// spine_bones.py; a figure without them has the whole of it in the joint.
+	/// elbow, a trunk's bend over the small of the back, and a raised arm takes its shoulder along. Bones:
+	/// tools/unreal/forearm_bones.py, spine_bones.py and shoulder_bones.py; without them it is all in the joint.
 	void ShareOut(FCompactPose& Pose);
 }
 

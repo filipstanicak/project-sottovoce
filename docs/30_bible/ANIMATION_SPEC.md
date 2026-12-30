@@ -553,6 +553,14 @@ all of it back at the elbow and half of it in the middle (`SvLimbs::ShareOut`).
 (`tools/unreal/spine_bones.py`) holds the small of the back and takes half of the bend, handing over to the ribs halfway
 up to the neck. Shoulders, neck and every place a hand reaches for stay where the clips put them.
 
+**A raised arm takes its shoulder along.** `Cap0/1` (`tools/unreal/shoulder_bones.py`) hold the corner of the trunk round
+each joint; it goes up by a quarter of an upper arm's length as the arm goes overhead. The joint itself stays, or a
+straight arm on a sill would have to bend.
+
+**A knee under a falling body goes inward before the ground makes it** (`left_knee`, `right_knee` in the bench's
+`pairs.py`). Asked anew every moment which way was nearer, it changed sides in mid-fall and threw the leg round by up
+to 57° in one frame, in four scenes.
+
 ---
 
 ## 10. Retired clips

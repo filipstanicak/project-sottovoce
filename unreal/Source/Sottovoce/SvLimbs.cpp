@@ -128,9 +128,35 @@ static void Unwind(FCompactPose& Pose)
 	}
 }
 
+/// The corner of the trunk goes up with an arm, from a little below level on.
+static void Shrug(FCompactPose& Pose)
+{
+	static const FName Caps[2] = {TEXT("Cap0"), TEXT("Cap1")};
+	constexpr double From = 1.05, To = 2.90;      // Radians the arm is raised by, from hanging.
+	constexpr double Rises = 0.24, Closes = 0.07; // In lengths of an upper arm: up, and towards the neck.
+	const FBoneContainer& Bones = Pose.GetBoneContainer();
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		FCompactPoseBoneIndex At[3] = {FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE), FCompactPoseBoneIndex(INDEX_NONE)};
+		const int32 Own = Bones.GetPoseBoneIndexForBoneName(Caps[Side]);
+		const FCompactPoseBoneIndex Cap = Own == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Own));
+		if (Cap == INDEX_NONE || !Find(Pose, SvLimbs::Arms[Side], At))
+		{
+			continue;
+		}
+		const FVector Upper = Pose.GetRefPose(At[1]).GetLocation();
+		const FVector Way = Pose[At[0]].GetRotation().RotateVector(Upper.GetSafeNormal());
+		const double Up = FMath::SmoothStep(From, To, FMath::Acos(FMath::Clamp(-Way.Z, -1.0, 1.0))) * Upper.Size();
+		const FTransform Rest = Pose.GetRefPose(Cap);
+		Pose[Cap] = Rest;
+		Pose[Cap].AddToTranslation(FVector(-FMath::Sign(Rest.GetLocation().X) * Closes * Up, 0.0, Rises * Up));
+	}
+}
+
 void SvLimbs::ShareOut(FCompactPose& Pose)
 {
 	Unwind(Pose);
+	Shrug(Pose);
 	const FBoneContainer& Bones = Pose.GetBoneContainer();
 	const int32 Own[2] = {Bones.GetPoseBoneIndexForBoneName(TEXT("Spine")), Bones.GetPoseBoneIndexForBoneName(TEXT("Loin"))};
 	if (Own[0] == INDEX_NONE || Own[1] == INDEX_NONE)
