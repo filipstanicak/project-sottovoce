@@ -12,6 +12,7 @@
 #include "SvBody.h"
 #include "SvBrake.h"
 #include "SvEase.h"
+#include "SvFingers.h"
 #include "SvLimbs.h"
 #include "SvSpace.h"
 #include "SvSway.h"
@@ -155,6 +156,7 @@ namespace
 			}
 			SvSpring::Rest(Dip, DipSpeed, DipHalf, Dt);
 			Feet.Update(Dt, Now == Idle || Brakes(Now), !bActs, Sway.Goes() > 0.5 * Pace, Ground, Stands, Dip + (bActs ? 0.0 : Sway.Gives()), Stance());
+			Fingers.Update(Dt, {Act, Part}, Pace, Firm, Brakes(Now) || Now == Roll);
 		}
 
 		virtual bool Evaluate(FPoseContext& Output) override
@@ -185,6 +187,7 @@ namespace
 					}
 				}
 			}
+			Fingers.Apply(Output.Pose);
 			// Asked twice in one frame, nothing moves on.
 			bCut = false;
 			Dt = 0.0;
@@ -337,6 +340,7 @@ namespace
 		double Weight[USvFigureAnim::ClipCount] = {};
 		FSvEase Ease;
 		FSvFeet Feet;
+		FSvFingers Fingers;
 		FSvSway Sway;
 		FSvBrake Brake;
 		FSvPivot Pivot;

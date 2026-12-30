@@ -524,6 +524,15 @@ short, and most of it is a hip, a wrist or a fast arm in a leap, a roll or a fal
 `FSvFeet` holds a swinging foot up to 5 cm above the ground by how fast it goes, and it comes down as it slows; one that
 closes a stand is over its place before it is down. The longest a foot now slides in a stop or a turn is 9 cm, from 27.
 
+**Hands have fingers.** A hand was sculpted at one curl, most of a fist, and hung, ran, fell and held on like that. It
+has four bones now: three for the four fingers, one after the other, and one for the thumb (`tools/unreal/finger_bones.py`
+puts them into a mesh that is already in the game). No clip knows of them. `FSvFingers` reads from what the body does
+how far they are bent: half open at rest, a loose fist at a run, hooked over a sill, flat on a wall, spread in a fall or
+under a blow, shut round a blade, and never quite still. It is the same for everybody who does the same, so it tells
+nobody apart. A hand made round something its owner always carries has no such bones and stays shut: both of the porter's
+and the water carrier's, one of the lamplighter's and the fishwife's. A figure imported anew needs them again:
+`.ci/add_unreal_fingers.sh`.
+
 ---
 
 ## 10. Retired clips
