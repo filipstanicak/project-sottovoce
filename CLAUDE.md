@@ -291,6 +291,8 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-30 — in Unreal hands have fingers (ANIMATION_SPEC §12.4).** `FSvFingers` opens, shuts and hooks them by what
+  the body does; no clip knows of it. A mesh imported anew needs its bones again: `.ci/add_unreal_fingers.sh`.
 - **2026-12-30 — in Unreal joints bend as people's do (ANIMATION_SPEC §12.4).** Knees had folded up to 72° to the side.
   The bench's `hinges.py` turns every limb until knee and elbow are hinges, `human.py` measures a clip against joint
   ranges: run it on every new one. A foot comes down from above; the fallen are whole in a kill's last shot.
