@@ -24,3 +24,17 @@
 
 The image uses historical architecture and functional silhouette cues from the project's art bible. It contains no imported source image, brand mark, named character, user-interface treatment, or game asset. The generated file remains repository documentation and is not referenced by any Godot scene or export resource.
 
+# Pictures of the game
+
+Taken in the running Unreal build on 2026-12-30, with no retouching but cutting and scaling. They are
+documentation, not part of a game build.
+
+| File | What it shows | How it was taken |
+|---|---|---|
+| `match.jpg`, `city.jpg` | a stand-in's own match, from behind it, seed 71 | `-SvSelf -SvPlay=71 -SvFace=1 -SvShots=<folder>` |
+| `hide.jpg` | a player hidden in a company | `-SvPlay=42 -SvShots=<folder>` |
+| `climb.jpg` | a climb from window to window | `-SvWalk=<script> -SvShots=<folder>` |
+| `kill.jpg` | one of the lamp-tender's four kills | `-SvDuel=<folder> -SvFrom=6 -SvTo=6` |
+
+What is in them is ours, except: bodies, skins, eyes and hair are built on MakeHuman assets (CC0), and
+walking, standing and talking come from The 100STYLE Dataset by Ian Mason (CC BY 4.0, changed).
