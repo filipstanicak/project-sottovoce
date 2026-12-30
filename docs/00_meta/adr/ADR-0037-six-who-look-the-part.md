@@ -72,9 +72,9 @@ persona it is and never who.
 - **A plague doctor is out of his time.** The mask is a hundred years younger than the district.
 - **Two hues come near what ART_BIBLE §3.2 keeps for something else**: his violet to the Second Face, the scarlet to the
   red of danger. The first is a dull cape against a bright light; the second is on the screen's edge alone, never in the street.
-- Sixty bodies are a quarter more to draw than 48. **On one walk over the square no cost showed**: 7.5 ms a frame, against
-  8.4 to 9.2 before, 1920 × 1080 in the development build on the owner's machine. Other people stood in view, so this is no gain
-  either; the reference machine has not been measured.
+- Sixty bodies are a quarter more to draw than 48. **What that costs is not known.** *This said until ADR-0038 that no cost
+  showed, 7.5 ms a frame against 8.4 to 9.2 before. That was the first run after a rest against later ones, and the first is about
+  1 ms faster whatever is drawn.* The reference machine has not been measured either.
 - **Every figure's sheets stay in graphics memory**, up to some 350 MB for eleven figures. Before that the engine left some of
   them a blur for good: a clone out of focus beside a player in focus would have told the two apart (law 2).
 - With six personas among sixty, each is seen less often than with four among 48: 13 % of the people instead of 17 %.
