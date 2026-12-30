@@ -1,125 +1,167 @@
 <p align="center">
-  <img src=".github/readme/sottovoce-hero.png" alt="A crowded street in Vessalia's glassmakers' quarter at dusk, where repeated civilian silhouettes hide the human players." width="100%">
+  <img src=".github/readme/sottovoce-hero.png" alt="Concept art: a crowded street in Vessalia's glassmakers' quarter at dusk, where repeated civilian silhouettes hide the human players." width="100%">
 </p>
 
 <h1 align="center">Project Sottovoce</h1>
 
 <p align="center">
-  <strong>A multiplayer game of patience, observation, and the terror of being watched.</strong>
+  <strong>Up to six killers in one crowd. Each of them is hunting, and each of them is being hunted.</strong>
 </p>
 
 <p align="center">
   <a href="https://github.com/filipstanicak/project-sottovoce/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/filipstanicak/project-sottovoce/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Godot 4.7.1" src="https://img.shields.io/badge/Godot-4.7.1-478CBF?logo=godot-engine&logoColor=white">
+  <img alt="Unreal Engine 5.9" src="https://img.shields.io/badge/Unreal%20Engine-5.9-0E1128?logo=unrealengine&logoColor=white">
+  <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white">
   <img alt="Status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-B77945">
 </p>
 
-Project Sottovoce is an online social-stealth game for 4–6 players, set in the dense glassmakers' quarter of the fictional Renaissance city of Vessalia.
+<p align="center">
+  <a href="#the-game">The game</a> ·
+  <a href="#what-you-can-play-today">Today</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="#how-it-is-built">How it is built</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
 
-Every player hunts one contract while being hunted by someone unknown. The streets hold 60–90 civilians, including 8–12 identical clones of every playable persona. Finding your contract means reading movement, hesitation, routes, and mistakes without making your own behaviour stand out.
+---
 
-Matches reward restraint. A patient approach can be worth several times more than a fast kill, while speed raises suspicion and spends the anonymity that keeps you alive.
+A social-stealth game for 4–6 players in the glassmakers' quarter of Vessalia, a lagoon city that never existed.
+
+You hold a contract on one other player. Somebody you do not know holds one on you. Around you walks a crowd full of people who look exactly like both of you. To find your target you have to read a gait, a pause, a wrong turn, and while you do, somebody is reading yours.
+
+**Speed is a resource that costs anonymity.** That one sentence decides every rule in this game.
+
+<p align="center">
+  <img src=".github/readme/match.jpg" alt="A match in the Unreal build: the lamp-tender crosses the square towards a crowd, the Compass ring round the legs, the contract's portrait at the top right." width="100%">
+</p>
 
 ## The game
 
-| Principle | What it means in play |
+| | |
 |---|---|
-| **The crowd is a mechanic** | Civilians provide cover, react to violence, form moving groups, and reveal disturbances. |
-| **Speed spends anonymity** | Walking keeps you ordinary. Running finds your contract faster and makes you easier to read. |
-| **Everyone hunts and is hunted** | Your attention is always divided between identifying one person and watching for another. |
-| **The prey has teeth** | A correct read can become a stun, an escape, or a defensive ability rather than a helpless death. |
-| **Patience wins the match** | Score rewards quiet approaches, blending, timing, and variety more than raw kill count. |
+| **The crowd is a mechanic** | People walk in company, stand and talk, lean, and run from a killing. Each of those tells you something, and each can hide you. |
+| **Speed spends anonymity** | Walk, and you are one of many. Run, and your hunter knows. |
+| **Everybody hunts and is hunted** | You always owe half your attention to the person behind you. |
+| **The prey has teeth** | Whoever recognises their hunter can stun them, lose them or smoke them out. |
+| **Patience wins** | A quiet, well-made kill is worth several fast ones. Matches are decided by score, not by kills. |
 
-There is no minimap and no nameplate over another player. The Compass narrows the search without resolving it for you. The final answer still has to come from the crowd.
+There is no minimap, and no name hangs over anybody. The Compass narrows the search down; the last step is yours.
 
-## Current state
+<table>
+  <tr>
+    <td width="50%"><img src=".github/readme/hide.jpg" alt="A player hiding in a company: the group turns grey on their own screen."></td>
+    <td width="50%"><img src=".github/readme/climb.jpg" alt="The glassmaker hanging from a cornice below a tiled roof."></td>
+  </tr>
+  <tr>
+    <td><b>Hide in plain sight.</b> Step into a company and it takes you along. You and your group turn grey, on your screen alone.</td>
+    <td><b>Climb what is there.</b> Sills, cornices, grilles, pipes and hanging cloths, and a leap from one window to the next. A bare wall stays a bare wall.</td>
+  </tr>
+  <tr>
+    <td><img src=".github/readme/kill.jpg" alt="A kill scene: the lamp-tender brings his pole down on somebody lying on the square."></td>
+    <td><img src=".github/readme/city.jpg" alt="The canal along the square, with boats, balustrades and people."></td>
+  </tr>
+  <tr>
+    <td><b>Every kill is a scene.</b> Each persona has kills nobody else has. They happen in the street, as everybody around sees them; only the two concerned see them up close.</td>
+    <td><b>A quarter that lives.</b> An island in a lagoon with market, canal, arcades and furnaces, and 48 people with somewhere to go.</td>
+  </tr>
+</table>
 
-The project is in **pre-alpha** and the core loop is playable in greybox form. The current visuals are functional development art; the final environment, characters, animation, and audio are still ahead.
+## What you can play today
 
-Already working:
+**Pre-alpha.** The game is moving from Godot to Unreal Engine 5.9, rule by rule, so there are two builds, and neither is the whole game yet.
 
-- server-authoritative multiplayer with direct-IP sessions
-- client prediction, reconciliation, interpolation, and lag-compensated combat
-- the Vetraio district plus a compact systems sandbox
-- movement, traversal, blending, suspicion, detection, contracts, kills, stuns, escapes, respawns, and scoring
-- a pooled and networked civilian crowd with clone-parity rules
-- match phases, final-contract scoring, and a results screen
-- an automated architecture, unit, integration, lint, export, and asset-safety pipeline
+| | Unreal 5.9: where the game is going | Godot 4.7: the reference |
+|---|---|---|
+| A whole match, from menu to results | ✅ | ✅ |
+| Opponents | five stand-ins that hunt, hide and err | walking bots, or people over direct IP |
+| Multiplayer | not yet: one machine | ✅ authoritative server, prediction, lag compensation |
+| Figures, animation, kill scenes | ✅ | simple figures built in code |
+| Climbing by holds, leaping between windows | ✅ | climbs bare walls |
+| Locking onto a target | ✅ | ✗ |
+| Cinderfall, the smoke | ✅ | ✅ |
+| Second Face, the disguise | ✅ | ✗ |
+| The Lunge | not yet | ✅ |
+| Sound | not yet | not yet |
 
-The live plan and its exit criteria are in the [roadmap](docs/40_backlog/ROADMAP.md).
+No match has been played by several people at once so far. That is the next great unknown, and the [roadmap](docs/40_backlog/ROADMAP.md) says so. Where the move stands, step by step: [the move to Unreal](docs/40_backlog/UNREAL_MIGRATION.md).
 
-## Run a local session
+## Run it
 
-### Requirements
+### The Unreal build
 
-- [Godot 4.7.1 stable](https://godotengine.org/download/archive/4.7.1-stable/)
-- Windows for the one-click launcher scripts
-- Git
-
-Clone the repository, then set the `GODOT` path near the top of `play.bat` and `sandbox.bat` to your Godot executable.
+You need Windows, Unreal Engine 5.9 and Visual Studio with the C++ tools.
 
 ```powershell
 git clone https://github.com/filipstanicak/project-sottovoce.git
 cd project-sottovoce
+.\unreal.bat
+```
+
+> [!IMPORTANT]
+> The figures and the district live in a private content repository, because some of its files may not be passed on. Without it you get all of the code and the rules, but plain shapes instead of the pictures above.
+
+### The Godot build
+
+You need Windows and [Godot 4.7.1](https://godotengine.org/download/archive/4.7.1-stable/). Set the `GODOT` path at the top of `play.bat` and `sandbox.bat`, then:
+
+```powershell
 .\play.bat
 ```
 
-`play.bat` performs a clean import, starts a dedicated server, adds three bots, opens one local client, and shuts the session down when the game window closes.
-
-For a faster mechanics bench with a smaller map and crowd:
-
-```powershell
-.\sandbox.bat
-```
-
-Both launchers accept optional bot, port, crowd, and seed arguments; their headers document the exact forms.
+That starts a server, three bots and your client, and shuts all of them down when you close the window. `.\sandbox.bat` starts a small courtyard to try things out in. Both files explain their options in their first lines.
 
 ## Controls
 
+For the Unreal build. A gamepad works as well.
+
 | Input | Action |
 |---|---|
-| `W A S D` | Move |
-| Mouse | Look |
-| `Ctrl` | Blend-walk |
-| `Shift` / double-tap `Shift` | Run / sprint |
-| `Space` | Traverse |
-| `E` | Use a blend point |
+| `W A S D`, mouse | Move, look |
+| `Shift` | Run; tap, then hold: sprint |
+| `Ctrl` | Walk slowly, as the crowd does |
+| `Space` | Vault, jump at a wall, leap from hold to hold |
+| `R` or middle mouse | Press: lock onto somebody. Hold: aim |
 | Left mouse | Kill |
 | Right mouse | Stun |
-| Middle mouse | Crowd scan |
-| `Q` / `F` | Ability slots |
-| `Tab` | Score |
-| `Esc` | Release the mouse / menu |
-| `F3` | Toggle development overlays |
+| `Q` / `F` | Cinderfall / Second Face |
+| `Tab` | Standings |
+| `Esc` | Pause |
 
-Gamepad bindings ship alongside keyboard and mouse bindings.
+## How it is built
 
-## Technical shape
+```
+            what a player sees            Sottovoce          Unreal: figures, camera, HUD, district
+                    ▲
+            what is true                  SottovoceCore      plain C++20, without a line of Unreal in it
+                    ▲
+            what a number is              docs/50_tuning     one list, read by both builds
+```
 
-- **Engine:** Godot 4.7.1, Forward+
-- **Language:** typed GDScript
-- **Simulation:** 60 Hz pawn integration, 30 Hz authoritative network tick
-- **Networking:** ENet with separate state, event, and session channels
-- **Authority:** the server owns movement outcomes, suspicion, contracts, combat, and score
-- **Architecture:** pure rules in `scripts/core/`, server systems in `scripts/systems/`, transport in `scripts/net/`, client rendering in `scripts/presentation/`
-- **Testing:** GUT architecture guards, unit suites, multi-system integration tests, lint, imports, exports, and repository policy checks on every pull request
-
-The architecture is intentionally strict because many failures in a networked stealth game look correct on one client while being wrong everywhere else.
+- **The rules know no engine.** Suspicion, contracts, kills, stuns, score and climbing are plain C++20 that compiles with `g++` in seconds.
+- **The old build checks the new one.** Thousands of recorded cases from the Godot build are put to the C++ rules on every pull request, and the answers have to agree.
+- **No number hides in code.** Every value that changes how the game plays has an ID and a row in [TUNABLES](docs/50_tuning/TUNABLES.md).
+- **Bodies are held to human limits.** Clips are measured against real joint ranges, feet roll over the ball, and shoulders follow the arm: [the animation specification](docs/30_bible/ANIMATION_SPEC.md).
+- **The laws are tests.** Architecture guards fail the build when a rule of the project is broken, whoever breaks it.
 
 ## Documentation
 
-The documentation is a maintained design and engineering corpus, not a loose notes folder.
+| If you want to know… | Read |
+|---|---|
+| what this game is about | [Vision and the six design laws](docs/10_gdd/01_vision.md) |
+| how hiding, suspicion and the Compass work | [Social stealth](docs/10_gdd/03_social_stealth.md) |
+| why something is the way it is | [The decision log](docs/00_meta/DECISION_LOG.md) and [its records](docs/00_meta/adr/) |
+| how it should look | [Art bible](docs/30_bible/ART_BIBLE.md) |
+| what belongs in it and what does not | [Scope fence](docs/00_meta/SCOPE_FENCE.md) |
+| everything else | [The index](docs/README.md) |
 
-- [Documentation index](docs/README.md)
-- [Vision and six design laws](docs/10_gdd/01_vision.md)
-- [Social-stealth design](docs/10_gdd/03_social_stealth.md)
-- [Technical architecture](docs/20_tdd/01_architecture.md)
-- [Network protocol](docs/30_bible/NETWORK_PROTOCOL.md)
-- [Art direction](docs/30_bible/ART_BIBLE.md)
-- [UI and UX specification](docs/30_bible/UI_UX_SPEC.md)
-- [MVP scope fence](docs/00_meta/SCOPE_FENCE.md)
+Before changing anything, read [CLAUDE.md](CLAUDE.md), the project's operating manual.
 
-Before changing the project, read [AGENTS.md](AGENTS.md), then the complete operating manual in [CLAUDE.md](CLAUDE.md). Each story links the design and technical documents that govern it.
+## Credits
+
+- **Walking, standing and talking:** [The 100STYLE Dataset](https://www.ianxmason.com/100style/) by Ian Mason, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); changed: put onto our skeleton, set to our pace, looped.
+- **Bodies, skins, eyes and hair:** built on [MakeHuman](https://static.makehumancommunity.org/) assets, CC0.
+- **Everything else** in the pictures is modelled, painted and posed by the scripts of this project.
 
 ---
 
@@ -127,5 +169,4 @@ Before changing the project, read [AGENTS.md](AGENTS.md), then the complete oper
   <em>Move like the crowd. Read the person inside it.</em>
 </p>
 
-<sub>README artwork is non-shipping concept art created for this repository. Its generation record is kept in [.github/readme/ARTWORK.md](.github/readme/ARTWORK.md).</sub>
-
+<sub>The picture at the top is concept art; all others are taken in the running Unreal build. Where each comes from: <a href=".github/readme/ARTWORK.md">ARTWORK.md</a>.</sub>
