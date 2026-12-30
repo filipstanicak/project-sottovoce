@@ -34,11 +34,15 @@ struct Acting {
 	/// Where it faces: along its way while it is on one, or it would turn round on the wall
 	/// with its player's view.
 	double yaw = 0.0;
+	/// Of a kill, which one: sv/duel.h.
+	int scene = 0;
 };
 
 SV_API Acting acting(const Pawn& pawn, const Tuning& t);
 /// The same for a blow and what it does, `now` ticks into the round.
 SV_API Acting acting(const Figure& body, double now, const Tuning& t);
+/// Whether it lies on the ground, `now` ticks into the round: stunned, and not getting up yet.
+SV_API bool lies(const Figure& body, double now, const Tuning& t);
 
 /// Where the wrists are while there is something to hold. A clip cannot know how high the next
 /// sill is, so the arms are bent to these places after it.

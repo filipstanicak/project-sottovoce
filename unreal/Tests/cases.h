@@ -49,6 +49,8 @@ bool plays_a_round();
 bool walks_along();
 /// And only whom one has picked out is struck: test_lock.cpp.
 bool strikes_whom_it_picked();
+/// A kill is one scene for everybody who sees it: test_duel.cpp.
+bool a_kill_is_a_scene();
 /// They can be fooled, and patience beats them.
 bool stand_ins_play_fair();
 

@@ -3,17 +3,21 @@
 #include <cmath>
 
 #include "sv/compass_math.h"
+#include "sv/duel.h"
+#include "sv/figure.h"
 #include "sv/round.h"
 #include "sv/ticks.h"
 
 namespace sv {
 namespace {
 
-/// From one middle to the other, as the two clips of it were made.
+/// From one middle to the other in a stun, as the two clips of it were made.
 constexpr float kArmsLength = 0.72f;
+/// Nobody raises a hand to a child: the last of the faces.
+constexpr int kChild = kFaces - 1;
 
 /// How long after the press the blow is told.
-int lands_after(const Tuning& t) { return net_ticks(t.combat.kill_corpse_spawn_delay, t); }
+int lands_after(const Tuning& t) { return net_ticks(t.combat.kill_scene_contact, t); }
 
 }  // namespace
 
@@ -30,7 +34,7 @@ RewoundWorld Round::world() const {
 bool Round::can_reach(int id, const Figure& one) const {
 	const Player& p = player(id);
 	const double eye = id == kYou ? p.look : p.body.yaw;
-	if (one.id == id || one.doing == Doing::Dies || one.doing == Doing::Away) return false;
+	if (one.id == id || one.doing == Doing::Dies || one.doing == Doing::Away || one.face == kChild) return false;
 	return kill::in_reach(p.body.at, one.at, tuning_.combat) && kill::within_cone(p.body.at, eye, one.at, tuning_.combat) && sees(p.body.at, one.at);
 }
 
@@ -103,18 +107,27 @@ void Round::step_to(Figure& striker, Figure& struck) {
 	striker.steps_to = level && (far > kArmsLength || streets_.open(there)) ? there : striker.at;
 }
 
+void Round::set_the_scene(Player& p, Figure& dies) {
+	const MovementTuning& m = tuning_.movement;
+	const bool runs = p.airborne || p.body.pace > (m.stroll + m.run) * 0.5;
+	const int scene = duel::choose(p.body.face, p.body, dies, runs, figure::lies(dies, age_, tuning_));
+	duel::place(scene, p.body, dies, streets_);
+	p.body.scene = dies.scene = scene;
+}
+
 void Round::begin(int killer, int victim) {
 	Player& p = at(killer);
 	Figure* const dies = victim < kFirstCivilian ? &at(victim).body : crowd_.find(victim);
 	const KillFacts facts = victim < kFirstCivilian ? facts_of(killer, victim) : KillFacts{};
 	if (tuning_.secondface.break_on_kill) take_off(p);
 	Blow blow{facts, victim, clock_ + lands_after(tuning_)};
-	step_to(p.body, *dies);
+	set_the_scene(p, *dies);
 	p.body.pace = dies->pace = 0.0;
 	p.body.doing = Doing::Kills;
 	dies->doing = Doing::Dies;
 	p.body.since = dies->since = age_;
 	dies->victim = killer;
+	p.body.victim = victim;
 	p.mind.feet.stop();
 	blows_[killer] = blow;
 }
@@ -204,7 +217,7 @@ void Round::finish_deeds() {
 		const Vec3 stands = body.at;
 		if (body.doing != Doing::Moves) step_up(body, age_ - body.since, tuning_);
 		body.at = body.id == kYou && !plays_itself ? stands : streets_.step(stands, body.at);
-		if ((body.doing == Doing::Kills && over(body, c.kill_anim_duration)) || (body.doing == Doing::Stuns && over(body, c.stun_anim_duration))
+		if ((body.doing == Doing::Kills && over(body, c.kill_scene_duration)) || (body.doing == Doing::Stuns && over(body, c.stun_anim_duration))
 			|| (body.doing == Doing::Stunned && over(body, c.stun_freeze))) {
 			body.doing = Doing::Moves;
 		}

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "SvFilm.h"
 #include "SvHeft.h"
 #include "sv/round.h"
 #include "sv/streets.h"
@@ -32,6 +33,10 @@ public:
 	void LookOut(sv::Local& You) const;
 	/// Whom letting go of the key would lock onto. Nobody unless one aims.
 	int32 AimsAt() const;
+	/// Whether the player who sits here sees a kill of their own, or their death.
+	/// As the key does it.
+	void Kill() { bKill = true; }
+	bool Filming() const { return Films.Runs(); }
 	bool Aiming() const { return Aims > Rules.movement.run_resolve; }
 	const sv::Tuning& Tuning() const { return Rules; }
 	/// Where the top of somebody's head is drawn.
@@ -64,6 +69,10 @@ private:
 	TArray<const sv::Figure*> Everybody() const;
 	FSeen& Dress(const sv::Figure& One);
 	void DrawClouds();
+	/// The hands and the blade of everybody who strikes, and for the two of a kill who play here the film of it.
+	void DrawKills(double Part, double DeltaSeconds);
+	void Film(ASvPawn& Pawn, double Part, double DeltaSeconds);
+	const USvFigure* FigureOf(int32 Id) const;
 
 	TUniquePtr<sv::Streets> Streets;
 	TUniquePtr<sv::Round> Now;
@@ -79,6 +88,7 @@ private:
 	/// Takes the colour out of the hidden, and costs nothing while nobody is.
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> Pales;
+	FSvFilm Films;
 	double Owed = 0.0;
 	bool bKill = false;
 	bool bStun = false;

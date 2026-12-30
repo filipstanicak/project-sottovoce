@@ -28,7 +28,7 @@ public:
 
 private:
 	void Read();
-	/// Every so many seconds, into `Folder`.
+	/// Every so many seconds, into `Folder`. With -SvKills only while a kill is filmed.
 	void Photograph(const FString& Folder);
 	/// The next command, after standing the pawn where the list says a new walk begins.
 	sv::Command Ask(class ASvPawn& Pawn);
@@ -42,9 +42,11 @@ private:
 	TArray<double> Asked;
 	TMap<int32, FVector> Stands;
 	TMap<int32, int32> Joins;
+	TMap<int32, int32> Strikes;
 	int32 Next = 0;
 	int32 Pictures = 0;
 	double Seconds = 0.0;
+	double Waited = 0.0;
 	int32 Frames = 0;
 	double Slowest = 0.0;
 	bool bStarted = false;

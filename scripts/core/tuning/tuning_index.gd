@@ -124,6 +124,8 @@ const FIELD := {
 	&"TUN-KILL-CONTEST-STAGGER": ["combat", "kill_contest_stagger", "s"],
 	&"TUN-KILL-INVALID-TARGET-PENALTY": ["combat", "invalid_target_penalty", "bool"],
 	&"TUN-KILL-CORPSE-SPAWN-DELAY": ["combat", "kill_corpse_spawn_delay", "s"],
+	&"TUN-KILL-SCENE-DURATION": ["combat", "kill_scene_duration", "s"],
+	&"TUN-KILL-SCENE-CONTACT": ["combat", "kill_scene_contact", "s"],
 	&"TUN-STUN-RANGE": ["combat", "stun_range", "m"],
 	&"TUN-STUN-FACING-CONE": ["combat", "stun_facing_cone", "deg"],
 	&"TUN-STUN-MIN-TIER": ["combat", "stun_min_tier", "pts"],

@@ -151,7 +151,7 @@ int main(int argc, char** argv) {
 	std::map<std::string, int> judged;
 	int wrong = 0;
 	for (const auto holds : {figure_holds, climbs_by_holds, holds_lead_up, leaps_from_hold_to_hold, faces_its_own_way,
-			pays_as_the_reference, plays_a_round, walks_along, strikes_whom_it_picked, stand_ins_play_fair}) {
+			pays_as_the_reference, plays_a_round, walks_along, strikes_whom_it_picked, a_kill_is_a_scene, stand_ins_play_fair}) {
 		wrong += holds() ? 0 : 1;
 	}
 	for (std::string line; std::getline(golden, line);) {

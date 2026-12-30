@@ -84,6 +84,7 @@ void FSvReader::ReadHunt(const sv::Round& Round, const ASvMatch& Match, double L
 {
 	const sv::Player& You = Round.player(kYou);
 	const bool bHad = Is.bContract;
+	Is.bFilmed = Match.Filming();
 	Is.bContract = You.contract != sv::kNobody && !Is.bDead;
 	if (!Is.bContract)
 	{

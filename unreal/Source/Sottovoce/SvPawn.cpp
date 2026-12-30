@@ -111,6 +111,17 @@ void ASvPawn::StandAt(sv::Vec3 Feet)
 	Owed = 0.0;
 }
 
+void ASvPawn::Hold(const FHeld& How)
+{
+	if (How.Seconds > 0.0 && sv::traversal::drives_position(Now.state))
+	{
+		// Off the wall and down to whom it strikes.
+		Now.state = sv::PawnState::Idle;
+		Now.velocity = {};
+	}
+	Held = How;
+}
+
 void ASvPawn::Step(const sv::Command& Asked)
 {
 	Before = Now;
@@ -230,7 +241,7 @@ void ASvPawn::Draw(double Part, double DeltaSeconds)
 	Facing = FMath::UnwindRadians(From + FMath::Clamp(FMath::FindDeltaAngleRadians(From, Turn + Off), -Most, Most));
 	SetActorLocationAndRotation(SvSpace::ToUnreal(Feet), SvSpace::FigureTurn(Facing));
 	Figure->SetPace(bGoes ? Heft.Pace() : FMath::Sqrt(FMath::Square(double(Now.velocity.x)) + FMath::Square(double(Now.velocity.z))));
-	Figure->SetAct(Is.act, Is.part);
+	Figure->SetAct(Is);
 	sv::figure::Hands Reach = sv::figure::hands(Now, Tuning);
 	const sv::figure::Hands Reached = sv::figure::hands(Before, Tuning);
 	if (Reached.left_holds + Reached.right_holds > 0.0)
@@ -238,14 +249,22 @@ void ASvPawn::Draw(double Part, double DeltaSeconds)
 		Reach.left = Between(Reached.left, Reach.left, Part);
 		Reach.right = Between(Reached.right, Reach.right, Part);
 	}
-	Figure->SetHands(Reach);
+	if (Is.act != sv::figure::Act::Kill)
+	{
+		Figure->SetHands(Reach);
+	}
 	if (bMenu && bFace)
 	{
 		ShowFace(Feet, DeltaSeconds);
 		return;
 	}
 	PlaceCamera(Feet, DeltaSeconds);
-	Figure->SetVisibility(Arm > ShowFrom, true);
+	Figure->SetVisibility(Arm > ShowFrom || Shot, true);
+	if (Shot)
+	{
+		Camera->SetWorldLocationAndRotation(Shot->Eye, (Shot->At - Shot->Eye).Rotation());
+		Lens(Shot->Degrees);
+	}
 }
 
 void ASvPawn::PlaceCamera(sv::Vec3 Feet, double DeltaSeconds)

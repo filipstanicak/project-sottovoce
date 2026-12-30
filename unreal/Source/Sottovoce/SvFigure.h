@@ -18,13 +18,13 @@ class USvFigure : public USceneComponent
 public:
 	/// The folder under /Game/Cast, in small letters. Somebody of the street brings the plainer
 	/// meshes for a distance along, and SeeFrom chooses.
-	void Wear(const FString& Who, bool bOfTheStreet = false);
+	void Wear(const FString& InWho, bool bOfTheStreet = false);
 	void TakeOff();
 	/// In metres from the eye.
 	void SeeFrom(double Metres);
 	void SetPace(double MetresPerSecond);
 	/// What it does with its hands and feet, and how far through it is.
-	void SetAct(sv::figure::Act Act, double Part);
+	void SetAct(const sv::figure::Acting& Is);
 	/// Without colour, on the screen of the player who hides among them and on no other. Once a frame.
 	void Hide(bool bIs, double DeltaSeconds) { Veil.Update(bIs, DeltaSeconds, Parts); }
 	bool Hidden() const { return Veil.Is(); }
@@ -35,10 +35,17 @@ public:
 	void SetHands(const sv::figure::Hands& Hands);
 	/// Where a joint of it was last drawn. For measuring.
 	FVector Joint(FName Name) const;
+	/// A place on its body, `Off` metres from a joint as that joint is turned now, by its own size.
+	FVector On(FName Name, const FVector& Off) const;
+	/// The blade in one of its hands, or none.
+	void Show(int32 InHand, bool bIs);
+	bool Armed() const { return Blade != nullptr; }
 
 private:
 	void StandIn();
 	void LetTheClothLie(sv::figure::Act Act, double Part);
+	void Forge(int32 InHand);
+	void PutAway();
 	void PutOn(class USkeletalMesh* Mesh, int32 Plainness);
 	class USvFigureAnim* Anim() const;
 
@@ -46,6 +53,11 @@ private:
 	TArray<TObjectPtr<USkeletalMeshComponent>> Parts;
 	UPROPERTY()
 	TObjectPtr<USceneComponent> Capsule;
+	/// Made when it is first drawn.
+	UPROPERTY()
+	TObjectPtr<USceneComponent> Blade;
+	int32 BladeIn = INDEX_NONE;
+	FString Who;
 	/// Of each part: 0 the full one, 1 and 2 the plainer ones.
 	TArray<int32> Plain;
 	int32 Shown = 0;

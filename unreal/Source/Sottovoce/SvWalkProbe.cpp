@@ -51,6 +51,12 @@ void ASvWalkProbe::Read()
 			Joins.Add(Asked.Num(), FCString::Atoi(*Words[1]));
 			Asked.Append({0.0, 0.01, 0.0, 0.0, 0.0});
 		}
+		if (Count == 2 && Words[0] == TEXT("strike"))
+		{
+			// Behind this player, looking at their back, with the hand on the blade.
+			Strikes.Add(Asked.Num(), FCString::Atoi(*Words[1]));
+			Asked.Append({0.0, 0.0, 0.0, 0.0, 0.0});
+		}
 		if (Count != Numbers)
 		{
 			continue;
@@ -119,8 +125,13 @@ void ASvWalkProbe::Photograph(const FString& Folder)
 	double From = 0.0;
 	FParse::Value(FCommandLine::Get(), TEXT("SvFrom="), From);
 	const bool bWithUi = !Argument(TEXT("SvPlay=")).IsEmpty() || FParse::Param(FCommandLine::Get(), TEXT("SvMenus"));
-	if (!Folder.IsEmpty() && Seconds >= From + (Pictures + 1) * Every)
+	const ASvHud* Hud = GetWorld()->GetFirstPlayerController()->GetHUD<ASvHud>();
+	const bool bAlways = !FParse::Param(FCommandLine::Get(), TEXT("SvKills"));
+	const bool bSees = bAlways || (Hud != nullptr && Hud->Match() != nullptr && Hud->Match()->Filming());
+	Waited += GetWorld()->GetDeltaSeconds();
+	if (!Folder.IsEmpty() && bSees && Seconds >= From && Waited >= Every)
 	{
+		Waited = 0.0;
 		++Pictures;
 		FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("%s/walk_%03d.png"), *Folder, Pictures), bWithUi, false);
 	}
@@ -181,6 +192,16 @@ sv::Command ASvWalkProbe::Ask(ASvPawn& Pawn)
 	if (Joined != nullptr && Round != nullptr && !Round->nets().empty())
 	{
 		Pawn.StandAt(Round->nets()[size_t(*Joined) % Round->nets().size()].at);
+	}
+	const int32* Struck = Strikes.Find(Next);
+	if (Struck != nullptr && Round != nullptr)
+	{
+		const sv::Figure& One = Round->player(*Struck).body;
+		const sv::Vec3 Looks = {float(FMath::Sin(One.yaw)), 0.0f, float(FMath::Cos(One.yaw))};
+		Pawn.StandAt(One.at - Looks * 1.2f);
+		Hud->Match()->Kill();
+		Next += Numbers;
+		return {0.0, 0.0, One.yaw, 0.0, 0};
 	}
 	const double* N = &Asked[Next];
 	Next += Numbers;

@@ -13,6 +13,7 @@
 #include "Styling/SlateBrush.h"
 #include "SvMatch.h"
 #include "SvPawn.h"
+#include "SvDuelStage.h"
 #include "SvStage.h"
 #include "SvWalkProbe.h"
 #include "SvWords.h"
@@ -45,7 +46,7 @@ void ASvHud::BeginPlay()
 #if !UE_BUILD_SHIPPING
 	uint64 Seed = 0;
 	const bool bAtOnce = FParse::Value(FCommandLine::Get(), TEXT("SvPlay="), Seed);
-	if (ASvStage::IsAskedFor())
+	if (ASvStage::IsAskedFor() || ASvDuelStage::IsAskedFor())
 	{
 		return;
 	}

@@ -208,6 +208,8 @@ It says which layer is authoritative when the two disagree, which the table did 
 
 ### 4.1 The kill animation's contact frame
 
+*The Godot build. In the Unreal build a kill is a scene of 2.6 s with its contact at 1.1 s: §12.4, ADR-0036.*
+
 `ANIM-KILL` is 1.40 s with its **contact frame at 0.90 s**. That is not an art decision — it is
 `TUN-KILL-CORPSE-SPAWN-DELAY`, and three systems read it:
 
@@ -490,6 +492,12 @@ None of this is known to a rule: a pawn is where it was, at the same tick, and c
 **Whoever is hidden bows** (`FSvSway`, `Bowed`): the head by 19°, the trunk by 6°, the arms a little in, within half a
 second, in standing and in walking. It is drawn for one's own figure on one's own screen and for nobody else, because a
 clone never does it (law 2).
+
+**A kill is a pair of clips (ADR-0036)**, `Slay…` for the one and `Slain…` for the other, made in one go and run in step, so
+what the one does is what happens to the other. Both are sampled by how much of the scene is over. A hand that holds
+is made to hold the other's joint and is placed on it again in the game (`FSvDuel`), because nobody is as tall as
+the one it was made on. Blades are in the hand only while they are needed. Cloth sinks with the hips of whoever falls.
+**A new persona needs its four before it can be played**, and `-SvDuel=<folder>` shows them all.
 
 **The eye** turns with the mouse in every drawn frame and never waits for a 60 Hz step. It sets off a moment
 after the body and comes to rest a moment after it (`FSvTrail`); at an even pace nothing is left of that.

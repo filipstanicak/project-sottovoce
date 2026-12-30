@@ -312,7 +312,7 @@ void ASvMatch::Told(ASvPawn& Pawn, const sv::Player& You, bool bWasDead)
 	const bool bBefore = Now->phase() == sv::Phase::Warmup || Now->phase() == sv::Phase::Results;
 	How.bHeld = Body.doing != sv::Doing::Moves || bBefore;
 	How.Looks = sv::figure::acting(Body, Now->age(), Rules);
-	const bool bStrikes = Body.doing == sv::Doing::Kills || Body.doing == sv::Doing::Stuns;
+	const bool bStrikes = Body.doing == sv::Doing::Kills || Body.doing == sv::Doing::Stuns || Body.doing == sv::Doing::Dies;
 	if (bStrikes && Now->age() - Body.since < sv::net_ticks(0.3, Rules))
 	{
 		How.To = Body.steps_to;

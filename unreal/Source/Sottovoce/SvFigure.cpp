@@ -16,13 +16,20 @@ namespace
 	constexpr double ComesBack = 1.5;
 	/// The part of a movement in which the cloth sinks, or in getting up is lifted again.
 	struct FSinks { sv::figure::Act Act; double From; double To; };
-	constexpr FSinks Sinks[] = {{sv::figure::Act::Die, 0.30, 0.55}, {sv::figure::Act::Fall, 0.05, 0.40}, {sv::figure::Act::Rise, 0.60, 0.25}};
+	constexpr FSinks Sinks[] = {{sv::figure::Act::Fall, 0.05, 0.40}, {sv::figure::Act::Rise, 0.60, 0.25}};
+
+	/// Centimetres the hips are up when the cloth begins to sink, and when it lies.
+	constexpr double SinksFrom = 48.0;
+	constexpr double SinksTo = 20.0;
+	/// Whoever is struck is thrown out of the place he was built in.
+	constexpr float Thrown = 2.6f;
 
 	int32 PlainnessOf(const FString& Mesh) { return Mesh.EndsWith(TEXT("_L1")) ? 1 : Mesh.EndsWith(TEXT("_L2")) ? 2 : 0; }
 }
 
-void USvFigure::Wear(const FString& Who, bool bOfTheStreet)
+void USvFigure::Wear(const FString& InWho, bool bOfTheStreet)
 {
+	Who = InWho;
 	TArray<FAssetData> Found;
 	const FAssetRegistryModule& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
 	const FString Folder = TEXT("/Game/Cast/") + Who;
@@ -73,6 +80,7 @@ void USvFigure::TakeOff()
 	Shown = 0;
 	Lying = 0.0;
 	Veil.Forget();
+	PutAway();
 	if (Capsule != nullptr)
 	{
 		Capsule->DestroyComponent();
@@ -150,6 +158,11 @@ void USvFigure::LetTheClothLie(sv::figure::Act Act, double Part)
 			Lies = FMath::SmoothStep(0.0, 1.0, (Part - One.From) / (One.To - One.From));
 		}
 	}
+	if (Act == sv::figure::Act::Die)
+	{
+		// Every one of them falls at its own moment.
+		Lies = 1.0 - FMath::SmoothStep(SinksTo, SinksFrom, Joint(TEXT("Hips")).Z - GetComponentLocation().Z);
+	}
 	if (FMath::IsNearlyEqual(Lies, Lying, 0.001))
 	{
 		return;
@@ -164,12 +177,20 @@ void USvFigure::LetTheClothLie(sv::figure::Act Act, double Part)
 	}
 }
 
-void USvFigure::SetAct(sv::figure::Act Act, double Part)
+void USvFigure::SetAct(const sv::figure::Acting& Does)
 {
-	LetTheClothLie(Act, Part);
+	LetTheClothLie(Does.act, Does.part);
+	const float Wide = Does.act == sv::figure::Act::Die || Does.act == sv::figure::Act::Kill ? Thrown : 1.0f;
+	if (!Parts.IsEmpty() && Parts[0]->BoundsScale != Wide)
+	{
+		for (USkeletalMeshComponent* One : Parts)
+		{
+			One->SetBoundsScale(Wide);
+		}
+	}
 	if (USvFigureAnim* Is = Anim())
 	{
-		Is->SetAct(Act, Part);
+		Is->SetAct(Does);
 	}
 }
 

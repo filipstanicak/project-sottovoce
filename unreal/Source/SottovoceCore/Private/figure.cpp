@@ -17,11 +17,9 @@ constexpr double kTrailLeaves = 0.35;
 constexpr double kLetGo = 0.12;
 constexpr double kFirstCloses = 0.90;
 constexpr double kClosing = 0.22;
-/// Of the striker's clip: where the blade and where the hand arrives (tools/blender/moves.py).
-constexpr double kBladeArrives = 0.36;
+/// Of the striker's clip: where the hand arrives (tools/blender/moves.py).
 constexpr double kHandArrives = 0.34;
-/// Seconds that dying, going down, getting up and a round of talking or of coughing take.
-constexpr double kDies = 1.7;
+/// Seconds that going down, getting up and a round of talking or of coughing take.
 constexpr double kFalls = 1.1;
 constexpr double kGetsUp = 1.5;
 constexpr double kTalks = 5.0;
@@ -139,13 +137,13 @@ Acting acting(const Pawn& p, const Tuning& t) {
 Acting acting(const Figure& body, double now, const Tuning& t) {
 	const double since = (now - body.since) / t.net.server_tick;
 	const auto played = [&](Act act, double from, double takes) {
-		return Acting{since < from ? Act::None : act, std::clamp((since - from) / takes, 0.0, 1.0), body.yaw};
+		return Acting{since < from ? Act::None : act, std::clamp((since - from) / takes, 0.0, 1.0), body.yaw, body.scene};
 	};
 	const CombatTuning& c = t.combat;
 	switch (body.doing) {
-	case Doing::Kills: return played(Act::Kill, 0.0, c.kill_anim_duration);
+	case Doing::Kills: return played(Act::Kill, 0.0, c.kill_scene_duration);
 	case Doing::Stuns: return played(Act::Stun, 0.0, c.stun_anim_duration);
-	case Doing::Dies: return played(Act::Die, kBladeArrives * c.kill_anim_duration, kDies);
+	case Doing::Dies: return played(Act::Die, 0.0, c.kill_scene_duration);
 	case Doing::Stunned:
 		if (since >= c.stun_freeze - kGetsUp) return played(Act::Rise, c.stun_freeze - kGetsUp, kGetsUp);
 		return played(Act::Fall, kHandArrives * c.stun_anim_duration, kFalls);
@@ -157,6 +155,11 @@ Acting acting(const Figure& body, double now, const Tuning& t) {
 	if (!body.talks) return {Act::None, 0.0, body.yaw};
 	// No two of them in step.
 	return {Act::Talk, turned(now / t.net.server_tick / kTalks + body.id * 0.37), body.yaw};
+}
+
+bool lies(const Figure& body, double now, const Tuning& t) {
+	const double since = (now - body.since) / t.net.server_tick;
+	return body.doing == Doing::Stunned && since > kHandArrives * t.combat.stun_anim_duration + kFalls * 0.6 && since < t.combat.stun_freeze - kGetsUp;
 }
 
 Hands hands(const Pawn& p, const Tuning& t) {

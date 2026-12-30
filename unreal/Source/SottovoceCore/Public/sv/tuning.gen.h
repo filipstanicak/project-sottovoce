@@ -145,6 +145,8 @@ struct CombatTuning {
 	double kill_contest_stagger = 1.5;  // TUN-KILL-CONTEST-STAGGER
 	bool invalid_target_penalty = true;  // TUN-KILL-INVALID-TARGET-PENALTY
 	double kill_corpse_spawn_delay = 0.9;  // TUN-KILL-CORPSE-SPAWN-DELAY
+	double kill_scene_duration = 2.6;  // TUN-KILL-SCENE-DURATION
+	double kill_scene_contact = 1.1;  // TUN-KILL-SCENE-CONTACT
 	double stun_range = 3.0;  // TUN-STUN-RANGE
 	double stun_facing_cone = 120.0;  // TUN-STUN-FACING-CONE
 	double stun_min_tier = 0.0;  // TUN-STUN-MIN-TIER
@@ -511,6 +513,8 @@ void for_each_tunable(const Tuning& t, Visit visit) {
 	visit("TUN-KILL-CONTEST-STAGGER", static_cast<double>(t.combat.kill_contest_stagger));
 	visit("TUN-KILL-INVALID-TARGET-PENALTY", static_cast<double>(t.combat.invalid_target_penalty));
 	visit("TUN-KILL-CORPSE-SPAWN-DELAY", static_cast<double>(t.combat.kill_corpse_spawn_delay));
+	visit("TUN-KILL-SCENE-DURATION", static_cast<double>(t.combat.kill_scene_duration));
+	visit("TUN-KILL-SCENE-CONTACT", static_cast<double>(t.combat.kill_scene_contact));
 	visit("TUN-STUN-RANGE", static_cast<double>(t.combat.stun_range));
 	visit("TUN-STUN-FACING-CONE", static_cast<double>(t.combat.stun_facing_cone));
 	visit("TUN-STUN-MIN-TIER", static_cast<double>(t.combat.stun_min_tier));

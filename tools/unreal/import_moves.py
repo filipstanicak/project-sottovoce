@@ -9,8 +9,11 @@ import unreal
 
 FROM = os.environ["SV_MOVES"]
 ONLY = [n for n in os.environ.get("SV_ONLY", "").split(",") if n]  # These clips and no others; without it, all.
+# The kills, each half of them (sv-claude's tools/blender/duels.py): the killer's own and what is done to everybody.
+KINDS = ("Front", "Back", "RunFront", "RunBack", "Down")
+KILLS = tuple("Slay" + k for k in KINDS) + tuple("Slain" + w + k for w in ("Vetraio", "Lucerna", "Pesatore", "Cantatrice") for k in KINDS[:4]) + ("SlainAnyDown",)
 # WallRun before Run: a clip is known by how its name ends.
-CLIPS = ("Idle", "Walk", "Stroll", "Kill", "Stun", "Fall", "Rise", "Die", "Stagger", "Cough", "SitDown", "StandUp",
+CLIPS = KILLS + ("Idle", "Walk", "Stroll", "Kill", "Stun", "Fall", "Rise", "Die", "Stagger", "Cough", "SitDown", "StandUp",
          "Talk", "Work", "Sit", "WallRun", "Run", "Sprint", "Climb", "TopOut", "Vault", "Air", "Land", "Hang", "LeapUp", "Plunge", "Roll", "LeapLeft", "LeapRight", "BrakeL", "BrakeR")
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()

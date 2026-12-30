@@ -263,6 +263,7 @@ extends Resource
 @export_range(50.0, 100.0, 0.1) var input_to_anim_max: float = 80.0
 
 ## No unskippable animation may exceed this. The kill (TUN-KILL-ANIM-DURATION) is exactly at the
-## ceiling and is the only thing allowed there.
+## ceiling and is the only thing allowed there. In the Unreal build a kill is a scene of 2.6 s
+## (ADR-0036), the one exception.
 ## TUN-FEEL-MAX-COMMIT
 @export var max_commit: float = 1.4
