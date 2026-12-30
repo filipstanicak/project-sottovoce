@@ -61,6 +61,9 @@ private:
 		double Takes = 0.3;
 		/// Seconds since it was the first to leave a stand; below nothing when it was not.
 		double Sets = -1.0;
+		/// Centimetres it is held above the ground while it swings.
+		double Lift = 0.0;
+		double LiftSpeed = 0.0;
 		/// On its way: down, and kept there.
 		bool bDown = false;
 		/// Where the clip had it a frame ago: in the world, and as the figure sees it.

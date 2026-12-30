@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-30 — in Unreal joints bend as people's do (ANIMATION_SPEC §12.4).** Knees had folded up to 72° to the side.
+  The bench's `hinges.py` turns every limb until knee and elbow are hinges, `human.py` measures a clip against joint
+  ranges: run it on every new one. A foot comes down from above; the fallen are whole in a kill's last shot.
 - **2026-12-30 — in Unreal every kill is a scene (ADR-0036).** Four for each persona and one for whoever lies there, 2.6 s, the
   blade at 1.1 s. It happens in the street as everybody sees it; only the two it is between see it from nearer
   (`FSvFilm`). `sv::duel` picks and places, `-SvDuel=<folder>` photographs all 17. A child is never struck.

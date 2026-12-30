@@ -16,8 +16,12 @@ namespace
 	constexpr double StepTakesPerMetre = 0.28;
 	constexpr double StepLifts = 2.0;         // Centimetres, and more for a longer one.
 	constexpr double StepLiftsShare = 0.14;
+	constexpr double StepSwings[] = {0.08, 0.86};   // Of its time: up before it goes, and there before it is down.
 	constexpr double SetsOffIn = 0.30;        // Seconds: the first stride out of standing, blended with standing,
 	constexpr double SetsOffLifts = 7.0;      // drags its foot. It is lifted by so much more.
+	constexpr double SwingsAt[] = {50.0, 330.0};    // Centimetres a second: so fast no foot goes along the ground,
+	constexpr double SwingsOver = 5.0;        // but by so much above it, and comes down as it slows.
+	constexpr double SwingsHalf = 0.012;
 	constexpr double GroundHalf = 0.045;
 	constexpr double ComesDown = 1.5;         // Centimetres above where a foot stands: it is down,
 	constexpr double LiftsOff = 3.0;          // and above this it is not.
@@ -133,10 +137,13 @@ FTransform FSvFeet::Stand(FFoot& Foot, const FFoot& Other, const FTransform& Wan
 		return Foot.Held;
 	}
 	Foot.Step += Dt / Foot.Takes;
-	const double Part = Eased(FMath::Min(Foot.Step, 1.0));
+	const double Part = Eased(FMath::Clamp((Foot.Step - StepSwings[0]) / (StepSwings[1] - StepSwings[0]), 0.0, 1.0));
 	const double Way = FVector::Dist2D(Foot.From.GetLocation(), Wants.GetLocation());
-	Foot.Held.SetLocation(FMath::Lerp(Foot.From.GetLocation(), Wants.GetLocation(), Part)
-		+ FVector(0.0, 0.0, (StepLifts + StepLiftsShare * Way) * FMath::Sin(Part * UE_PI)));
+	FVector Goes = FMath::Lerp(Foot.From.GetLocation(), Wants.GetLocation(), Part);
+	// It is there first and then comes down.
+	const double Falls = FMath::Min(Foot.Step, 1.0);
+	Goes.Z = FMath::Lerp(Foot.From.GetLocation().Z, Wants.GetLocation().Z, Falls * Falls) + (StepLifts + StepLiftsShare * Way) * FMath::Sin(Falls * UE_PI);
+	Foot.Held.SetLocation(Goes);
 	Foot.Held.SetRotation(FQuat::Slerp(Foot.From.GetRotation(), Wants.GetRotation(), Part));
 	if (Foot.Step >= 1.0)
 	{
@@ -186,6 +193,14 @@ void FSvFeet::Walk(FFoot& Foot, FTransform& At, double Rest)
 		At.AddToTranslation(FVector(0.0, 0.0, SetsOffLifts * FMath::Sin(UE_PI * FMath::Min(Foot.Sets, 1.0))));
 		Foot.Sets = Foot.Sets < 1.0 ? Foot.Sets : -1.0;
 	}
+	// The clips' feet skim the last quarter of a metre; a heel comes down from above.
+	const double Goes = Dt > 0.0 && !Foot.bDown ? FVector::Dist2D(Clips + Foot.Off, Foot.Seen) / Dt : 0.0;
+	const double Clears = SwingsOver * FMath::SmoothStep(SwingsAt[0], SwingsAt[1], Goes);
+	if (Dt > 0.0)
+	{
+		SvSpring::Follow(Foot.Lift, Foot.LiftSpeed, FMath::Max(Clears - Above, 0.0), SwingsHalf, Dt);
+	}
+	At.AddToTranslation(FVector(0.0, 0.0, bOnGround ? Foot.Lift : 0.0));
 	Foot.Clips = Clips;
 	Foot.Own = Own;
 	At.AddToTranslation(Foot.Off);
