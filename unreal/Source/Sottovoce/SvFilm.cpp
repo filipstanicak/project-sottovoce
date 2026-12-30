@@ -17,6 +17,11 @@ namespace
 	constexpr double High = 112.0;           // The eye above the ground, at first
 	constexpr double Low = 84.0;             // and at last.
 	constexpr double Crown = 44.0;           // Centimetres of head and air above a neck.
+	constexpr double Under = 24.0;           // Centimetres of somebody lying, and of ground, below the middle of him.
+	constexpr double LiesAt = 40.0;          // Centimetres above the ground is a neck that lies,
+	constexpr double StandsAt = 110.0;       // and one that does not yet.
+	constexpr double HighForWide = 9.0 / 16.0;
+	constexpr double Close = 0.80;           // Of the way back at which both would be in the picture with air round them.
 	constexpr double LooksHalf = 0.10;       // Seconds.
 	constexpr double LeavesHalf = 0.40;
 	constexpr double ReachHalf = 0.16;
@@ -43,6 +48,12 @@ namespace
 			Sum += A.Joint(Joint) + B.Joint(Joint);
 		}
 		return Sum / (2.0 * UE_ARRAY_COUNT(Seen));
+	}
+
+	/// From 0 for somebody upright to 1 for one on the ground.
+	double Lies(const USvFigure& Struck, double Ground)
+	{
+		return 1.0 - FMath::SmoothStep(LiesAt, StandsAt, Struck.Joint(TEXT("Neck")).Z - Ground);
 	}
 
 	/// How much of the way from the middle to the eye is free, from 0 to 1.
@@ -126,7 +137,9 @@ FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USv
 	}
 	FVector Middle = MiddleOf(Striker, Struck);
 	// Whoever did it is never seen without his head.
-	Middle.Z = FMath::Max(Middle.Z, Striker.Joint(TEXT("Neck")).Z + Crown - Reach * (Runs() ? Arm : 1.0) * FMath::Tan(FMath::DegreesToRadians(Lens * 0.5)));
+	const double Top = Striker.Joint(TEXT("Neck")).Z + Crown;
+	const double Opens = FMath::Tan(FMath::DegreesToRadians(Lens * 0.5));
+	Middle.Z = FMath::Max(Middle.Z, Top - Reach * (Runs() ? Arm : 1.0) * Opens);
 	if (!Runs())
 	{
 		Floor = Striker.GetComponentLocation().Z;
@@ -138,9 +151,13 @@ FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USv
 		Lift = Rises(World, Middle, Around(Middle, Ahead, Side, 0.0));
 		LiftSpeed = 0.0;
 	}
+	// And once the other lies there, he is seen as whole as the one who stands over him.
+	const double Down = Lies(Struck, Floor);
+	const double Lowest = FMath::Min(Struck.Joint(TEXT("Neck")).Z, Struck.Joint(TEXT("Hips")).Z) - Under;
+	Middle.Z = FMath::Lerp(Middle.Z, (Top + Lowest) * 0.5, Down);
 	SvSpring::Follow(Looks, LooksSpeed, Middle, LooksHalf, Dt);
 	const double Spread = FMath::Max(FVector::Dist2D(Striker.Joint(TEXT("Hips")), Struck.Joint(TEXT("Neck"))), FVector::Dist2D(Struck.Joint(TEXT("Foot0")), Struck.Joint(TEXT("Neck"))));
-	SvSpring::Follow(Reach, ReachSpeed, Far + Farther * Spread, ReachHalf, Dt);
+	SvSpring::Follow(Reach, ReachSpeed, FMath::Max(Far + Farther * Spread, Down * Close * (Top - Lowest) * 0.5 / (Opens * HighForWide)), ReachHalf, Dt);
 	FVector Wants = Around(Looks, Ahead, Side, Seconds);
 	SvSpring::Follow(Lift, LiftSpeed, Rises(World, Looks, Wants), LiftHalf, Dt);
 	Wants.Z += Lift;
