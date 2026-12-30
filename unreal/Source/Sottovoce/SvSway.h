@@ -22,6 +22,8 @@ public:
 	double Rises() const { return Up; }
 	/// Metres a second over the ground.
 	double Goes() const { return Speed.Size(); }
+	/// The same, with its direction in the world.
+	const FVector& Way() const { return Speed; }
 	/// Radians a second to its right.
 	double Turning() const { return Turns; }
 
@@ -44,6 +46,9 @@ private:
 	/// The turn the face is ahead by.
 	double Looks = 0.0;
 	double LooksSpeed = 0.0;
+	/// Radians it bends ahead for turning quickly.
+	double Winds = 0.0;
+	double WindsSpeed = 0.0;
 	double Free = 1.0;
 	double FreeSpeed = 0.0;
 };

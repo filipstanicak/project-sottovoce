@@ -24,6 +24,10 @@ namespace
 	constexpr double MostFace = 0.45;
 	constexpr double TrunkLeads = 0.35;      // and the shoulders by a share of that.
 	constexpr double LooksHalf = 0.09;
+	constexpr double BendsTurning = 0.032;   // Radians for each radian a second: whoever turns about goes into it,
+	constexpr double MostWinds = 0.26;       // and gives at the knees.
+	constexpr double WindsHalf = 0.07;
+	constexpr double GivesWinding = 14.0;    // Centimetres for each radian of that.
 	constexpr double FreeHalf = 0.06;
 	constexpr double GivesPerSpeed = 1.1;    // Centimetres for each metre a second.
 	constexpr double MostGives = 6.0;
@@ -86,9 +90,10 @@ void FSvSway::Update(const FTransform& Now, const FTransform& Before, bool bInFr
 	Arms.Follow(Speed, ArmsSwing, ArmsDamped, Dt);
 	SvSpring::Follow(Free, FreeSpeed, bInFree ? 1.0 : 0.0, FreeHalf, Dt);
 	SvSpring::Follow(Looks, LooksSpeed, FMath::Clamp(Turns * FaceLeads, -MostFace, MostFace), LooksHalf, Dt);
+	SvSpring::Follow(Winds, WindsSpeed, FMath::Min(FMath::Abs(Turns) * BendsTurning, MostWinds), WindsHalf, Dt);
 }
 
-double FSvSway::Gives() const { return -Free * FMath::Min((Speed - Trunk.At).Size() * GivesPerSpeed, MostGives); }
+double FSvSway::Gives() const { return -Free * (FMath::Min((Speed - Trunk.At).Size() * GivesPerSpeed, MostGives) + Winds * GivesWinding); }
 
 void FSvSway::Apply(FCompactPose& Pose) const
 {
@@ -98,6 +103,7 @@ void FSvSway::Apply(FCompactPose& Pose) const
 	// Over its feet it leans towards where it is being taken. The trunk goes on from there into a
 	// start, and against it when it is stopped: that is what being stopped looks like.
 	const FVector2D Bend(-0.35 * Lean.X, Lean.Y > 0.0 ? Lean.Y * BendsAhead : -Lean.Y * BendsOnStop);
+	const FVector2D Wound = Bend + FVector2D(0.0, Winds * Free);
 	// An arm hangs: tilted ahead, its hand goes back.
 	const FVector2D Hang = AtMost(FVector2D(Swung.X, Swung.Y) * ArmsAfter, MostArms) - (Lean + Bend) * 0.5;
 	const double Face = Looks * Free;
@@ -106,8 +112,8 @@ void FSvSway::Apply(FCompactPose& Pose) const
 	const FQuat Over = Tilt(Lean);
 	Root.SetRotation(Over * Root.GetRotation());
 	Root.SetLocation(Over.RotateVector(Root.GetLocation()));
-	TurnJoint(Pose, TEXT("Spine"), FQuat(FVector::ZAxisVector, Face * TrunkLeads) * Tilt(Bend));
+	TurnJoint(Pose, TEXT("Spine"), FQuat(FVector::ZAxisVector, Face * TrunkLeads) * Tilt(Wound));
 	TurnJoint(Pose, TEXT("Shoulder0"), Tilt(Hang));
 	TurnJoint(Pose, TEXT("Shoulder1"), Tilt(Hang));
-	TurnJoint(Pose, TEXT("Neck"), FQuat(FVector::ZAxisVector, Face * (1.0 - TrunkLeads)) * Tilt(-(Lean + Bend) * HeadLevel));
+	TurnJoint(Pose, TEXT("Neck"), FQuat(FVector::ZAxisVector, Face * (1.0 - TrunkLeads)) * Tilt(-(Lean + Wound) * HeadLevel));
 }

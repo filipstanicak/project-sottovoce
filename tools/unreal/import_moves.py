@@ -8,9 +8,10 @@ import os
 import unreal
 
 FROM = os.environ["SV_MOVES"]
+ONLY = [n for n in os.environ.get("SV_ONLY", "").split(",") if n]  # These clips and no others; without it, all.
 # WallRun before Run: a clip is known by how its name ends.
 CLIPS = ("Idle", "Walk", "Stroll", "Kill", "Stun", "Fall", "Rise", "Die", "Stagger", "Cough", "SitDown", "StandUp",
-         "Talk", "Work", "Sit", "WallRun", "Run", "Sprint", "Climb", "TopOut", "Vault", "Air", "Land", "Hang", "LeapUp", "Plunge", "Roll", "LeapLeft", "LeapRight")
+         "Talk", "Work", "Sit", "WallRun", "Run", "Sprint", "Climb", "TopOut", "Vault", "Air", "Land", "Hang", "LeapUp", "Plunge", "Roll", "LeapLeft", "LeapRight", "BrakeL", "BrakeR")
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 
@@ -35,7 +36,7 @@ def bring(who):
     for path in assets.list_assets("/Game/Import/" + who):
         asset = unreal.load_asset(path)
         clip = next((c for c in CLIPS if asset.get_name().endswith(c)), None)
-        if not isinstance(asset, unreal.AnimSequence) or clip is None:
+        if not isinstance(asset, unreal.AnimSequence) or clip is None or (ONLY and clip not in ONLY):
             continue
         to = "%s/%s%s" % (home, who, clip)
         if assets.does_asset_exist(to):

@@ -452,7 +452,7 @@ turned 84 and his hips 1. From end to end of a round, for a run at 4.5 m/s and a
 
 | | Run | Sprint | Measured on people |
 |---|---|---|---|
-| Trunk ahead | 15° | 19° | 7° ± 4° at 3.4 m/s, more when faster. **Ours is more than the average runner's**: the game looks from behind and above, where 12° did not read |
+| Trunk ahead | 26° | 30° | 7° ± 4° at 3.4 m/s, more when faster. **Ours is the reference's and no runner's**: 25° to 28° from hip to neck at a run, measured in the reference itself on 2026-12-30. It was 15° and 19° |
 | Trunk from side to side | 4° | 4° | 6° to 7° in a recorded jog |
 | Shoulders turn | 31° | 34° | 34° to 38° at 3.0 to 4.75 m/s |
 | Hips turn, against them | 17° | 19° | 16° to 19° |
@@ -474,6 +474,18 @@ is drawn 0.11 s after the place the rules have it at, which makes 0.36 s of the 
 through standing instead of bouncing. Slower than a walk **the steps get shorter and not slower**: the walk is
 laid over standing by how slow it is. Whoever climbs, strikes or falls closes up within 0.3 s. A kill and a stun are judged
 where the rules have somebody, which at a run is half a metre ahead of where one sees them.
+
+**A runner who is stopped throws a foot ahead** (`FSvBrake`, the clips `BrakeL` and `BrakeR`). The reference does it
+so, measured: within 0.1 s a wide step, side on, the other arm out, upright after 0.4 s and still after 0.6 s. It
+begins when somebody who ran at 3 m/s or more loses 7 m/s in a second and has less than half a metre to go; from a
+sprint that is one stride later. Where the foot comes down follows from the pace (`FSvBrake::Left`), so it lands
+where the body will come to a stand and is not dragged along; it is the foot that was in the air. A turn about at a run begins the same
+way and goes on into the new way. The step is as hard on the head as setting off at a run is, and no harder.
+
+**Whoever turns about out of standing keeps his feet where they are** (`FSvPivot`) while the body comes round over
+them, for as long as it still turns, at most 0.4 s and 30 cm; the reference takes 0.35 s. He bends into it by up to
+15° and gives at the knees, and then the first stride lifts its foot clear of the ground, which it did not before.
+None of this is known to a rule: a pawn is where it was, at the same tick, and civilians do the same.
 
 **The eye** turns with the mouse in every drawn frame and never waits for a 60 Hz step. It sets off a moment
 after the body and comes to rest a moment after it (`FSvTrail`); at an even pace nothing is left of that.
