@@ -52,6 +52,7 @@ void ASvMatch::Draw(double Part, double DeltaSeconds)
 		bAnyPale |= DrawOne(*One, Part, DeltaSeconds, Eye);
 	}
 	DrawClouds();
+	DrawKills(Part, DeltaSeconds);
 	const std::vector<sv::Net> All = Now->nets();
 	Nets->Show(All, DeltaSeconds);
 	const bool bAmong = Now->player(sv::kYou).heat.blending;
@@ -83,7 +84,7 @@ bool ASvMatch::DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, 
 	Is.Figure->SetWorldLocationAndRotation(Place, SvSpace::FigureTurn(Yaw));
 	Is.Figure->SetPace(bGoes ? Is.Heft.Pace() : 0.0);
 	const sv::figure::Acting Does = sv::figure::acting(One, Now->age() - 1 + Part, Rules);
-	Is.Figure->SetAct(Does.act, Does.part);
+	Is.Figure->SetAct(Does);
 	Is.Figure->Hide(Now->hides(One, sv::kYou), DeltaSeconds);
 	Is.Figure->SeeFrom(FVector::Dist(Eye, Place) / 100.0);
 	return Is.Figure->Hidden();

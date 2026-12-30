@@ -52,6 +52,17 @@ extends Resource
 ## TUN-KILL-CORPSE-SPAWN-DELAY
 @export var kill_corpse_spawn_delay: float = 0.9
 
+## The Unreal build only (ADR-0036); the Godot build keeps the two rows above. How long both are
+## held in the scene a kill is there. Measured on the reference: 2.1–2.9 s.
+## TUN-KILL-SCENE-DURATION
+@export_range(2.0, 3.0, 0.1) var kill_scene_duration: float = 2.6
+
+## The Unreal build only (ADR-0036). When the blade arrives in every one of those scenes: the
+## kill is told and paid then. The clips are made to it by tools/blender/slayings.py, so it moves
+## only together with them. Measured on the reference: 0.6–1.1 s after the press.
+## TUN-KILL-SCENE-CONTACT
+@export_range(0.6, 1.4, 0.1) var kill_scene_contact: float = 1.1
+
 ## Slightly longer than TUN-KILL-RANGE. Deliberate: the prey's reach must exceed the hunter's, so
 ## a hunter who closes to kill range has already entered stun range. Recklessness is punished by
 ## geometry before it is punished by scoring.

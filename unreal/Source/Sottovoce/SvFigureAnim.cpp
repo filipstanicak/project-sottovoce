@@ -15,15 +15,23 @@
 #include "SvLimbs.h"
 #include "SvSpace.h"
 #include "SvSway.h"
+#include "sv/duel.h"
 
 namespace
 {
 	enum EClip { Idle, Walk, Stroll, Run, Sprint, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun, Plunge,
-		Kill, Stun, Die, Fall, Rise, Talk, Cough, Roll, BrakeL, BrakeR };
+		Kill, Stun, Die, Fall, Rise, Talk, Cough, Roll, BrakeL, BrakeR,
+		/// The kills: what the striker does, and from `Slain` on what is done to somebody, as sv/duel.h counts them.
+		Slay, Slain = Slay + sv::duel::kKinds + 1 };
 	const TCHAR* const Names[] = {TEXT("Idle"), TEXT("Walk"), TEXT("Stroll"), TEXT("Run"), TEXT("Sprint"), TEXT("Climb"),
 		TEXT("TopOut"), TEXT("Vault"), TEXT("Air"), TEXT("Land"), TEXT("Hang"), TEXT("LeapUp"), TEXT("LeapLeft"), TEXT("LeapRight"),
 		TEXT("WallRun"), TEXT("Plunge"), TEXT("Kill"), TEXT("Stun"), TEXT("Die"), TEXT("Fall"), TEXT("Rise"), TEXT("Talk"), TEXT("Cough"), TEXT("Roll"),
-		TEXT("BrakeL"), TEXT("BrakeR")};
+		TEXT("BrakeL"), TEXT("BrakeR"),
+		TEXT("SlayFront"), TEXT("SlayBack"), TEXT("SlayRunFront"), TEXT("SlayRunBack"), TEXT("SlayDown"),
+		TEXT("SlainVetraioFront"), TEXT("SlainVetraioBack"), TEXT("SlainVetraioRunFront"), TEXT("SlainVetraioRunBack"), TEXT("SlainLucernaFront"),
+		TEXT("SlainLucernaBack"), TEXT("SlainLucernaRunFront"), TEXT("SlainLucernaRunBack"), TEXT("SlainPesatoreFront"), TEXT("SlainPesatoreBack"),
+		TEXT("SlainPesatoreRunFront"), TEXT("SlainPesatoreRunBack"), TEXT("SlainCantatriceFront"), TEXT("SlainCantatriceBack"), TEXT("SlainCantatriceRunFront"),
+		TEXT("SlainCantatriceRunBack"), TEXT("SlainAnyDown")};
 	static_assert(UE_ARRAY_COUNT(Names) == USvFigureAnim::ClipCount);
 
 	/// The paces the gaits were made at, by the metre a second (tools/blender: motion.py, moves.py),
@@ -40,6 +48,7 @@ namespace
 	constexpr double RestsHalf = 0.07;
 	constexpr double GaitHalf = 0.11;
 	constexpr double ActHalf = 0.055;
+	constexpr double KillHalf = 0.075;
 	constexpr double TalkHalf = 0.17;
 	constexpr double LetGoPerSecond = 8.0;
 	constexpr double DipHalf = 0.10;
@@ -74,6 +83,7 @@ namespace
 			WantedPace = Figure->Pace;
 			Act = Figure->Act;
 			Part = Figure->Part;
+			Scene = Figure->Scene;
 			const FTransform Here = Figure->GetSkelMeshComponent()->GetComponentTransform();
 			Sway.Update(Here, Stands, Act == sv::figure::Act::None, Figure->bBowed, DeltaSeconds);
 			Stands = Here;
@@ -99,15 +109,15 @@ namespace
 			SvSpring::Follow(Mix, MixSpeed, WantedPace, MixHalf, Dt);
 			// Slower than any walk, it is partly standing already.
 			SvSpring::Follow(Rests, RestsSpeed, 1.0 - FMath::Clamp(WantedPace / MadeAt[Walk], 0.0, 1.0), RestsHalf, Dt);
-			int32 Doing = Act == sv::figure::Act::None ? INDEX_NONE : Climb + int32(Act) - 1;
+			int32 Doing = ClipOf();
 			Land(Doing);
 			const bool bActs = Doing != INDEX_NONE && Clips[Doing] != nullptr;
 			const bool bWalked = Now == Walk;
 			Slow = FMath::Min(Pace, WantedPace) > (bWalked ? Stops : Moves) ? 0.0 : Slow + Dt;
 			const int32 Next = bActs ? Doing : OnFoot(Slow <= (bWalked ? StopsAfter : 0.0) ? int32(Walk) : int32(Idle));
-			const bool bBraked = Now >= BrakeL;
+			const bool bBraked = Brakes(Now);
 			bCut = Next != Now;
-			Half = Next == Talk || Now == Talk || Now == Cough ? TalkHalf : Next >= BrakeL ? BrakeHalf : bBraked ? RisesHalf : bActs || Now >= Climb ? ActHalf : GaitHalf;
+			Half = Next == Talk || Now == Talk || Now == Cough ? TalkHalf : Brakes(Next) ? BrakeHalf : Next >= Slay ? KillHalf : bBraked ? RisesHalf : bActs || Now >= Climb ? ActHalf : GaitHalf;
 			if (bCut && Next == Walk && Now == Idle)
 			{
 				Mix = MadeAt[Walk];
@@ -144,7 +154,7 @@ namespace
 				Turned = 0.0;
 			}
 			SvSpring::Rest(Dip, DipSpeed, DipHalf, Dt);
-			Feet.Update(Dt, Now == Idle || Now >= BrakeL, !bActs, Sway.Goes() > 0.5 * Pace, Ground, Stands, Dip + (bActs ? 0.0 : Sway.Gives()), Stance());
+			Feet.Update(Dt, Now == Idle || Brakes(Now), !bActs, Sway.Goes() > 0.5 * Pace, Ground, Stands, Dip + (bActs ? 0.0 : Sway.Gives()), Stance());
 		}
 
 		virtual bool Evaluate(FPoseContext& Output) override
@@ -182,11 +192,25 @@ namespace
 		}
 
 	private:
+		static bool Brakes(int32 Clip) { return Clip == BrakeL || Clip == BrakeR; }
+
+		int32 ClipOf() const
+		{
+			using EAct = sv::figure::Act;
+			switch (Act)
+			{
+			case EAct::None: return INDEX_NONE;
+			case EAct::Kill: return Slay + (Scene == sv::duel::kDown ? sv::duel::kKinds : Scene % sv::duel::kKinds);
+			case EAct::Die: return Slain + Scene;
+			default: return Climb + int32(Act) - 1;
+			}
+		}
+
 		/// Somebody on his own two feet: whether he walks as asked, turns about first, or is being stopped.
 		int32 OnFoot(int32 Asked)
 		{
 			Pivot.Update(Now == Idle, Sway.Way(), Stands.GetRotation().RotateVector(FVector::YAxisVector), Sway.Turning(), Feet.OffFeet(Stands), Dt);
-			Brake.Update(WantedPace, Phase, Now == Walk || Now >= BrakeL, Dt);
+			Brake.Update(WantedPace, Phase, Now == Walk || Brakes(Now), Dt);
 			const int32 Braces = Brake.Foot() == 0 ? BrakeL : BrakeR;
 			Part = Brake.Is() ? Brake.At() : Part;
 			return Brake.Is() && Clips[Braces] != nullptr ? Braces : Pivot.Is() ? int32(Idle) : Asked;
@@ -194,7 +218,7 @@ namespace
 
 		FSvFeet::FStance Stance() const
 		{
-			if (Now >= BrakeL)
+			if (Brakes(Now))
 			{
 				return {BracesFar, BracesTurned, Brake.Foot(), Sway.Way().GetSafeNormal2D() * FSvBrake::Left(WantedPace) * 100.0};
 			}
@@ -348,6 +372,7 @@ namespace
 		int32 Now = Idle;
 		bool bCut = false;
 		sv::figure::Act Act = sv::figure::Act::None;
+		int32 Scene = 0;
 	};
 }
 

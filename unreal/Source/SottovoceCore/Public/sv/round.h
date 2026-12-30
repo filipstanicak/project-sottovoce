@@ -160,6 +160,8 @@ private:
 	KillFacts facts_of(int killer, int victim) const;
 	void land(int killer, Blow& blow);
 	void step_to(Figure& striker, Figure& struck);
+	/// Which of the scenes it is and where the two of them go for it.
+	void set_the_scene(Player& killer, Figure& dies);
 	/// Nobody stands in anybody. The one with hands is given way to.
 	void keep_apart();
 	void land_on_a_civilian(int killer, int victim);

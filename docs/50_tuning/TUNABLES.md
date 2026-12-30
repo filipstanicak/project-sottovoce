@@ -137,7 +137,7 @@ and kicking makes that diagnosis harder.
 | ID | Value | Unit | Range | Rationale |
 |---|---|---|---|---|
 | `TUN-FEEL-INPUT-TO-ANIM-MAX` | 80 | ms | 50–100 | Hard ceiling on input-to-visible-response, measured locally with prediction. Above ~100 ms players report the character as "floaty" and stop trusting close-range timing — fatal in a game decided at 2.5 m. |
-| `TUN-FEEL-MAX-COMMIT` | 1.4 | s | — | No unskippable animation may exceed this. The kill (`TUN-KILL-ANIM-DURATION`) is exactly at the ceiling and is the only thing allowed there. |
+| `TUN-FEEL-MAX-COMMIT` | 1.4 | s | — | No unskippable animation may exceed this. The kill (`TUN-KILL-ANIM-DURATION`) is exactly at the ceiling and is the only thing allowed there. In the Unreal build a kill is a scene of 2.6 s (ADR-0036), the one exception. |
 
 ---
 
@@ -313,6 +313,8 @@ The shape is the pulse curve's own (§4.2) — **flat over the long approach, st
 | `TUN-KILL-CONTEST-STAGGER` | 1.5 | s | 1.0–2.5 | The loser of a contest is staggered. Not stunned: no points to anyone, no lockout. Losing a race should cost tempo, not the match. |
 | `TUN-KILL-INVALID-TARGET-PENALTY` | true | bool | — | Pressing kill on a valid-range non-contract player applies `TUN-SUSPICION-GAIN-FAILED-KILL` and plays the whiff animation. You cannot safely test whether a stranger is your contract. |
 | `TUN-KILL-CORPSE-SPAWN-DELAY` | 0.9 | s | — | Point within the kill animation at which the corpse and its `SYS-CORPSE` information object appear. Aligned to the animation's contact frame. |
+| `TUN-KILL-SCENE-DURATION` | 2.6 | s | 2.0–3.0 | **The Unreal build only (ADR-0036); the Godot build keeps the two rows above.** How long both are held in the scene a kill is there. Measured on the reference: 2.1–2.9 s. |
+| `TUN-KILL-SCENE-CONTACT` | 1.1 | s | 0.6–1.4 | **The Unreal build only (ADR-0036).** When the blade arrives in every one of those scenes: the kill is told and paid then. The clips are made to it by `tools/blender/slayings.py`, so it moves only together with them. Measured on the reference: 0.6–1.1 s after the press. |
 
 ---
 

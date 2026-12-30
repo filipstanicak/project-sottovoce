@@ -73,7 +73,7 @@ int32 SSvHudView::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FS
 	{
 		Death(P);
 	}
-	else
+	else if (!View->bFilmed)
 	{
 		Compass(P);
 		Centre(P);
@@ -346,11 +346,11 @@ void SSvHudView::Rows(FSvPaint& P) const
 
 void SSvHudView::Death(FSvPaint& P) const
 {
-	P.Edges(SvColour::Faded(FLinearColor(0.02f, 0.0f, 0.0f), 0.85), 420.0);
 	if (View->BackIn <= 0.0)
 	{
 		return;  // The blade is still on its way: who it was, and how long, is told when it lands.
 	}
+	P.Edges(SvColour::Faded(FLinearColor(0.02f, 0.0f, 0.0f), 0.85), 420.0);
 	// At the foot of the screen, so that the fall itself is seen.
 	P.Slate(690.0, 888.0, 540.0, 168.0, SvColour::Deep, SvColour::Alarm, 18.0);
 	P.Above();

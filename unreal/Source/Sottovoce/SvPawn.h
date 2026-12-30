@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "SvInput.h"
+#include "SvFilm.h"
 #include "SvHeft.h"
 #include "SvTrail.h"
 #include "sv/crowd.h"
@@ -34,6 +35,7 @@ public:
 	const sv::Pawn& State() const { return Now; }
 	const sv::Command& LastCommand() const { return Last; }
 	const USvFigure& Body() const { return *Figure; }
+	USvFigure& Body() { return *Figure; }
 	/// Whether it is hidden among people: it bows, and the colour leaves it.
 	void Hide(bool bIs, double DeltaSeconds);
 	/// Where it is drawn standing.
@@ -49,7 +51,9 @@ public:
 		sv::Vec3 To;
 		double Seconds = 0.0;
 	};
-	void Hold(const FHeld& How) { Held = How; }
+	void Hold(const FHeld& How);
+	/// Looked at from there, until it is called with nothing.
+	void Watch(const std::optional<FSvShot>& From) { Shot = From; }
 	/// The place a company has for it, from the round. It is walked there while no hand is on the stick.
 	void Lead(const std::optional<sv::Slot>& Place) { Led = Place; LedFor = 0.0; }
 	/// Where the player looks, as of this frame and not of the last step.
@@ -108,4 +112,5 @@ private:
 	double Shown = 0.0;
 	FString Worn;
 	FHeld Held;
+	std::optional<FSvShot> Shot;
 };

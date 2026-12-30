@@ -20,18 +20,19 @@ public:
 	void Wear(const TMap<FString, UAnimSequence*>& InClips);
 	/// Metres a second along the ground.
 	void SetPace(double InPace) { Pace = InPace; }
-	void SetAct(sv::figure::Act InAct, double InPart) { Act = InAct; Part = InPart; }
+	void SetAct(const sv::figure::Acting& Is) { Act = Is.act; Part = Is.part; Scene = Is.scene; }
 
 	/// Head down and shoulders round: see USvFigure::Bow.
 	void SetBowed(bool bIs) { bBowed = bIs; }
 	void SetHands(const sv::figure::Hands& InHands) { Hands = InHands; }
 
-	static constexpr int32 ClipCount = 26;
+	static constexpr int32 ClipCount = 48;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UAnimSequence>> Clips;
 	double Pace = 0.0;
 	bool bBowed = false;
 	double Part = 0.0;
+	int32 Scene = 0;
 	sv::figure::Act Act = sv::figure::Act::None;
 	sv::figure::Hands Hands;
 

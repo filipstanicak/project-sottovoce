@@ -29,6 +29,8 @@ struct Figure {
 	int since = 0;
 	/// Who fell to it, or whom it fell to.
 	int victim = 0;
+	/// Which scene that is, for both of them the same (sv/duel.h).
+	int scene = 0;
 	/// Where a blow is struck from: one step up to the other.
 	Vec3 steps_to;
 	/// Whom the two of them look at: a hand on the shoulder turns the other one round.

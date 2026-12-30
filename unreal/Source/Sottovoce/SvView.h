@@ -98,6 +98,8 @@ struct FSvView
 	double WarnedFrom = 0.0;
 
 	bool bDead = false;
+	/// One looks at a kill of one's own: no ring lies round anybody's legs.
+	bool bFilmed = false;
 	FString Killer;
 	int32 KillerFace = 0;
 	double BackIn = 0.0;

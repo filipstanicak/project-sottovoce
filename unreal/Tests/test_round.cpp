@@ -5,6 +5,7 @@
 #include <set>
 
 #include "cases.h"
+#include "sv/duel.h"
 #include "sv/figure.h"
 #include "sv/round.h"
 #include "sv/vetraio.gen.h"
@@ -145,12 +146,10 @@ bool the_contract_can_be_killed() {
 	for (int i = 0; i < 400 && round.player(prey).body.doing != Doing::Dies; ++i) round.tick(behind(round.player(prey).body, true));
 	bool good = check(round.player(prey).body.doing == Doing::Dies, "a blow from behind does not reach");
 	const auto shown = [&](int id, int since) { return sv::figure::acting(round.player(id).body, round.player(id).body.since + since, kTuning); };
-	good &= check(shown(sv::kYou, 15).act == sv::figure::Act::Kill && shown(prey, 5).act == sv::figure::Act::None, "the prey dies before the blade is there");
-	good &= check(shown(prey, 40).act == sv::figure::Act::Die && shown(prey, 90).part == 1.0, "the prey is not seen to die");
+	good &= check(shown(sv::kYou, 15).act == sv::figure::Act::Kill && shown(prey, 15).act == sv::figure::Act::Die, "it is not one scene for both");
+	good &= check(shown(prey, 40).part == shown(sv::kYou, 40).part && shown(prey, 90).part == 1.0, "the prey is not seen to die");
 	const sv::Figure& me = round.player(sv::kYou).body;
-	const double between = std::remainder(round.player(prey).body.turns_to - me.turns_to, sv::kTau);
-	good &= check(std::abs(std::abs(between) - sv::kTau / 2) < 0.01, "they do not look at each other");
-	good &= check(std::abs(me.steps_to.distance_to(round.player(prey).body.at) - 0.72f) < 0.01f, "the blow is struck from too far away");
+	good &= check(std::abs(me.steps_to.distance_to(round.player(prey).body.steps_to) - sv::duel::scene(me.scene).apart) < 0.01f, "the blow is struck from too far away");
 	for (int i = 0; i < 40; ++i) round.tick(behind(round.player(prey).body, false));
 	good &= check(sv::score::count_of(round.log(), sv::kYou, sv::ScoreKind::Contract) == 1, "it was not paid");
 	good &= check(round.player(sv::kYou).contract == sv::kNobody, "the next contract comes at once");
@@ -163,7 +162,7 @@ bool a_civilian_costs_the_contract() {
 	const sv::Figure one = round.people()[3];
 	round.tick(behind(one, true));
 	const bool struck = round.player(sv::kYou).body.doing == Doing::Kills;
-	for (int i = 0; i < 30; ++i) round.tick(idle(round));
+	for (int i = 0; i < 40; ++i) round.tick(idle(round));
 	bool good = check(struck, "a civilian cannot be mistaken for a contract");
 	good &= check(round.player(sv::kYou).contract == sv::kNobody, "killing a civilian costs nothing");
 	return good & check(sv::score::totals(round.log())[sv::kYou] == 0, "killing a civilian pays");
@@ -272,7 +271,7 @@ bool a_net_keeps_its_promise() {
 	Round loses = begun(6);
 	const Vec3 middle = loses.nets().front().at;
 	sv::Figure dies = loses.people().front();
-	for (const sv::Figure& other : loses.people()) if (other.at.distance_to(middle) < dies.at.distance_to(middle)) dies = other;
+	for (const sv::Figure& other : loses.people()) if (other.face != sv::kFaces - 1 && other.at.distance_to(middle) < dies.at.distance_to(middle)) dies = other;
 	loses.tick(behind(dies, true));
 	for (int i = 0; i < 40; ++i) {
 		loses.tick(idle(loses));
