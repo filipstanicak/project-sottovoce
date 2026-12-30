@@ -1931,3 +1931,43 @@ view.
     process keeps running. Falsified by deleting the class cache — the client
     then fails to resolve `TuningProfile` and every tuning section — and the
     import step alone brings it back to a clean boot.
+
+## The manual's "Recent" entries of September 2026, moved here on 2026-12-30
+
+- **2026-09-30 — a killed prey escaped ten seconds after dying (#246).** Reported from the
+  controls. `PursuitBoard.close`'s docstring named its callers and **nothing called it**, so
+  the killer's chase on the prey they had just killed drained and scored as an escape: the
+  killer lost the contract they had just been told, the corpse was paid `SCORE-ESCAPE`, and a
+  stunned hunter's prey was paid twice. `ContractSystem.end_stale_chase` now ends every chase
+  whose prey is no longer the announced contract, and the chase's last sighting now lives in
+  its own row, so closing it cannot leave an unearned close call behind (found in review). Found
+  by reproducing, not by reading.
+- **2026-09-30 — the one-line notices (US-0105, #245).** *New pursuer on you.* and *You have
+  taken the lead.* on `NET-S2C-NOTICE`, one byte to the one player concerned, naming nobody;
+  `PROTOCOL_VERSION` 7. None at the countdown's first deal; the lead is the new **sole** top
+  scorer above zero among players present, asked only when `points() != 0` were paid.
+- **2026-09-29 — the Compass says up or down and glows in sight (US-0105, #244).** Three bits
+  in the byte `portrait_revealed` had to itself; `PROTOCOL_VERSION` 6.
+  `TUN-COMPASS-VERTICAL-THRESHOLD` 2.0 m is ours; in-sight is the chase's own sight. The word is
+  `CompassWordWidget`'s, because `test_compass_invents_nothing.gd` forbids text in the ring.
+- **2026-09-29 — the camera rests 13° down; the Compass is a flat ring round the legs (US-0105,
+  #243).** Measured: a level view cut the feet off. `TUN-CAM-REST-PITCH` −13° by owner decision.
+  The ring sits at a fixed screen spot as the reference's does (`CompassWidget.place`,
+  `ground_scale`), held to the figure by `test_the_compass_rings_the_legs.gd`.
+- **2026-09-29 — four guards (#239–#242).** A new pawn state needs a strictly newer
+  `PROTOCOL_VERSION`; DATA_SCHEMA §3 is held to the tuning scripts; every ADR to DECISION_LOG
+  §2.2's template; the crowd max-tick re-measures once rather than loosening.
+- **2026-09-25 — Cinderfall catches everyone in it (US-0104, ADR-0023).** Everyone inside but
+  the caster is `Choking` (state 16) until no cloud holds them; the caster's pursuer inside is
+  stunned; the caster may kill there; NPCs are held too. **Open**: the cloud lasts 6.0 s against
+  the reference's ~4 s (ADR-0023 C).
+- **2026-09-25 — a reference match watched frame by frame: ADR-0022 (proposed), ADR-0023,
+  ADR-0024.** The owner answered all three toward the reference. **Any pursuer can be stunned**
+  and **no ability use is high-profile** are *decided and not built*; the per-(hunter,
+  contract) meter is proposed. ADR-0024 narrowed never-do #12.
+- **2026-09-24/25 — the district wears its personas (US-0100, US-0101), the bots walk like
+  civilians (US-0102), the crowd walks in rows (US-0103).** Personas are dealt at the
+  countdown; every figure is a `PersonaBody` in its hue; `Wardrobe` dresses nobody until it
+  holds both the seed and the roster.
+- **2026-09-15/22 — walking alone costs nothing (ADR-0020); the hunter knows the face from the
+  start (ADR-0021).** `TUN-SUSPICION-GAIN-OPEN` neutralised at 0; ASM-0030 is void.

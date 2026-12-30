@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
+#include "SvFace.h"
 #include "SvVeil.h"
 #include "sv/figure.h"
 #include "SvFigure.generated.h"
@@ -65,4 +66,5 @@ private:
 	int32 Shown = 0;
 	double Lying = 0.0;
 	FSvVeil Veil;
+	FSvFace Face;
 };

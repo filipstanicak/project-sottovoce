@@ -232,6 +232,10 @@ whole reason for:
 3. **Files by others under CC0 or CC BY 4.0**, as raw material: a head, a head of hair, a recorded
    walk, a texture. With their licence row, text and credit in the same pull request.
 
+**In the Unreal build there is a fourth** ([ADR-0038](../00_meta/adr/ADR-0038-heads-from-metahuman.md)): heads, skins, eyes and
+beards out of the engine's own MetaHuman presets. Whether they may be passed on as files is not settled, so they are in the
+private content repository alone, and never here.
+
 *Until 2026-12-28 this section was called "Placeholder art standards" and said "No downloaded models,
 ever". The owner lifted that; what stands is §8, and that a licence must let us pass the file on,
 because this repository is public.*

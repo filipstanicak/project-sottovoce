@@ -86,6 +86,7 @@ void USvFigure::TakeOff()
 	Shown = 0;
 	Lying = 0.0;
 	Veil.Forget();
+	Face.Forget();
 	PutAway();
 	if (Capsule != nullptr)
 	{
@@ -186,6 +187,7 @@ void USvFigure::LetTheClothLie(sv::figure::Act Act, double Part)
 void USvFigure::SetAct(const sv::figure::Acting& Does)
 {
 	LetTheClothLie(Does.act, Does.part);
+	Face.Update(GetWorld()->GetTimeSeconds(), Does, Parts);
 	const float Wide = Does.act == sv::figure::Act::Die || Does.act == sv::figure::Act::Kill ? Thrown : 1.0f;
 	if (!Parts.IsEmpty() && Parts[0]->BoundsScale != Wide)
 	{

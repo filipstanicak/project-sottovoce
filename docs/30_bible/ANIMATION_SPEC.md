@@ -501,6 +501,9 @@ is made to hold the other's joint and is placed on it again in the game (`FSvDue
 the one it was made on. Blades are in the hand only while they are needed. Cloth sinks with the hips of whoever falls.
 **A new persona needs its four before it can be played** (`SvClips.h` does not compile without them), and `-SvDuel=<folder>` shows them all.
 
+**Everybody blinks** (`FSvFace`, ADR-0038): shut in 0.07 s and open again in 0.13, every 1.8 to 6 s, now and then twice. A brow
+is knit over a blow, and the lids of whoever falls come down to three quarters. Player and civilian by the same rule.
+
 **The eye** turns with the mouse in every drawn frame and never waits for a 60 Hz step. It sets off a moment
 after the body and comes to rest a moment after it (`FSvTrail`); at an even pace nothing is left of that.
 
