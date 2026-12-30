@@ -16,6 +16,8 @@ namespace SvDuel
 		/// Seconds into the scene in which it is out.
 		double From = 0.0;
 		double To = 0.0;
+		/// His own sword and no dagger.
+		bool bSword = false;
 	};
 
 	/// For as long as `Does` is a kill; anything else, and the hands and the blade are put away.

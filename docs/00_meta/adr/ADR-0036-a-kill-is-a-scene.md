@@ -1,7 +1,7 @@
 ---
 id: ADR-0036
 title: A kill is a scene of its own, and it happens in the street
-version: 1.0.0
+version: 1.1.0
 status: accepted
 owner: Lead Game Designer
 last_updated: 2026-12-30
@@ -44,6 +44,11 @@ and the street goes on.
 5. **The clips are made as pairs** (`slayings.py` with the figures' sources): a hand that holds somebody is placed on
    the joint it holds, and again in the game (`FSvDuel`), because the figures are not equally tall.
 6. **A child is never struck**: a blow passes it over.
+
+**Amended the same day (owner decision 30).** The new Pesatore fights two of his four with a sword (ADR-0037): from behind a tap of the flat
+blade on the shoulder, and through when the other looks round; at a run from the front a parry, a full lunge and a salute. One stands
+1.46 m and 1.96 m apart for them, the rest of the scenes 0.40 to 1.18 m, all within `TUN-KILL-RANGE`. The scene's length and the moment of the
+blade are the same as everybody's. The sword is gone from his hip while it is in his hand.
 
 **What was rejected:**
 

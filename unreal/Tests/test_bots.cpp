@@ -153,9 +153,11 @@ Tally played(int matches, Plays plays) {
 /// LAW 4. Whoever hides among others is found less often than whoever runs about, and is harder to
 /// make out than whoever walks alone, though the Compass glows for both.
 bool hiding_beats_running() {
-	const Tally hides = played(6, [](Simple& me, const Round& round, sv::Rng&) { return me.hides(round); });
+	// Six were too few: where one kill happens moves every step after it, and the same rules gave 25 to 36 and 13 to 30.
+	constexpr int kMatches = 12;
+	const Tally hides = played(kMatches, [](Simple& me, const Round& round, sv::Rng&) { return me.hides(round); });
 	const Tally alone = played(4, [](Simple& me, const Round& round, sv::Rng& rng) { return me.roams(round, rng, kTuning.movement.blend_walk); });
-	const Tally runs = played(6, [](Simple& me, const Round& round, sv::Rng& rng) { return me.roams(round, rng, kTuning.movement.run); });
+	const Tally runs = played(kMatches, [](Simple& me, const Round& round, sv::Rng& rng) { return me.roams(round, rng, kTuning.movement.run); });
 	const double hidden = hides.sure * 100.0 / std::max(hides.seen, 1);
 	const double open = alone.sure * 100.0 / std::max(alone.seen, 1);
 	std::printf("bots: hidden one dies %d times, running %d times; made out in %.0f of 100 moments, alone in %.0f\n", hides.deaths, runs.deaths, hidden, open);

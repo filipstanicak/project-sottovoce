@@ -22,7 +22,9 @@ SvDuel::FBlade SvDuel::BladeOf(int32 Scene)
 	switch (Scene)
 	{
 	case 8: return {0, 0.60, 1.95};      // The weigher's right hand is being shaken.
-	case 2: case 10: return {1, 0.72, 1.90};
+	case 9: return {1, 0.36, 2.40, true};      // He wears a sword, and two of his four are fought with it.
+	case 10: return {1, 0.36, 2.45, true};
+	case 2: return {1, 0.72, 1.90};
 	case 3: case 11: case 15: return {1, 0.70, 1.90};
 	case 13: return {1, 0.45, 2.15};     // The singer puts it back into her hair,
 	case 14: return {1, 0.30, 2.40};     // and once she shows it round.
@@ -61,5 +63,5 @@ void SvDuel::Play(USvFigure& Striker, const USvFigure* Struck, const sv::figure:
 	const double Seconds = Does.part * Takes;
 	Striker.SetHands(bKills && Struck != nullptr ? On(*Struck, Does.scene, Seconds) : sv::figure::Hands());
 	const FBlade Blade = BladeOf(Does.scene);
-	Striker.Show(Blade.Side, bKills && Seconds > Blade.From && Seconds < Blade.To && Does.part < 1.0);
+	Striker.Show(Blade.Side, bKills && Seconds > Blade.From && Seconds < Blade.To && Does.part < 1.0, Blade.bSword);
 }
