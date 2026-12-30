@@ -22,12 +22,15 @@ public:
 	void SetPace(double InPace) { Pace = InPace; }
 	void SetAct(sv::figure::Act InAct, double InPart) { Act = InAct; Part = InPart; }
 
+	/// Head down and shoulders round: see USvFigure::Bow.
+	void SetBowed(bool bIs) { bBowed = bIs; }
 	void SetHands(const sv::figure::Hands& InHands) { Hands = InHands; }
 
 	static constexpr int32 ClipCount = 26;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UAnimSequence>> Clips;
 	double Pace = 0.0;
+	bool bBowed = false;
 	double Part = 0.0;
 	sv::figure::Act Act = sv::figure::Act::None;
 	sv::figure::Hands Hands;

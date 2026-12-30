@@ -28,6 +28,9 @@ constexpr float kArrived = 0.6f;
 constexpr double kLosesThem = 1.2;
 constexpr int kLooksAgain = 30;
 
+/// Metres outside a circle that is no longer among them.
+constexpr float kStandsOutside = 0.35f;
+
 constexpr double kHasTheWord = 5.0;
 constexpr double kLies = 14.0;
 constexpr float kOutOfSight = 26.0f;
@@ -243,6 +246,28 @@ std::optional<Slot> Crowd::slot_of(const Guest& guest) const {
 	if (company.stands_until > 0) return std::nullopt;
 	const Vec3 way = {float(std::sin(company.lead.yaw)), 0.0f, float(std::cos(company.lead.yaw))};
 	return Slot{place_of(company, guest.index), way * float(company.lead.pace)};
+}
+
+std::optional<Slot> Crowd::slot_of(const Guest& guest, Vec3 from) const {
+	std::optional<Slot> slot = slot_of(guest);
+	if (guest.any() && !slot) {
+		// They have stopped and turned to each other. Whoever is left outside their circle steps up to it.
+		const Company& company = companies_[std::size_t(guest.company)];
+		const Vec3 middle = company.lead.at;
+		const Vec3 out = {from.x - middle.x, 0.0f, from.z - middle.z};
+		const float ring = float(tuning_.crowd.circle_radius);
+		if (out.length() > ring + kStandsOutside) {
+			// Into the nearest gap between two of them.
+			const double apart = kTau / double(company.members.size());
+			const double turn = company.lead.yaw + std::round((std::atan2(double(out.x), double(out.z)) - company.lead.yaw) / apart) * apart;
+			slot = Slot{middle + Vec3{float(std::sin(turn)), 0.0f, float(std::cos(turn))} * ring, {}};
+		}
+	}
+	if (!slot || streets_.straight(from, slot->at)) return slot;
+	const std::vector<Vec3> corners = streets_.way(from, slot->at);
+	if (corners.empty()) return slot;
+	const Vec3 way = {corners[0].x - from.x, 0.0f, corners[0].z - from.z};
+	return Slot{corners[0], way.normalized() * std::max(slot->velocity.length(), 0.5f)};
 }
 
 void Crowd::bury(int tick, const std::vector<Vec3>& eyes) {

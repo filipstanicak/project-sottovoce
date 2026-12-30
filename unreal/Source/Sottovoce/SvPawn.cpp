@@ -309,4 +309,8 @@ void ASvPawn::Lens(double Degrees)
 	Camera->SetFieldOfView(float(FMath::RadiansToDegrees(2.0 * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Degrees) * 0.5) * Wide))));
 }
 
-void ASvPawn::Grey(bool bIs) { Figure->Grey(bIs); }
+void ASvPawn::Hide(bool bIs, double DeltaSeconds)
+{
+	Figure->Hide(bIs, DeltaSeconds);
+	Figure->Bow(bIs);
+}

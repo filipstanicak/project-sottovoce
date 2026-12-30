@@ -28,6 +28,10 @@ namespace
 	constexpr double MostWinds = 0.26;       // and gives at the knees.
 	constexpr double WindsHalf = 0.07;
 	constexpr double GivesWinding = 14.0;    // Centimetres for each radian of that.
+	constexpr double BowsHalf = 0.16;        // Seconds. Whoever hides makes himself small: radians
+	constexpr double BowsHead = 0.33;        // of the head,
+	constexpr double BowsTrunk = 0.11;       // of the back,
+	constexpr double BowsArms = 0.17;        // and of the arms, which hang ahead of it and closer in.
 	constexpr double FreeHalf = 0.06;
 	constexpr double GivesPerSpeed = 1.1;    // Centimetres for each metre a second.
 	constexpr double MostGives = 6.0;
@@ -75,7 +79,7 @@ void FSvSway::FHung::Follow(const FVector& Goal, double Swings, double Damped, d
 	}
 }
 
-void FSvSway::Update(const FTransform& Now, const FTransform& Before, bool bInFree, double Dt)
+void FSvSway::Update(const FTransform& Now, const FTransform& Before, bool bInFree, bool bBows, double Dt)
 {
 	const FVector Way = Now.GetLocation() - Before.GetLocation();
 	if (Dt <= 0.0 || Way.Size() > Jumped)
@@ -89,6 +93,7 @@ void FSvSway::Update(const FTransform& Now, const FTransform& Before, bool bInFr
 	Trunk.Follow(Speed, TrunkSwings, TrunkDamped, Dt);
 	Arms.Follow(Speed, ArmsSwing, ArmsDamped, Dt);
 	SvSpring::Follow(Free, FreeSpeed, bInFree ? 1.0 : 0.0, FreeHalf, Dt);
+	SvSpring::Follow(Bowed, BowedSpeed, bBows && bInFree ? 1.0 : 0.0, BowsHalf, Dt);
 	SvSpring::Follow(Looks, LooksSpeed, FMath::Clamp(Turns * FaceLeads, -MostFace, MostFace), LooksHalf, Dt);
 	SvSpring::Follow(Winds, WindsSpeed, FMath::Min(FMath::Abs(Turns) * BendsTurning, MostWinds), WindsHalf, Dt);
 }
@@ -112,8 +117,8 @@ void FSvSway::Apply(FCompactPose& Pose) const
 	const FQuat Over = Tilt(Lean);
 	Root.SetRotation(Over * Root.GetRotation());
 	Root.SetLocation(Over.RotateVector(Root.GetLocation()));
-	TurnJoint(Pose, TEXT("Spine"), FQuat(FVector::ZAxisVector, Face * TrunkLeads) * Tilt(Wound));
-	TurnJoint(Pose, TEXT("Shoulder0"), Tilt(Hang));
-	TurnJoint(Pose, TEXT("Shoulder1"), Tilt(Hang));
-	TurnJoint(Pose, TEXT("Neck"), FQuat(FVector::ZAxisVector, Face * (1.0 - TrunkLeads)) * Tilt(-(Lean + Wound) * HeadLevel));
+	TurnJoint(Pose, TEXT("Spine"), FQuat(FVector::ZAxisVector, Face * TrunkLeads) * Tilt(Wound + FVector2D(0.0, Bowed * BowsTrunk)));
+	TurnJoint(Pose, TEXT("Shoulder0"), Tilt(Hang + FVector2D(BowsArms * 0.5, -BowsArms) * Bowed));
+	TurnJoint(Pose, TEXT("Shoulder1"), Tilt(Hang + FVector2D(-BowsArms * 0.5, -BowsArms) * Bowed));
+	TurnJoint(Pose, TEXT("Neck"), FQuat(FVector::ZAxisVector, Face * (1.0 - TrunkLeads)) * Tilt(-(Lean + Wound) * HeadLevel + FVector2D(0.0, Bowed * BowsHead)));
 }

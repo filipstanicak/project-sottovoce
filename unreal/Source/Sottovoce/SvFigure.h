@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
+#include "SvVeil.h"
 #include "sv/figure.h"
 #include "SvFigure.generated.h"
 
@@ -24,8 +25,12 @@ public:
 	void SetPace(double MetresPerSecond);
 	/// What it does with its hands and feet, and how far through it is.
 	void SetAct(sv::figure::Act Act, double Part);
-	/// Slightly greyed, for the player who is hidden among them and for nobody else.
-	void Grey(bool bIs);
+	/// Without colour, on the screen of the player who hides among them and on no other. Once a frame.
+	void Hide(bool bIs, double DeltaSeconds) { Veil.Update(bIs, DeltaSeconds, Parts); }
+	bool Hidden() const { return Veil.Is(); }
+	/// Head down and shoulders round. FOR THE PLAYER'S OWN FIGURE ON THEIR OWN SCREEN ONLY: on anybody
+	/// else's it would point out who among a company is no civilian (law 2, clone parity).
+	void Bow(bool bIs);
 	/// In the core's metres.
 	void SetHands(const sv::figure::Hands& Hands);
 	/// Where a joint of it was last drawn. For measuring.
@@ -45,5 +50,5 @@ private:
 	TArray<int32> Plain;
 	int32 Shown = 0;
 	double Lying = 0.0;
-	bool bGrey = false;
+	FSvVeil Veil;
 };

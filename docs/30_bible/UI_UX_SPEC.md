@@ -322,6 +322,9 @@ guard is blind to. **The blender's own group is greyed** on their screen alone (
 that grey is a body's, half way to `PersonaBody.GREY`, and keeps the persona readable. **In Unreal**
 `USvNets` lays the net as a decal under every company large enough to hide in, walking ones too: a
 player who goes at their pace stays hidden. `sv::Crowd::nets` keeps the promise at every point of it.
+**Being hidden is drawn there as in the reference** (GDD-03 §4.1.6): `FSvVeil` says of every figure how much of its
+colour is gone, a post process takes it (`M_Hidden`, by custom stencil), threads of light run up the body (`M_Threads`)
+and lie on the ground (`M_Woven`). It is light and dark as much as hue, so it is read without telling colours apart.
 
 ### 7.1 The four palettes
 

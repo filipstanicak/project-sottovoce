@@ -1,6 +1,7 @@
 // Of ASvMatch: how what the round says is drawn.
 #include "SvMatch.h"
 
+#include "Components/PostProcessComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -45,19 +46,25 @@ void ASvMatch::Draw(double Part, double DeltaSeconds)
 	FVector Eye;
 	FRotator Turn;
 	GetWorld()->GetFirstPlayerController()->GetPlayerViewPoint(Eye, Turn);
+	bool bAnyPale = false;
 	for (const sv::Figure* One : Everybody())
 	{
-		DrawOne(*One, Part, DeltaSeconds, Eye);
+		bAnyPale |= DrawOne(*One, Part, DeltaSeconds, Eye);
 	}
 	DrawClouds();
-	Nets->Show(Now->nets(), DeltaSeconds);
+	const std::vector<sv::Net> All = Now->nets();
+	Nets->Show(All, DeltaSeconds);
+	const bool bAmong = Now->player(sv::kYou).heat.blending;
 	if (ASvPawn* Pawn = GetWorld()->GetFirstPlayerController()->GetPawn<ASvPawn>())
 	{
-		Pawn->Grey(Now->player(sv::kYou).heat.blending);
+		Pawn->Hide(bAmong, DeltaSeconds);
+		Nets->Weave(All, Pawn->Feet(), bAmong, DeltaSeconds);
+		bAnyPale |= Pawn->Body().Hidden();
 	}
+	Pales->bEnabled = bAnyPale;
 }
 
-void ASvMatch::DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, const FVector& Eye)
+bool ASvMatch::DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, const FVector& Eye)
 {
 	FSeen& Is = Dress(One);
 	const FWas* From = Was.Find(One.id);
@@ -77,8 +84,9 @@ void ASvMatch::DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, 
 	Is.Figure->SetPace(bGoes ? Is.Heft.Pace() : 0.0);
 	const sv::figure::Acting Does = sv::figure::acting(One, Now->age() - 1 + Part, Rules);
 	Is.Figure->SetAct(Does.act, Does.part);
-	Is.Figure->Grey(Now->hides(One, sv::kYou));
+	Is.Figure->Hide(Now->hides(One, sv::kYou), DeltaSeconds);
 	Is.Figure->SeeFrom(FVector::Dist(Eye, Place) / 100.0);
+	return Is.Figure->Hidden();
 }
 
 /// A ball of smoke as wide as the rule has it, quickly there and slowly gone.

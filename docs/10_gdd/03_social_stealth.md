@@ -436,6 +436,17 @@ Each is read from what the server says the civilian *is*, never from where it is
 version guessed sitters by distance and greyed a passer-by (review of #252). It is the one per-instance difference a body carries, and §6.3 rule 6 holds: no
 other screen sees it.
 
+**In Unreal hiding looks as it does in the reference, measured in it on 2026-12-30.** Whoever hides loses their colour
+within a second, from the shoes up, and so do the people they are hidden among: almost black and white, not half way.
+Threads of warm light run up the bodies while it goes, and lie on the ground under the company for as long as it
+hides them. The hidden player bows their head. Walking out, the ground goes dark first and the colour comes back
+after it. **All of it is on that player's own screen**, the bow too: on anybody else's it would tell the one among
+the clones who is a player, against law 2. Our own net stays where the reference has its pattern.
+
+**Hands off, one stays with them round corners as well** (`sv::Crowd::slot_of` with where the guest is): behind a wall
+it leads to the next corner instead of into the wall, and when the company stops to talk, into a gap in their circle.
+Counted alike over 120 walks of 30 seconds, 22 guests had lost their company before and 2 do now.
+
 ### 4.2 The blend comparison table
 
 | Blend | Mobility | Vision | Availability | Breakable from outside? | Best for |

@@ -10,8 +10,9 @@
 class FSvSway
 {
 public:
-	/// Once a frame: where the figure stands now and stood before, and whether it goes by itself.
-	void Update(const FTransform& Now, const FTransform& Before, bool bInFree, double Dt);
+	/// Once a frame: where the figure stands now and stood before, and whether it goes by itself,
+	/// and whether it makes itself small.
+	void Update(const FTransform& Now, const FTransform& Before, bool bInFree, bool bBows, double Dt);
 	/// Bends the pose: the whole body over its feet, the trunk, the arms, and the head last, which
 	/// stays level.
 	void Apply(FCompactPose& Pose) const;
@@ -49,6 +50,9 @@ private:
 	/// Radians it bends ahead for turning quickly.
 	double Winds = 0.0;
 	double WindsSpeed = 0.0;
+	/// How far it is bowed, 0 to 1.
+	double Bowed = 0.0;
+	double BowedSpeed = 0.0;
 	double Free = 1.0;
 	double FreeSpeed = 0.0;
 };

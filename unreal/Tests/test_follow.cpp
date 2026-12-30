@@ -1,4 +1,5 @@
 // WALKED ALONG BY A COMPANY (US-0107), and what the Compass is drawn with.
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -28,6 +29,8 @@ struct Walker {
 	Round round;
 	sv::Pawn pawn;
 	sv::Command asked;
+	/// Off for whoever is put somewhere and walks on open ground.
+	bool walls = false;
 
 	explicit Walker(std::uint64_t seed) : round(streets(), sv::vetraio::kSolid,
 		{std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns)}, kTuning, seed, 0, 5, 48) {
@@ -51,7 +54,9 @@ struct Walker {
 			if (led && !sv::follow::hands_on(asked)) last = sv::follow::steer(asked, pawn.position, *led, i * kStep, kTuning);
 			pawn.yaw = sv::gait::turned(pawn, last, kStep, kTuning.movement);
 			sv::gait::step(pawn, last, kStep, kTuning);
+			const Vec3 before = pawn.position;
 			pawn.position = pawn.position + pawn.velocity * float(kStep);
+			if (walls) pawn.position = streets().step(before, pawn.position);
 		}
 		sv::Local you;
 		you.at = pawn.position;
@@ -61,6 +66,12 @@ struct Walker {
 		you.state = pawn.state;
 		you.hands_on = sv::follow::hands_on(last);
 		round.tick(you);
+	}
+	bool somebody_runs() const {
+		for (const sv::Figure& one : round.people()) {
+			if (one.pace > 2.4 && one.at.distance_to(pawn.position) < 12.0f) return true;
+		}
+		return false;
 	}
 	bool hidden() const { return round.player(sv::kYou).heat.blending; }
 	/// Goes into the net of a company that does, or does not, walk. False when there is none.
@@ -119,6 +130,53 @@ bool goes_where_they_go() {
 	return good & check(walks >= 3, "hardly anybody was walked along");
 }
 
+/// Between walls as well: where they go round a corner so does whoever is with them, and where they
+/// stop to talk they make room.
+bool goes_round_corners() {
+	int walks = 0;
+	int lost = 0;
+	for (std::uint64_t seed = 60; seed < 84; ++seed) {
+		Walker w(seed);
+		if (!joins(w, true, true)) return false;
+		w.walls = true;
+		++walks;
+		for (int i = 0; i < 900; ++i) {
+			w.tick();
+			// Struck down, or among people who run for their lives, nobody stays hidden.
+			if (w.round.player(sv::kYou).body.doing != sv::Doing::Moves || w.somebody_runs()) break;
+			if (w.hidden()) continue;
+			++lost;
+			break;
+		}
+	}
+	std::printf("follow: %d of %d lost on the way\n", lost, walks);
+	return check(lost * 12 <= walks, "a corner takes people from their company");
+}
+
+/// They stop to talk, and whoever came along steps up into their circle instead of standing behind them.
+bool stops_among_them() {
+	const float ring = float(kTuning.crowd.circle_radius);
+	int stops = 0;
+	bool good = true;
+	for (std::uint64_t seed = 60; seed < 72; ++seed) {
+		Walker w(seed);
+		if (!joins(w, true, true)) return false;
+		w.walls = true;
+		int stands = 0;
+		for (int i = 0; i < 1200 && stands < 90 && w.hidden() && !w.somebody_runs(); ++i) {
+			w.tick();
+			const auto led = w.round.led();
+			stands = !led || led->velocity.length() < 0.01f ? stands + 1 : 0;
+		}
+		if (stands < 90) continue;
+		++stops;
+		float near = 99.0f;
+		for (const sv::Net& net : w.round.nets()) near = std::min(near, net.at.distance_to(w.pawn.position));
+		good &= check(near < ring + 0.5f, "is left standing behind them");
+	}
+	return good & check(stops >= 4, "hardly any company stopped");
+}
+
 /// Standing with them it stands, and when they set off it sets off.
 bool sets_off_with_them() {
 	Walker w(32);
@@ -166,6 +224,8 @@ bool the_ring_opens() {
 
 bool walks_along() {
 	bool good = goes_where_they_go();
+	good &= goes_round_corners();
+	good &= stops_among_them();
 	good &= sets_off_with_them();
 	good &= walks_out_at_once();
 	good &= nobody_is_swept_along();

@@ -7,7 +7,6 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
-#include "Materials/MaterialInterface.h"
 #include "SvFigureAnim.h"
 
 namespace
@@ -73,7 +72,7 @@ void USvFigure::TakeOff()
 	Plain.Reset();
 	Shown = 0;
 	Lying = 0.0;
-	bGrey = false;
+	Veil.Forget();
 	if (Capsule != nullptr)
 	{
 		Capsule->DestroyComponent();
@@ -174,17 +173,11 @@ void USvFigure::SetAct(sv::figure::Act Act, double Part)
 	}
 }
 
-void USvFigure::Grey(bool bIs)
+void USvFigure::Bow(bool bIs)
 {
-	if (bIs == bGrey)
+	if (USvFigureAnim* Is = Anim())
 	{
-		return;
-	}
-	bGrey = bIs;
-	UMaterialInterface* Veil = bIs ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Fx/M_Grey.M_Grey")) : nullptr;
-	for (USkeletalMeshComponent* Part : Parts)
-	{
-		Part->SetOverlayMaterial(Veil);
+		Is->SetBowed(bIs);
 	}
 }
 

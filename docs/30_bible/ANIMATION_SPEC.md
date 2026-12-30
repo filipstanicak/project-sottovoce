@@ -487,6 +487,10 @@ them, for as long as it still turns, at most 0.4 s and 30 cm; the reference take
 15° and gives at the knees, and then the first stride lifts its foot clear of the ground, which it did not before.
 None of this is known to a rule: a pawn is where it was, at the same tick, and civilians do the same.
 
+**Whoever is hidden bows** (`FSvSway`, `Bowed`): the head by 19°, the trunk by 6°, the arms a little in, within half a
+second, in standing and in walking. It is drawn for one's own figure on one's own screen and for nobody else, because a
+clone never does it (law 2).
+
 **The eye** turns with the mouse in every drawn frame and never waits for a 60 Hz step. It sets off a moment
 after the body and comes to rest a moment after it (`FSvTrail`); at an even pace nothing is left of that.
 
