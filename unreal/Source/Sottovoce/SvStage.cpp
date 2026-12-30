@@ -56,7 +56,7 @@ void ASvStage::BeginPlay()
 		Figure->SetWorldLocationAndRotation(Middle + FVector((I - (sv::kFaces - 1) * 0.5) * Apart, 0.0, 0.0), SvSpace::FigureTurn(UE_DOUBLE_PI - 0.9));
 		Cast.Add(Figure);
 	}
-	Eye->SetWorldLocationAndRotation(Middle + FVector(0.0, -640.0, 150.0), FRotator(-6.0, 90.0, 0.0));
+	Eye->SetWorldLocationAndRotation(Middle + FVector(0.0, -780.0, 150.0), FRotator(-6.0, 90.0, 0.0));
 }
 
 void ASvStage::Tick(float DeltaSeconds)

@@ -156,6 +156,7 @@ Otherwise a log line is sufficient.
 | 2026-12-30 | ANIMATION_SPEC §12 | **In Unreal the lean, the stop and the turn about are the reference's, measured in it.** Owner: *"Bau Neigung, Abbremsen und Umdrehen wie im Original ein."* A run leans 26° and a sprint 30°, a stopped runner braces on one foot, a standing one turns over planted feet. Drawn only: no rule, no tunable and no tick changed. The reference was played and watched, and nothing was taken out of it. |
 | 2026-12-30 | GDD-03 §4.1.6 | **In Unreal hiding looks as in the reference.** Owner: *"1"*, to that proposal. Almost black and white instead of half way to grey, threads of light on bodies and ground, a bowed head. On the hidden player's own screen alone, the bow too, which would otherwise give a player away among clones. Found while filming it: a guest was led into walls and left outside the circle when a company stopped; both are mended. No tunable changed. |
 | 2026-12-30 | ADR-0036 | **Accepted: a kill is a scene of its own, and it happens in the street — owner decision 28.** Four for each persona and one for whoever lies there, 2.6 s, the blade after 1.1 s; everybody sees the same, only the two it is between see it from nearer. `TUN-KILL-SCENE-DURATION` and `TUN-KILL-SCENE-CONTACT` are new, Unreal only. |
+| 2026-12-30 | ADR-0037 | **Accepted: six personas, and each of them looks like somebody to be afraid of — owner decision 29.** The Cerusico, a plague surgeon, and the Giullare, a tumbler, with four kills each; the four armed, darker and harder to read in the face, their clones alike. Sixty civilians instead of 48. No tunable changed. Unreal only. |
 
 ---
 
@@ -199,6 +200,7 @@ Otherwise a log line is sufficient.
 | [ADR-0034](adr/ADR-0034-a-lock-is-a-choice.md) | A lock is the player's own choice, and confirms nothing — owner decision 26 | Accepted | — | 2026-12-29 |
 | [ADR-0035](adr/ADR-0035-a-stand-in-knows-what-a-player-knows.md) | A stand-in knows what a player knows — owner decision 27 | Accepted | — | 2026-12-29 |
 | [ADR-0036](adr/ADR-0036-a-kill-is-a-scene.md) | A kill is a scene of its own, and it happens in the street — owner decision 28 | Accepted | — | 2026-12-30 |
+| [ADR-0037](adr/ADR-0037-six-who-look-the-part.md) | Six personas, and each of them looks like somebody to be afraid of — owner decision 29 | Accepted | — | 2026-12-30 |
 
 **Three rows were missing from this table until 2026-08-26** — ADR-0012, ADR-0013 and ADR-0014
 existed as files and as §1 log lines while this index stopped at ADR-0011. Nothing was wrong

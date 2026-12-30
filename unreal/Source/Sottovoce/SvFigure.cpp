@@ -67,6 +67,12 @@ void USvFigure::Wear(const FString& InWho, bool bOfTheStreet)
 			Anim()->Wear(Clips);
 		}
 	}
+	// Of its own accord the engine left a figure's cloth a blur for good, wherever nobody else near by wore the
+	// same: a clone out of focus beside a player in focus. The sheets are shared, eleven figures' in all.
+	for (USkeletalMeshComponent* Part : Parts)
+	{
+		Part->SetTextureForceResidentFlag(true);
+	}
 }
 
 void USvFigure::TakeOff()

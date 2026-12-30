@@ -85,6 +85,10 @@ it happens.
 wide bell skirt and a tall coiled headdress — the widest-at-the-floor silhouette in the
 cast. See [`../30_bible/ART_BIBLE.md`](../30_bible/ART_BIBLE.md).
 
+### Cerusico
+The Plague Surgeon. A **persona** of the Unreal build (ADR-0037). Silhouette: a wide flat hat over a
+beaked mask, and a long coat. See [`../30_bible/ART_BIBLE.md`](../30_bible/ART_BIBLE.md).
+
 ### Cinderfall
 **ABIL-CINDERFALL.** The escape-and-ambush ability. A fired ash-pot dashed at the caster's
 feet: for as long as the cloud stands, everyone inside it but the caster is caught, coughing
@@ -219,6 +223,10 @@ distance by any player.
 
 ## H
 
+### Giullare
+The Tumbler. A **persona** of the Unreal build (ADR-0037). Silhouette: a hood with two horns, and a
+dagged skirt over thin legs. See [`../30_bible/ART_BIBLE.md`](../30_bible/ART_BIBLE.md).
+
 ### Hamiltonian cycle
 A cycle in a directed graph that visits every node exactly once and returns to its start.
 The **contract cycle** is maintained as one. This guarantees (a) nobody is assigned
@@ -328,7 +336,7 @@ single most important bonus in the game — it is the thesis, priced.
 
 ### Persona
 One of the four playable character templates. MVP: **Vetraio**, **Cantatrice**, **Lucerna**,
-**Pesatore**. Each persona has `TUN-CROWD-CLONES-PER-PERSONA-MIN`–`MAX` **clones** in the
+**Pesatore**; the Unreal build adds **Cerusico** and **Giullare** (ADR-0037). Each persona has `TUN-CROWD-CLONES-PER-PERSONA-MIN`–`MAX` **clones** in the
 crowd. A persona must be identifiable from its silhouette alone at 40 m.
 
 ### Pesatore

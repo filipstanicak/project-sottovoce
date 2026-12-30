@@ -33,7 +33,7 @@ You hold a contract on one other player. Somebody you do not know holds one on y
 **Speed is a resource that costs anonymity.** That one sentence decides every rule in this game.
 
 <p align="center">
-  <img src=".github/readme/match.jpg" alt="A match in the Unreal build: the lamp-tender crosses the square towards a crowd, the Compass ring round the legs, the contract's portrait at the top right." width="100%">
+  <img src=".github/readme/match.jpg" alt="A match in the Unreal build: the plague surgeon crosses the square towards a company, a tumbler passes by, the Compass ring round the legs, the contract's portrait at the top right." width="100%">
 </p>
 
 ## The game
@@ -58,14 +58,26 @@ There is no minimap, and no name hangs over anybody. The Compass narrows the sea
     <td><b>Climb what is there.</b> Sills, cornices, grilles, pipes and hanging cloths, and a leap from one window to the next. A bare wall stays a bare wall.</td>
   </tr>
   <tr>
-    <td><img src=".github/readme/kill.jpg" alt="A kill scene: the lamp-tender brings his pole down on somebody lying on the square."></td>
+    <td><img src=".github/readme/kill.jpg" alt="A kill scene: the tumbler throws up his arms over somebody lying on the square."></td>
     <td><img src=".github/readme/city.jpg" alt="The canal along the square, with boats, balustrades and people."></td>
   </tr>
   <tr>
     <td><b>Every kill is a scene.</b> Each persona has kills nobody else has. They happen in the street, as everybody around sees them; only the two concerned see them up close.</td>
-    <td><b>A quarter that lives.</b> An island in a lagoon with market, canal, arcades and furnaces, and 48 people with somewhere to go.</td>
+    <td><b>A quarter that lives.</b> An island in a lagoon with market, canal, arcades and furnaces, and 60 people with somewhere to go.</td>
   </tr>
 </table>
+
+### Six people with a trade and a contract
+
+<p align="center">
+  <img src=".github/readme/cast.jpg" alt="The six personas: glassblower with smoked lenses, lamplighter with a covered face, weigher with an eyepatch, singer in a half mask, plague surgeon with a beaked mask, tumbler with a grinning mask." width="100%">
+</p>
+
+| Vetraio | Lucerna | Pesatore | Cantatrice | Cerusico | Giullare |
+|---|---|---|---|---|---|
+| The glassblower. Smoked lenses and hot glass. | The lamplighter. No face, and a long reach. | The weigher of the market. One eye, and it counts. | The singer. Those are not hairpins. | The plague surgeon. Hold still, it helps. | The tumbler. He bows before, and after. |
+
+Everybody has four ways to kill that nobody else has. And eight people in the crowd look exactly like each of them, down to the last knife.
 
 ## What you can play today
 

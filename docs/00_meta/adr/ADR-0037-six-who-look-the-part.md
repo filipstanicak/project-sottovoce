@@ -1,0 +1,78 @@
+---
+id: ADR-0037
+title: Six personas, and each of them looks like somebody to be afraid of
+version: 1.0.0
+status: accepted
+owner: Lead Game Designer
+last_updated: 2026-12-30
+depends_on: [ADR-0013, ADR-0028, ADR-0036, DOC-SCOPE-FENCE, DOC-IP-GUARDRAILS, BIBLE-ART]
+supersedes: none
+---
+
+# ADR-0037 — Six personas, and each of them looks like somebody to be afraid of
+
+- **Status:** accepted and built, in the Unreal build only.
+- **Date:** 2026-12-30
+- **Deciders:** owner, decision 29: *"Ich würde gerne noch eine Art Arzt haben mit einer Pestmaske und sowas ähnliches
+  wie den Harlequin und vor allem seine Kill Animationen."* And of the four: *"sie sehen mir nicht gefährlich genug aus."*
+- **Amends:** SCOPE_FENCE §1 item 3, ASM-0003 and ART_BIBLE §1.1, for the Unreal build.
+
+## Context
+
+The four personas were people of a trade and nothing else: a leather apron, a street singer's silk. Nobody could
+see that every one of them has a contract in the pocket. In the reference all figures wear a trade or a rank as well,
+and all of them show at second glance what they are there for: covered faces, dark cloth, blades one can count.
+
+## Decision
+
+1. **Two more personas.** The **Cerusico**, a plague surgeon: a waxed black coat, a wide hat, a mask of bone with a
+   beak, phials and scalpels on a strap. The **Giullare**, a tumbler: lozenges of red, black and gold, a hood with two
+   horns and bells, a white mask that grins, knives for throwing. Each has four kills of their own (ADR-0036): the
+   surgeon is careful and silent, the tumbler plays to a gallery, before it and after it.
+2. **The four are armed and darker**, and keep their outline and their hue. The Vetraio looks through smoked lenses and
+   carries knives across the chest; the Lucerna has no face under the hood and a blade on the pole; the Pesatore wears
+   black steel and a patch over one eye; the Cantatrice a half mask, a stiletto and needles in her hair.
+3. **Their clones are dressed the same**, to the last knife. What looks dangerous says nothing about who is.
+4. **A match has sixty civilians instead of 48**: eight clones of each persona, as `TUN-CROWD-CLONES-PER-PERSONA-MIN`
+   asks, and twelve who are nobody's.
+5. **Unreal only.** They have no `PERSONA-` id yet, because ids are harvested into the Godot build, which knows four.
+
+**What was rejected:**
+
+- *Making the four into hired blades in armour.* The crowd would have to be an army for them to hide in it.
+- *A pale hood, a red sash, a beak on the hood.* IP_GUARDRAILS: that is somebody else's figure. The beak here belongs to
+  a physician's mask as they were worn from the seventeenth century on, and the horns to a fool's hood.
+- *The bells ringing.* It would give the tumbler away, or else every clone would have to ring. There is no sound yet.
+
+## Consequences
+
+### Positive
+- A figure in the menu is somebody one wants to be. Six players can be six different people.
+- Two outlines nobody else has: a disc over a beak, and two horns.
+
+### Negative — stated honestly
+- **A plague doctor is out of his time.** The mask is a hundred years younger than the district.
+- **Two hues come near what ART_BIBLE §3.2 keeps for something else**: his violet to the Second Face, the scarlet to the
+  red of danger. The first is a dull cape against a bright light; the second is on the screen's edge alone, never in the street.
+- Sixty bodies are a quarter more to draw than 48. **On one walk over the square no cost showed**: 7.5 ms a frame, against
+  8.4 to 9.2 before, 1920 × 1080 in the development build on the owner's machine. Other people stood in view, so this is no gain
+  either; the reference machine has not been measured.
+- **Every figure's sheets stay in graphics memory**, up to some 350 MB for eleven figures. Before that the engine left some of
+  them a blur for good: a clone out of focus beside a player in focus would have told the two apart (law 2).
+- With six personas among sixty, each is seen less often than with four among 48: 13 % of the people instead of 17 %.
+
+### Neutral
+- The Godot build keeps its four.
+
+## Compliance
+
+- `unreal/Tests/test_duel.cpp` holds every persona to four scenes of its own, `test_round.cpp` and `test_bots.cpp` play
+  their matches with sixty people.
+- `SvClips.h` does not compile unless every scene of `sv::duel` has a clip.
+- `-SvStage=<folder>` photographs all eleven figures through every clip, `-SvDuel=<folder>` all 25 kills.
+- `human.py` measures the new clips against what joints can do.
+
+## Revisit trigger
+
+The network build: they need ids on the wire then. And the first playtest with several humans: whether anybody
+takes a beak or a pair of horns for a player rather than for one of nine.

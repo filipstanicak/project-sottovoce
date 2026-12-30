@@ -35,7 +35,7 @@ const Streets& streets() {
 }
 
 Round match(std::uint64_t seed, int players = 5) {
-	return Round(streets(), sv::vetraio::kSolid, {std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns)}, kTuning, seed, 0, players, 48);
+	return Round(streets(), sv::vetraio::kSolid, {std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns)}, kTuning, seed, 0, players, 60);
 }
 
 /// Stands where it was put, and does nothing.

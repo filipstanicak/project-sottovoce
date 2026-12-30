@@ -9,7 +9,7 @@ import os
 
 import unreal
 
-WHO = ("vetraio", "cantatrice", "lucerna", "pesatore", "child", "fishwife", "mendicant", "porter", "watercarrier")
+WHO = ("vetraio", "cantatrice", "lucerna", "pesatore", "cerusico", "giullare", "child", "fishwife", "mendicant", "porter", "watercarrier")
 BALL = 0.70         # Of the foot's length, from the heel: where the first toe begins.
 SPREADS = 0.07      # Of its length to either side: the crease in the leather.
 HIGH = 0.10         # Of its length above the sole: the joint is in the foot and not under it.

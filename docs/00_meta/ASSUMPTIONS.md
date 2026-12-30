@@ -52,7 +52,7 @@ you disagree with one, the cost of changing it is stated in the row.
 |---|---|
 | **Status** | active |
 | **Decision** | Four playable personas chosen for **silhouette orthogonality**, not for fiction: Vetraio (low + broad), Cantatrice (floor-wide triangle), Lucerna (tall + thin, with a pole line above the head), Pesatore (rounded mid-height mass). |
-| **Why** | The brief requires four personas and requires that a persona be identifiable at 40 m. Silhouette identification at that distance is a *shape* problem, not a costume problem. Four shapes that differ on two axes (height and width) and one distinguishing appendage are the smallest set that is reliably discriminable under motion blur, poor contrast, and crowd occlusion. Fiction was chosen afterwards to justify the shapes. |
+| **Why** | The brief requires four personas and requires that a persona be identifiable at 40 m. Silhouette identification at that distance is a *shape* problem, not a costume problem. Four shapes that differ on two axes (height and width) and one distinguishing appendage are the smallest set that is reliably discriminable under motion blur, poor contrast, and crowd occlusion. Fiction was chosen afterwards to justify the shapes. *The Unreal build has six since 2026-12-30 (ADR-0037): the Cerusico, a disc over a beak, and the Giullare, two horns.* |
 | **Cost to reverse** | High after M3 (meshes, animations, clone pools, art bible). Low before. |
 | **Revisit by** | M3 |
 

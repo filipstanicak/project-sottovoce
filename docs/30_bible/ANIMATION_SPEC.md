@@ -103,6 +103,8 @@ Each persona has **one** distinctive idle gesture, and it exists on the clone ri
 | Cantatrice | Adjusts a sleeve, hums |
 | Lucerna | Trims a wick |
 | Pesatore | Checks a ledger |
+| Cerusico *(Unreal)* | Holds a phial to the light and shakes it |
+| Giullare *(Unreal)* | Juggles three balls that are not there, and bows |
 
 **This is the only place persona-specific animation is permitted inside the parity set**, and it
 is permitted precisely because the clones have it. It is also what makes crowd pockets read as a
@@ -497,7 +499,7 @@ clone never does it (law 2).
 what the one does is what happens to the other. Both are sampled by how much of the scene is over. A hand that holds
 is made to hold the other's joint and is placed on it again in the game (`FSvDuel`), because nobody is as tall as
 the one it was made on. Blades are in the hand only while they are needed. Cloth sinks with the hips of whoever falls.
-**A new persona needs its four before it can be played**, and `-SvDuel=<folder>` shows them all.
+**A new persona needs its four before it can be played** (`SvClips.h` does not compile without them), and `-SvDuel=<folder>` shows them all.
 
 **The eye** turns with the mouse in every drawn frame and never waits for a 60 Hz step. It sets off a moment
 after the body and comes to rest a moment after it (`FSvTrail`); at an even pace nothing is left of that.
@@ -536,10 +538,10 @@ and the water carrier's, one of the lamplighter's and the fishwife's. A figure i
 **Cloth lies down.** A skirt is stiff on its joints and stood open like a bowl round whoever lay on his back; the
 glassmaker's apron stood up like a tent over every one of his deaths. A figure with a coat, a skirt or an apron has a
 second shape, `Lies`, sunk onto its legs, which `USvFigure` blends in as the hips go down. The singer brought hers from
-the bench; `tools/unreal/lying_cloth.py` makes the other five's, at all three distances. In the moment of the fall itself,
+the bench; `tools/unreal/lying_cloth.py` makes the other six's, at all three distances. In the moment of the fall itself,
 with the legs in the air, a long coat still stands open.
 
-**Feet roll over the ball.** A foot was one piece from heel to toe and left the ground like a board. All nine figures
+**Feet roll over the ball.** A foot was one piece from heel to toe and left the ground like a board. All eleven figures
 have a bone for the toes now (`tools/unreal/toe_bones.py`, which reads where the ball is from the foot itself).
 `FSvToes` keeps them flat on the ground while the heel is up already: by how steep the foot stands, how close its tip is
 to the ground, and only while that tip hardly moves, or a low swing would bend it too. The ankle comes down by what the

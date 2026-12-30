@@ -18,7 +18,7 @@ enum class Doing { Moves, Kills, Stuns, Stunned, Dies, Away, Chokes };
 
 struct Figure {
 	int id = 0;
-	/// 0 to 3 are the personas, the rest the trades no player wears.
+	/// 0 to 5 are the personas, the rest the trades no player wears.
 	int face = 0;
 	bool player = false;
 	Vec3 at;
@@ -39,8 +39,8 @@ struct Figure {
 	bool talks = false;
 };
 
-inline constexpr int kPersonas = 4;
-inline constexpr int kFaces = 9;
+inline constexpr int kPersonas = 6;
+inline constexpr int kFaces = 11;
 inline constexpr int kFirstCivilian = 100;
 
 /// Somebody's own feet on a way through the streets.

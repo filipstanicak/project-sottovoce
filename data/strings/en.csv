@@ -71,6 +71,8 @@ persona.vetraio.name,Vetraio
 persona.lucerna.name,Lucerna
 persona.pesatore.name,Pesatore
 persona.cantatrice.name,Cantatrice
+persona.cerusico.name,Cerusico
+persona.giullare.name,Giullare
 caption.prey.warning,Someone is close
 caption.compass.pulse,A pulse
 caption.kill.nearby,A struggle nearby
@@ -185,10 +187,12 @@ menu.pad,Gamepad
 menu.tab.standings,Standings
 menu.tab.highlights,Highlights
 menu.tab.score,Your score
-persona.vetraio.about,Glassblower. Leather and embers.
-persona.lucerna.about,Lamplighter. A hood against the night.
-persona.pesatore.about,Weigher of the market. Broad and unhurried.
-persona.cantatrice.about,Singer. Silk that wants to be seen.
+persona.vetraio.about,Glassblower. Smoked lenses and hot glass.
+persona.lucerna.about,"Lamplighter. No face, and a long reach."
+persona.pesatore.about,"Weigher of the market. One eye, and it counts."
+persona.cantatrice.about,Singer. Those are not hairpins.
+persona.cerusico.about,"Plague surgeon. Hold still, it helps."
+persona.giullare.about,"Tumbler. He bows before, and after."
 ui.control.walk.name,Walk
 ui.control.walk.keys,W A S D
 ui.control.walk.pad,Left stick

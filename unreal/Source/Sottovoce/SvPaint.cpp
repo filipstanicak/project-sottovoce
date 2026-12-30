@@ -21,7 +21,8 @@ namespace
 
 FLinearColor SvColour::Persona(int32 Face)
 {
-	static const FLinearColor Hues[] = {FLinearColor(0.72f, 0.40f, 0.08f), FLinearColor(0.10f, 0.44f, 0.52f), FLinearColor(0.10f, 0.30f, 0.16f), FLinearColor(0.46f, 0.12f, 0.22f)};
+	static const FLinearColor Hues[] = {FLinearColor(0.72f, 0.40f, 0.08f), FLinearColor(0.10f, 0.44f, 0.52f), FLinearColor(0.10f, 0.30f, 0.16f), FLinearColor(0.46f, 0.12f, 0.22f),
+		FLinearColor(0.27f, 0.17f, 0.46f), FLinearColor(0.62f, 0.09f, 0.04f)};
 	return Face >= 0 && Face < UE_ARRAY_COUNT(Hues) ? Hues[Face] : Quiet;
 }
 

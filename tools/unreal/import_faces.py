@@ -1,4 +1,4 @@
-"""The four faces a contract is shown by, into the content repository's /Game/Ui.
+"""The six faces a contract is shown by, into the content repository's /Game/Ui.
 
 Taken by the game itself, a picture each, standing in the sun:
 
