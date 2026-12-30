@@ -59,8 +59,10 @@ hoods, masks and collars cut to their heads, three meshes by distance, and one s
   (ADR-0028); without the private one nobody can build these heads again except from an installed engine.
 - **They are Epic's presets**, ten faces that anybody with the engine may use as well. Whoever knows them will know them.
 - **Every figure is heavier near by**: 60 000 to 99 000 triangles within 14 m, up to 20 500 beyond that and up to 5 400 beyond 34 m,
-  each within ART_BIBLE §5. **No cost showed**: 7.7 ms a frame in the open and 8.6 ms hidden in a company, against 8.5 and 9.4 for the
-  build before it on the same walk, 1920 × 1080 on the owner's machine. Other people stood in view, so this is no gain either.
+  each within ART_BIBLE §5. **It costs about 0.3 ms a frame in the open and 0.5 ms hidden in a
+  company**: 9.0 against 8.7 ms, and 10.5 against 10.1. Old and new heads by turns in one folder with one program, five runs,
+  1920 × 1080 on the owner's machine. *Corrected on the day it was written: this said that no cost showed. The new heads had always
+  been measured first, and the first run after a rest is about 1 ms faster than any that follows. Leave the first run out, and take turns.*
 
 ### Neutral
 - The Godot build keeps its procedural figures.
