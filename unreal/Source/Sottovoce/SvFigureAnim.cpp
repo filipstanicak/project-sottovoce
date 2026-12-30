@@ -16,6 +16,7 @@
 #include "SvLimbs.h"
 #include "SvSpace.h"
 #include "SvSway.h"
+#include "SvToes.h"
 #include "sv/duel.h"
 
 namespace
@@ -175,6 +176,7 @@ namespace
 			Ease.Apply(Output.Pose, Dt);
 			Sway.Apply(Output.Pose);
 			Feet.Apply(Output.Pose);
+			Toes.Apply(Output.Pose, Ground, Stands, Now <= Sprint, Dt);
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
 				if (Firm[Side] > 0.001)
@@ -341,6 +343,7 @@ namespace
 		FSvEase Ease;
 		FSvFeet Feet;
 		FSvFingers Fingers;
+		FSvToes Toes;
 		FSvSway Sway;
 		FSvBrake Brake;
 		FSvPivot Pivot;

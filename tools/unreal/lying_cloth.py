@@ -62,7 +62,7 @@ def lay(mesh):
         held = {str(b): w for b, w in weights.get_vertex_weights(v).items()}
         if any(b.startswith(NOT_CLOTH) and w > 0.05 for b, w in held.items()):
             continue
-        shift = sunk(p, tall, legs) * (1.0 - min(2.0 * sum(w for b, w in held.items() if b.startswith("Foot")), 1.0))
+        shift = sunk(p, tall, legs) * (1.0 - min(2.0 * sum(w for b, w in held.items() if b.startswith(("Foot", "Ball"))), 1.0))
         if shift.length() > 0.05:
             edits.set_vertex_position(shape, v, p + shift, True)
             moved += 1
