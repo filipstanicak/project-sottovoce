@@ -72,7 +72,7 @@ void ASvMatch::Film(ASvPawn& Pawn, double Part, double DeltaSeconds)
 	const double Seconds = (Now->age() - 1 + Part - You.since) / Rules.net.server_tick;
 	const sv::Figure& Strikes = bDies ? Now->player(You.victim).body : You;
 	const FVector Ahead = SvSpace::FigureTurn(Strikes.turns_to).RotateVector(FVector::YAxisVector);
-	Pawn.Watch(Films.Update(*GetWorld(), bDies ? *Other : Pawn.Body(), bDies ? Pawn.Body() : *Other, Ahead, Seconds, Others, DeltaSeconds, sv::duel::kind_of(You.scene) == sv::duel::Kind::Above));
+	Pawn.Watch(Films.Update(*GetWorld(), bDies ? *Other : Pawn.Body(), bDies ? Pawn.Body() : *Other, Ahead, Seconds, Others, DeltaSeconds, sv::duel::kind_of(You.scene)));
 	for (const auto& [Id, One] : Seen)
 	{
 		const FVector Feet = One.Figure->GetComponentLocation();

@@ -13,8 +13,9 @@ ONLY = [n for n in os.environ.get("SV_ONLY", "").split(",") if n]  # These clips
 WHO = ("Vetraio", "Lucerna", "Pesatore", "Cantatrice", "Cerusico", "Giullare")
 KINDS = ("Front", "Back", "RunFront", "RunBack", "Down")
 KILLS = tuple("Slay" + k for k in KINDS) + tuple("Slain" + w + k for w in WHO for k in KINDS[:4]) + ("SlainAnyDown", "SlayAbove") + tuple("Slain%sAbove" % w for w in WHO)
+KILLS += ("SlayBench", "SlayBehind", "SlainAnyBehind") + tuple("Slain%sBench" % w for w in WHO)
 # WallRun before Run: a clip is known by how its name ends.
-CLIPS = KILLS + ("Idle", "Walk", "Stroll", "Kill", "Stun", "Fall", "Rise", "Die", "Stagger", "Cough", "SitDown", "StandUp",
+CLIPS = KILLS + ("Idle", "Walk", "Stroll", "Kill", "Stun", "Fall", "Rise", "Die", "Stagger", "Cough", "SitDown", "Sits", "StandUp",
          "Talk", "Work", "Sit", "WallRun", "Run", "Sprint", "Climb", "TopOut", "Vault", "Air", "Land", "Hang", "LeapUp", "Plunge", "Roll", "LeapLeft", "LeapRight", "BrakeL", "BrakeR")
 assets = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools()

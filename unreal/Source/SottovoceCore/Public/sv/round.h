@@ -40,6 +40,8 @@ struct Local {
 	bool hands_on = false;
 	bool kill = false;
 	bool stun = false;
+	/// Sits down on the nearest seat, or gets up.
+	bool sit = false;
 	Lock lock = Lock::None;
 	/// From where and which way the screen looks. Only an aimed lock asks for it.
 	Vec3 eye;
@@ -93,6 +95,8 @@ class SV_API Round {
 public:
 	Round(const Streets& streets, Solids solids, std::vector<Vec3> spawns, const Tuning& tuning, std::uint64_t seed,
 		int your_face, int players, int people);
+	/// Puts benches into the street, before the first tick.
+	void furnish(std::vector<Bench> benches) { crowd_.furnish(std::move(benches)); }
 	void tick(const Local& you);
 	/// Nobody holds the controls: the first player is played as the others are.
 	bool plays_itself = false;
@@ -111,9 +115,15 @@ public:
 	const PursuitBoard& pursuit() const { return pursuit_; }
 	const CompassLock& lock() const { return lock_; }
 	const std::vector<Cloud>& clouds() const { return clouds_; }
-	std::vector<Net> nets() const { return crowd_.nets(); }
-	/// Where the company one has joined would have one walk. Nothing once a hand is on the stick.
-	std::optional<Slot> led() const { return crowd_.slot_of(guest_, player(kYou).body.at); }
+	/// Wherever one can hide: under every company large enough, and under every bench.
+	std::vector<Net> nets() const;
+	/// Where one is walked: to the seat one has picked, or along with the company one has joined. Nothing
+	/// once a hand is on the stick.
+	std::optional<Slot> led() const;
+	const Benches& benches() const { return crowd_.benches(); }
+	/// The seat a press would take, or -1; and whether somebody sits on one, and is hidden by it.
+	int seat_for(int id) const;
+	bool seated(int id) const;
 	/// Is this one of the people somebody is hidden among right now?
 	bool hides(const Figure& civilian, int id) const;
 	/// 0 is ready, 1 just used.
@@ -148,6 +158,10 @@ private:
 	void heat_up(Player& p, double dt);
 	bool close_by(const Figure& civilian, const Player& p) const;
 	void hide(Player& p);
+	/// Whether the stick has been let go of since one asked for a seat. Until then it says nothing new.
+	bool let_go_ = false;
+	void press_sit(int who);
+	void sit(const Local& you);
 	void walk_along(const Local& you);
 	void hunt(Player& p);
 	void drain_chases();
@@ -163,6 +177,7 @@ private:
 	KillFacts facts_of(int killer, int victim) const;
 	void land(int killer, Blow& blow);
 	void step_to(Figure& striker, Figure& struck);
+	void off_the_bench(Figure& striker, Figure& struck);
 	/// Which of the scenes it is and where the two of them go for it. The ticks of air before it begins.
 	int set_the_scene(Player& killer, Figure& dies);
 	/// Nobody stands in anybody. The one with hands is given way to.

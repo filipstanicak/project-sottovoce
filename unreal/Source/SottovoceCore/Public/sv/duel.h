@@ -12,12 +12,15 @@
 
 namespace sv::duel {
 
-/// In this order they are numbered: four to a face, then `Down`, then one from above to each face.
-enum class Kind { Front, Back, RunFront, RunBack, Down, Above };
+/// In this order they are numbered: four to a face, then `Down`, then one from above to each face, one
+/// before a bench to each face, and `Behind` it, which all of them have alike (ADR-0040).
+enum class Kind { Front, Back, RunFront, RunBack, Down, Above, Bench, Behind };
 inline constexpr int kKinds = 4;
 inline constexpr int kDown = kPersonas * kKinds;
 inline constexpr int kAbove = kDown + 1;
-inline constexpr int kScenes = kAbove + kPersonas;
+inline constexpr int kBench = kAbove + kPersonas;
+inline constexpr int kBehind = kBench + kPersonas;
+inline constexpr int kScenes = kBehind + 1;
 /// Seconds into a scene from above when the feet are on the other's chest (tools/blender/skyfalls.py).
 inline constexpr double kLands = 0.75;
 
@@ -36,6 +39,8 @@ SV_API Kind kind_of(int number);
 SV_API int face_of(int number);
 /// Which it is, for `face` striking from where `striker` stands. `runs`: at a run, or out of the air.
 SV_API int choose(int face, const Figure& striker, const Figure& struck, bool runs, bool lies);
+/// Whether it is one of somebody who sits, and stays where they sit.
+SV_API bool on_a_bench(int number);
 /// Where both of them go for it, and which way they look: into `steps_to` and `turns_to`. Where a
 /// wall is in the way of a fall, both of them stand that much further from it. False where there is no room.
 SV_API bool place(int number, Figure& striker, Figure& struck, const Streets& streets);

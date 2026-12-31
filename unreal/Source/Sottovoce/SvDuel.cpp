@@ -33,6 +33,12 @@ SvDuel::FBlade SvDuel::BladeOf(int32 Scene)
 	case 28: return {1, 0.40, 1.74};
 	case 29: return {1, 0.50, 1.80};
 	case 30: return {1, 0.60, 1.62};
+	case 31: return {1, 0.60, 1.90};     // On a bench, in the same order.
+	case 33: return {1, 0.50, 2.45, true};
+	case 34: return {1, 0.56, 2.10};
+	case 35: return {1, 0.62, 2.00};
+	case 36: return {1, 0.80, 1.50};
+	case 37: return {1, 0.62, 1.95};
 	default: return Usual;
 	}
 }

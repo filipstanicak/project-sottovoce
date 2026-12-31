@@ -212,24 +212,28 @@ void SSvHudView::Centre(FSvPaint& P) const
 			P.Line({At - FVector2D(Side.X * 13.0, 0.0), At, At - FVector2D(0.0, Side.Y * 13.0)}, SvColour::Paper, 2.5);
 		}
 	}
+	const auto Key = [&P](double X, double Y, const TCHAR* Says, const TCHAR* With, const FLinearColor& Colour)
+	{
+		P.Slate(X, Y, 188.0, 40.0, SvColour::Ink, Colour, 8.0);
+		P.Text(X + 94.0, Y + 5.0, SvWords::Say(TEXT("ui.prompt.key"), {SvWords::Say(With), SvWords::Say(Says)}), 19.0, SvColour::Paper, ESvAlign::Middle);
+	};
+	if (View->bMaySit)
+	{
+		Key(866.0, 936.0, TEXT("ui.prompt.sit"), TEXT("ui.key.sit"), SvColour::Brass);
+	}
 	if (!View->bInReach && !View->bKills)
 	{
 		return;
 	}
 	P.Arc({960.0, 540.0}, {16.0, 16.0}, 0.0, UE_DOUBLE_TWO_PI, 2.0, SvColour::Paper);
-	const auto Key = [&P](double X, const TCHAR* Says, const TCHAR* With, const FLinearColor& Colour)
-	{
-		P.Slate(X, 984.0, 188.0, 40.0, SvColour::Ink, Colour, 8.0);
-		P.Text(X + 94.0, 989.0, SvWords::Say(TEXT("ui.prompt.key"), {SvWords::Say(With), SvWords::Say(Says)}), 19.0, SvColour::Paper, ESvAlign::Middle);
-	};
 	// From a roof one can only kill, and it stands in the middle then.
 	if (View->bKills)
 	{
-		Key(View->bInReach ? 762.0 : 866.0, TEXT("ui.prompt.kill"), TEXT("ui.key.kill"), SvColour::Alarm);
+		Key(View->bInReach ? 762.0 : 866.0, 984.0, TEXT("ui.prompt.kill"), TEXT("ui.key.kill"), SvColour::Alarm);
 	}
 	if (View->bInReach)
 	{
-		Key(970.0, TEXT("ui.prompt.stun"), TEXT("ui.key.stun"), SvColour::Safe);
+		Key(970.0, 984.0, TEXT("ui.prompt.stun"), TEXT("ui.key.stun"), SvColour::Safe);
 	}
 }
 

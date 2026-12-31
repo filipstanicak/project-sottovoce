@@ -91,6 +91,8 @@ void Round::tick(const Local& you) {
 	for (Player& p : players_) {
 		if (p.body.id != kYou || plays_itself) StandIn(*this, p).step(dt);
 	}
+	if (you.sit) press_sit(kYou);
+	sit(you);
 	for (Player& p : players_) heat_up(p, dt);
 	walk_along(you);
 	for (Player& p : players_) hunt(p);
@@ -114,7 +116,8 @@ void Round::keep_apart() {
 	for (const Figure& one : crowd_.people()) all.push_back(crowd_.find(one.id));
 	const auto give_way = [&](Figure& one, Vec3 by) {
 		const bool has_hands = one.id == kYou && !plays_itself;
-		if (!has_hands && one.doing == Doing::Moves && streets_.open(one.at + by)) one.at = one.at + by;
+		const bool sits = one.sitting != Sitting::None && one.sitting != Sitting::Goes;
+		if (!has_hands && !sits && one.doing == Doing::Moves && streets_.open(one.at + by)) one.at = one.at + by;
 	};
 	for (std::size_t i = 0; i < all.size(); ++i) {
 		for (std::size_t j = i + 1; j < all.size(); ++j) {
@@ -135,7 +138,8 @@ void Round::follow(const Local& you) {
 	p.look = you.look;
 	if (p.body.doing == Doing::Away) return;
 	p.body.at = you.at;
-	if (p.body.doing == Doing::Moves) p.body.yaw = you.yaw;
+	const bool turned = p.body.sitting != Sitting::None && p.body.sitting != Sitting::Goes;
+	if (p.body.doing == Doing::Moves && !turned) p.body.yaw = you.yaw;
 	p.body.pace = you.speed;
 	p.heat.speed = you.speed;
 	p.heat.gait = gait_of(you.state);
@@ -147,7 +151,12 @@ bool Round::close_by(const Figure& civilian, const Player& p) const {
 }
 
 bool Round::hides(const Figure& civilian, int id) const {
-	return !civilian.player && living(id) && player(id).heat.blending && close_by(civilian, player(id));
+	if (civilian.player || !living(id) || !player(id).heat.blending) return false;
+	if (!seated(id)) return close_by(civilian, player(id));
+	// On a bench it is those who share it.
+	const std::vector<Seat>& seats = crowd_.benches().seats();
+	return civilian.doing == Doing::Moves && civilian.sitting == Sitting::Sits
+		&& seats[std::size_t(civilian.seat)].bench == seats[std::size_t(player(id).body.seat)].bench;
 }
 
 void Round::hide(Player& p) {
@@ -156,7 +165,9 @@ void Round::hide(Player& p) {
 		around += close_by(one, p) ? 1 : 0;
 	}
 	const bool calm = p.body.pace <= tuning_.suspicion.break_on_speed && p.body.doing == Doing::Moves;
-	p.among = calm && around >= tuning_.suspicion.blend_pocket_min_npc ? p.among + 1 : 0;
+	// Nobody hides while getting up, or on the way to a seat, unless there are people enough.
+	const bool hidden = seated(p.body.id) || around >= tuning_.suspicion.blend_pocket_min_npc;
+	p.among = calm && hidden ? p.among + 1 : 0;
 	p.heat.blending = p.among > net_ticks(tuning_.suspicion.blend_entry_time, tuning_);
 	if (p.heat.blending) p.last_blended = clock_;
 }
@@ -176,7 +187,7 @@ void Round::heat_up(Player& p, double dt) {
 /// As in the reference, whoever walks into a company is taken along by it, until they walk out.
 void Round::walk_along(const Local& you) {
 	if (you.hands_on) walked_ = clock_;
-	const bool may = free(kYou) && player(kYou).heat.blending && !you.hands_on && !plays_itself;
+	const bool may = free(kYou) && player(kYou).body.sitting == Sitting::None && player(kYou).heat.blending && !you.hands_on && !plays_itself;
 	if (!may || !crowd_.keeps(guest_, age_)) guest_ = {};
 	if (may && !guest_.any() && clock_ - walked_ <= net_ticks(kWalkedIn, tuning_)) guest_ = crowd_.welcome(player(kYou).body.at, age_);
 }
@@ -281,6 +292,7 @@ void Round::come_back() {
 		const int point = spawn::choose(spawns_, killer_at, others, tuning_.contract, &rng_);
 		const int killer = p.body.victim;
 		p.comes_back = 0;
+		crowd_.benches().leave(p.body);
 		p.body.at = spawns_[std::size_t(std::max(point, 0))];
 		p.body.doing = Doing::Moves;
 		p.body.victim = kNobody;

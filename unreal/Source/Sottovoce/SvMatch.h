@@ -33,9 +33,10 @@ public:
 	void LookOut(sv::Local& You) const;
 	/// Whom letting go of the key would lock onto. Nobody unless one aims.
 	int32 AimsAt() const;
-	/// Whether the player who sits here sees a kill of their own, or their death.
-	/// As the key does it.
+	/// As the keys do it.
 	void Kill() { bKill = true; }
+	void Sit() { bSit = true; }
+	/// Whether the player who sits here sees a kill of their own, or their death.
 	bool Filming() const { return Films.Runs(); }
 	bool Aiming() const { return Aims > Rules.movement.run_resolve; }
 	const sv::Tuning& Tuning() const { return Rules; }
@@ -91,6 +92,7 @@ private:
 	FSvFilm Films;
 	double Owed = 0.0;
 	bool bKill = false;
+	bool bSit = false;
 	bool bStun = false;
 	bool bTrick[2] = {};
 	sv::Lock Lock = sv::Lock::None;

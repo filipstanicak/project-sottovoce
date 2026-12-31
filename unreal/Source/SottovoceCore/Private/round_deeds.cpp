@@ -42,7 +42,8 @@ bool Round::can_reach(int id, const Figure& one, bool leaping) const {
 bool Round::leaps_at(int id, const Figure& one) const {
 	const Player& p = player(id);
 	if (double(p.body.at.y) - one.at.y < tuning_.scoring.fromabove_height || p.body.at.distance_to(one.at) > tuning_.combat.kill_leap_range) return false;
-	if (p.body.face >= kPersonas || figure::lies(one, age_, tuning_)) return false;
+	// A leap needs somebody who stands: on a bench there is no way to fall.
+	if (p.body.face >= kPersonas || figure::lies(one, age_, tuning_) || one.sitting == Sitting::Sits) return false;
 	Figure striker = p.body;
 	Figure struck = one;
 	if (!duel::place(duel::kAbove + striker.face, striker, struck, streets_)) return false;
@@ -117,6 +118,7 @@ void Round::step_to(Figure& striker, Figure& struck) {
 	const Vec3 there = striker.at + way * ((far - kArmsLength) / far);
 	const bool level = std::abs(struck.at.y - striker.at.y) < 0.4f;
 	striker.steps_to = level && (far > kArmsLength || streets_.open(there)) ? there : striker.at;
+	if (struck.sitting != Sitting::None && struck.sitting != Sitting::Goes) off_the_bench(striker, struck);
 }
 
 int Round::set_the_scene(Player& p, Figure& dies) {
@@ -128,8 +130,10 @@ int Round::set_the_scene(Player& p, Figure& dies) {
 	}
 	const MovementTuning& m = tuning_.movement;
 	const bool runs = p.airborne || p.body.pace > (m.stroll + m.run) * 0.5;
-	const int scene = duel::choose(p.body.face, p.body, dies, runs, figure::lies(dies, age_, tuning_));
-	duel::place(scene, p.body, dies, streets_);
+	int scene = duel::choose(p.body.face, p.body, dies, runs, figure::lies(dies, age_, tuning_));
+	// Behind a bench against a wall there is nowhere to stand. Whoever got there anyway goes round it.
+	if (!duel::place(scene, p.body, dies, streets_) && scene == duel::kBehind) duel::place(scene = duel::kBench + p.body.face, p.body, dies, streets_);
+	if (!duel::on_a_bench(scene)) crowd_.benches().leave(dies);
 	p.body.scene = dies.scene = scene;
 	return 0;
 }
@@ -139,6 +143,7 @@ void Round::begin(int killer, int victim) {
 	Figure* const dies = victim < kFirstCivilian ? &at(victim).body : crowd_.find(victim);
 	const KillFacts facts = victim < kFirstCivilian ? facts_of(killer, victim) : KillFacts{};
 	if (tuning_.secondface.break_on_kill) take_off(p);
+	crowd_.benches().leave(p.body);
 	const int lead = set_the_scene(p, *dies);
 	const Blow blow{facts, victim, clock_ + lead + lands_after(tuning_)};
 	p.body.lead = dies->lead = lead;

@@ -10,8 +10,11 @@
 namespace
 {
 	constexpr double Lasts = 2.6;            // Seconds, as long as the scenes are.
-	constexpr double From = 104.0;           // Degrees off the way the striker looks: from the side,
-	constexpr double To = 52.0;              // and round until the face is there.
+	struct FRound { double From; double To; };
+	constexpr FRound Usual{104.0, 52.0};     // Degrees off the way the striker looks: from the side, and round until the face is there.
+	constexpr FRound Falls{40.0, 52.0};      // Nearly from where his face is coming to.
+	constexpr FRound AtABench{128.0, 104.0}; // From the street, or those beside him on the bench would sit in between:
+	constexpr FRound OverABench{52.0, 34.0}; // it is there on both sides of it.
 	constexpr double Far = 200.0;            // Centimetres, while they stand breast to breast,
 	constexpr double Farther = 0.42;         // and by so much of what there is between one's head and the other's feet.
 	constexpr double Nearest = 95.0;
@@ -39,8 +42,7 @@ namespace
 	constexpr double Waist = 55.0;           // Centimetres above the ground.
 	constexpr double LensHas = 130.0;
 	constexpr double CutsAt = 0.40;          // Seconds into a scene from above: from the one who falls to the one below.
-	constexpr double FellFrom = 40.0;        // Degrees: nearly from where his face is coming to,
-	constexpr double FellHigh = 42.0;        // centimetres above the ground, and with both feet off it a good way to go.
+	constexpr double FellHigh = 42.0;        // Centimetres above the ground, and with both feet off it a good way to go.
 	constexpr double FellFar = 250.0;
 	constexpr double FellLens = 60.0;
 	constexpr double LensUntil = 1.15;       // Seconds in at which it is as narrow as ever.
@@ -86,7 +88,7 @@ namespace
 FVector FSvFilm::Around(const FVector& Middle, const FVector& Ahead, int32 OnSide, double Seconds) const
 {
 	const double Part = FMath::SmoothStep(0.0, 1.0, FMath::Min(Seconds / Lasts, 1.0));
-	const double Off = FMath::Lerp(bFell ? FellFrom : From, To, Part) * OnSide;
+	const double Off = FMath::Lerp(Begins, Ends, Part) * OnSide;
 	const FVector Way = Ahead.RotateAngleAxis(Off, FVector::ZAxisVector);
 	return FVector(Middle.X + Way.X * Reach, Middle.Y + Way.Y * Reach, Floor + FMath::Lerp(bFell ? FellHigh : High, Low, Part));
 }
@@ -159,8 +161,9 @@ void FSvFilm::Choose(const UWorld& World, const FVector& Middle, const FVector& 
 	}
 }
 
-FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Seconds, const TArray<FVector>& Others, double Dt, bool bLeaps)
+FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Seconds, const TArray<FVector>& Others, double Dt, sv::duel::Kind Kind)
 {
+	const bool bLeaps = Kind == sv::duel::Kind::Above;
 	if (bLeaps && Seconds < CutsAt && Side == 0)
 	{
 		return Aloft(World, Striker, Struck, Ahead, Dt);
@@ -181,6 +184,9 @@ FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USv
 	if (!bBegun)
 	{
 		bFell = bLeaps;
+		const FRound& Is = bLeaps ? Falls : Kind == sv::duel::Kind::Bench ? AtABench : Kind == sv::duel::Kind::Behind ? OverABench : Usual;
+		Begins = Is.From;
+		Ends = Is.To;
 		Floor = (bLeaps ? Struck : Striker).GetComponentLocation().Z;
 		Choose(World, Middle, Ahead, Others);
 		Looks = Middle;

@@ -126,7 +126,8 @@ void ASvPawn::Step(const sv::Command& Asked)
 {
 	Before = Now;
 	sv::Command Command = Asked;
-	if (Led && !sv::follow::hands_on(Asked))
+	bHandsOn = sv::follow::hands_on(Asked);
+	if (Led && (bLedOn || !bHandsOn))
 	{
 		Command = sv::follow::steer(Asked, Now.position, *Led, LedFor, Tuning);
 	}

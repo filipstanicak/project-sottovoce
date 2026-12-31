@@ -51,6 +51,8 @@ bool walks_along();
 bool strikes_whom_it_picked();
 /// A kill is one scene for everybody who sees it: test_duel.cpp.
 bool a_kill_is_a_scene();
+/// Who sits where, and what a bench is worth: test_benches.cpp.
+bool sits_on_benches();
 /// They can be fooled, and patience beats them.
 bool stand_ins_play_fair();
 

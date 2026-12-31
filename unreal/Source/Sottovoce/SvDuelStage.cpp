@@ -10,7 +10,9 @@
 #include "SvMatch.h"
 #include "SvSpace.h"
 #include "UnrealClient.h"
+#include "sv/benches.h"
 #include "sv/duel.h"
+#include "sv/vetraio.gen.h"
 
 namespace
 {
@@ -25,6 +27,22 @@ namespace
 
 	bool Leaps(int32 Scene) { return sv::duel::kind_of(Scene) == sv::duel::Kind::Above; }
 	const FVector Middle = SvSpace::ToUnreal({26.0f, 0.0f, 68.0f});
+
+	/// Where the striker stands: in the open, or before or behind a bench that is there.
+	FVector StandsFor(int32 Scene, double& Yaw)
+	{
+		Yaw = 0.6;
+		if (!sv::duel::on_a_bench(Scene))
+		{
+			return Middle;
+		}
+		sv::Benches All;
+		All.furnish({std::begin(sv::vetraio::kBenches), std::end(sv::vetraio::kBenches)});
+		const sv::Seat& Is = All.seats()[4];
+		Yaw = Is.yaw - sv::duel::scene(Scene).looks;
+		const sv::Vec3 Way = {float(FMath::Sin(Yaw)), 0.0f, float(FMath::Cos(Yaw))};
+		return SvSpace::ToUnreal(Is.at - Way * sv::duel::scene(Scene).apart);
+	}
 
 	FString Folder()
 	{
@@ -63,12 +81,13 @@ void ASvDuelStage::Cast(int32 InScene)
 	const int32 Face = FMath::Max(sv::duel::face_of(InScene), 0);
 	// Somebody else every time, and never the child.
 	const int32 Other = (Face + 1 + InScene) % (sv::kFaces - 1);
-	for (const auto& [Figure, Wears, Yaw, Ahead] : {MakeTuple(Striker.Get(), Face, 0.6, 0.0), MakeTuple(Struck.Get(), Other, 0.6 + Is.looks, double(Is.apart))})
+	From = StandsFor(InScene, Looks);
+	for (const auto& [Figure, Wears, Yaw, Ahead] : {MakeTuple(Striker.Get(), Face, Looks, 0.0), MakeTuple(Struck.Get(), Other, Looks + Is.looks, double(Is.apart))})
 	{
 		Figure->TakeOff();
 		Figure->Wear(ASvMatch::Folder(Wears));
-		const FVector Way = SvSpace::FigureTurn(0.6).RotateVector(FVector::YAxisVector);
-		Figure->SetWorldLocationAndRotation(Middle + Way * Ahead * 100.0, SvSpace::FigureTurn(Yaw));
+		const FVector Way = SvSpace::FigureTurn(Looks).RotateVector(FVector::YAxisVector);
+		Figure->SetWorldLocationAndRotation(From + Way * Ahead * 100.0, SvSpace::FigureTurn(Yaw));
 	}
 	Film.End();
 	Warm = FMath::Max(Warm, 0.5);
@@ -108,26 +127,28 @@ void ASvDuelStage::Tick(float DeltaSeconds)
 	const bool bBegun = Warm < 0.0 && Seconds >= 0.0;
 	const sv::figure::Acting Does = bBegun ? sv::figure::Acting{sv::figure::Act::Kill, Part, 0.0, Scene}
 		: sv::figure::Acting{bLeaps ? sv::figure::Act::Air : sv::figure::Act::None, 0.5 * (1.0 + Seconds / FMath::Max(Whole - sv::duel::kLands, 0.01)), 0.0, Scene};
-	const FVector Way = SvSpace::FigureTurn(0.6).RotateVector(FVector::YAxisVector);
+	const FVector Way = SvSpace::FigureTurn(Looks).RotateVector(FVector::YAxisVector);
 	if (bLeaps)
 	{
 		const sv::Vec3 To = SvSpace::FromUnreal(Middle);
-		const sv::Vec3 From = SvSpace::FromUnreal(Middle - Way * Back * 100.0) + sv::Vec3{0.0f, Above, 0.0f};
-		Striker->SetWorldLocation(SvSpace::ToUnreal(sv::duel::flown(From, To, Seconds + Whole - sv::duel::kLands, Whole)));
+		const sv::Vec3 Jumps = SvSpace::FromUnreal(Middle - Way * Back * 100.0) + sv::Vec3{0.0f, Above, 0.0f};
+		Striker->SetWorldLocation(SvSpace::ToUnreal(sv::duel::flown(Jumps, To, Seconds + Whole - sv::duel::kLands, Whole)));
 	}
 	// First they stand there, as they do in the street.
-	Struck->SetAct(bBegun ? sv::figure::Acting{sv::figure::Act::Die, Part, 0.0, Scene} : sv::figure::Acting());
+	Struck->SetAct(bBegun ? sv::figure::Acting{sv::figure::Act::Die, Part, 0.0, Scene} : sv::figure::Acting{sv::duel::on_a_bench(Scene) ? sv::figure::Act::Sit : sv::figure::Act::None, 0.0});
 	Striker->SetAct(Does);
 	SvDuel::Play(*Striker, Struck, Does, Takes);
-	Near = Film.Update(*GetWorld(), *Striker, *Struck, Way, Seconds, {}, bStill ? 0.0 : Step, bLeaps);
+	Near = Film.Update(*GetWorld(), *Striker, *Struck, Way, Seconds, {}, bStill ? 0.0 : Step, sv::duel::kind_of(Scene));
 	if (!bStill && Warm < 0.0 && Moment < UE_ARRAY_COUNT(Moments) && Seconds >= (bLeaps ? InTheAir : Moments)[Moment])
 	{
 		Waits = 6;
 	}
 	// The same moment from the two places, and time stands still for it.
 	const bool bNear = Waits > 3 || Waits == 0;
-	const FVector Across = Middle + FVector(330.0, -330.0, 160.0) * (bLeaps ? 1.7 : 1.0);
-	Eye->SetWorldLocationAndRotation(bNear ? Near.Eye : Across, ((bNear ? Near.At : Middle + FVector(0.0, 0.0, bLeaps ? 210.0 : 75.0)) - (bNear ? Near.Eye : Across)).Rotation());
+	// Before a bench, or its back would hide the half of it.
+	const FVector Side = sv::duel::on_a_bench(Scene) ? FVector(-300.0, sv::duel::kind_of(Scene) == sv::duel::Kind::Behind ? 420.0 : 230.0, 160.0) : FVector(330.0, -330.0, 160.0);
+	const FVector Across = From + Side * (bLeaps ? 1.7 : 1.0);
+	Eye->SetWorldLocationAndRotation(bNear ? Near.Eye : Across, ((bNear ? Near.At : From + FVector(0.0, 0.0, bLeaps ? 210.0 : 75.0)) - (bNear ? Near.Eye : Across)).Rotation());
 	Eye->SetFieldOfView(bNear ? float(FMath::RadiansToDegrees(2.0 * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Near.Degrees * 0.5)) * 16.0 / 9.0))) : 50.0f);
 	if (Waits == 4 || Waits == 1)
 	{

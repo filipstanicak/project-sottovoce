@@ -33,6 +33,9 @@ private:
 	TObjectPtr<class UCameraComponent> Eye;
 	FSvFilm Film;
 	FSvShot Near;
+	/// Where the striker of this scene stands, and which way they look.
+	FVector From = FVector::ZeroVector;
+	double Looks = 0.0;
 	int32 Scene = 0;
 	int32 Moment = 0;
 	/// Frames until the next picture may be taken.

@@ -97,7 +97,7 @@ Vec3 StandIn::refuge() const {
 		most = value;
 		best = there;
 	};
-	for (const Net& net : round_.crowd_.nets()) weigh(net.at, 10.0);
+	for (const Net& net : round_.nets()) weigh(net.at, 10.0);
 	for (int i = 0; i < 14; ++i) weigh(round_.streets_.somewhere(round_.rng_), 0.0);
 	return best;
 }
@@ -115,6 +115,7 @@ bool StandIn::flee(const Figure* feared) {
 	const bool still = told() || (feared != nullptr && feared->pace > t.movement.stroll * 1.15 && metres < kRunnerIsSeen * 0.5);
 	if (seen && still && metres < 20.0) mind_.flees_until = now + ticks(kFlees);
 	if (now >= mind_.flees_until) return false;
+	if (gets_up()) return true;
 	mind_.hides_until = now + ticks(kLiesLow + 6.0 * patience());
 	const double pace = metres < 9.0 || mind_.is.nerve < 0.3 ? t.movement.sprint : t.movement.run;
 	if (now < mind_.plans && !mind_.feet.there()) {

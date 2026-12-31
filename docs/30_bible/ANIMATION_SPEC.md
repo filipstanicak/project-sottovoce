@@ -507,6 +507,12 @@ struck looks up at 0.3 s, throws up the arms and is on the ground at 1.09 s. `qu
 four seconds, without building a figure: run it before anything slower. **One's own figure is told its pose in every frame**
 (`ASvPawn::Seem`): until 2026-12-31 it was thirty times a second, and every blow of one's own stuttered.
 
+**On a bench there are seven more (`seated.py`, ADR-0040)**, six from before it and one from behind, and three clips for sitting itself: `SitDown` 1.0 s,
+`Sits` round and round, `StandUp` 0.8 s. Each figure sits in its own way (`sit_sheet.py` shows all eleven). The seat is 0.45 m up and as deep, and whoever sits
+has their feet 0.36 m before its edge: the rule puts them there, the clip knows of it. Skirts and coats follow the thighs well enough;
+**the singer's gown does not**, it stands up before her like an umbrella, so it has a third shape, `Sits` (`tools/unreal/seated_cloth.py`, run it again after
+her mesh is imported anew). The view of such a kill stays on the street's side, or those beside the struck one would sit in it.
+
 **Everybody blinks** (`FSvFace`, ADR-0038): shut in 0.07 s and open again in 0.13, every 1.8 to 6 s, now and then twice. A brow
 is knit over a blow, and the lids of whoever falls come down to three quarters. Player and civilian by the same rule.
 

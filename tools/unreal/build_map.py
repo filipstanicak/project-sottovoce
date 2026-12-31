@@ -8,11 +8,13 @@ moved for looks can never move a wall.
 import json
 import math
 import random
+import re
 
 import unreal
 
 LEVEL = "/Game/Maps/Vetraio"
 PLACE = unreal.Paths.project_content_dir() + "World/place.json"
+LAYOUT = unreal.Paths.project_dir() + "../scripts/core/vetraio_layout.gd"
 PARTS = ("ground", "water", "life", "market", "street", "buildings", "hangings", "horizon")
 TAG = "SvDressing"
 SUN = (-37.0, -36.0)  # Yaw and pitch, as the reference build has it.
@@ -122,13 +124,21 @@ def cast_of(who):
     return clips, near
 
 
+def on_a_bench(x, z):
+    """Those are the round's: whoever sits there gets up again, and can be struck (ADR-0040)."""
+    with open(LAYOUT, encoding="utf-8") as source:
+        table = re.search(r"(?ms)^const BENCHES: Array = \[(.+?)^\]", source.read()).group(1)
+    rows = [[float(n) for n in row] for row in re.findall(r'\["\w+", ([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+),', table)]
+    return any(left - 0.5 < x < left + wide + 0.5 and back - 0.5 < z < back + deep + 0.5 for left, back, wide, deep in rows)
+
+
 def people(folk):
     """STAND-INS, until the crowd itself is carried over (UNREAL_MIGRATION step 5): at work, in talk
     or seated, and nobody who walks, because a walk on the spot says something false."""
     dice, cast, made = random.Random(7), {}, 0
     for name, x, y, z, turn in folk:
         who, act = (name.lower().split("_") + [""])[:2]
-        if act not in CLIPS:
+        if act not in CLIPS or (act == "sit" and on_a_bench(x, z)):
             continue
         cast[who] = cast.get(who) or cast_of(who)
         clips, near = cast[who]

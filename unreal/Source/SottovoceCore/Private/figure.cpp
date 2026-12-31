@@ -25,6 +25,7 @@ constexpr double kFalls = 1.1;
 constexpr double kGetsUp = 1.5;
 constexpr double kTalks = 5.0;
 constexpr double kCoughs = 1.9;
+constexpr double kRests = 6.0;
 
 /// Of the clip of a jump: its highest.
 constexpr double kTopOfIt = 0.5;
@@ -117,6 +118,15 @@ Acting in_the_air(const Pawn& p, const Tuning& t) {
 	return {Act::Air, std::clamp(0.5 - 0.5 * rise, 0.0, 1.0)};
 }
 
+/// Down onto a bench, round and round on it, and up again. Before it, while it turns, it stands.
+Acting resting(const Figure& body, double now, const Tuning& t) {
+	const double since = std::max((now - body.sat) / t.net.server_tick, 0.0);
+	if (body.sitting == Sitting::Rises) return {Act::StandUp, std::min(since / Benches::kRises, 1.0), body.yaw};
+	if (body.sitting != Sitting::Sits) return {Act::None, 0.0, body.yaw};
+	if (since < Benches::kSits) return {Act::SitDown, since / Benches::kSits, body.yaw};
+	return {Act::Sit, turned((since - Benches::kSits) / kRests), body.yaw};
+}
+
 }  // namespace
 
 Acting acting(const Pawn& p, const Tuning& t) {
@@ -159,6 +169,7 @@ Acting acting(const Figure& body, double now, const Tuning& t) {
 		return {Act::Cough, turned(since / kCoughs + body.id * 0.37), body.yaw};
 	default: break;
 	}
+	if (body.sitting != Sitting::None && body.sitting != Sitting::Goes) return resting(body, now, t);
 	if (!body.talks) return {Act::None, 0.0, body.yaw};
 	// No two of them in step.
 	return {Act::Talk, turned(now / t.net.server_tick / kTalks + body.id * 0.37), body.yaw};

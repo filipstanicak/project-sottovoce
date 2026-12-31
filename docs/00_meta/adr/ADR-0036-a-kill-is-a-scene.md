@@ -32,7 +32,7 @@ and the street goes on.
 
 1. **Every persona has four of its own**: calm from the front, calm from behind, at a run from the front, at a run
    from behind. One more is shared by all, for somebody who lies on the ground. Seventeen, in `sv::duel`, and
-   twenty-five since ADR-0037 brought two more personas. Six more come from above: ADR-0039.
+   twenty-five since ADR-0037 brought two more personas. Six more come from above: ADR-0039. Seven more happen on a bench: ADR-0040.
 2. **It happens in the world.** The two are brought to the distance and the way of looking the scene was made for, their
    clips run in step, and everybody in the street sees exactly that. They give way to a wall by up to 2 m, and meet
    on the lower ground of the two.

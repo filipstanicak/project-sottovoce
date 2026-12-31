@@ -35,7 +35,9 @@ const sv::Streets& streets() {
 }
 
 Round match(std::uint64_t seed) {
-	return Round(streets(), sv::vetraio::kSolid, {std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns)}, kTuning, seed, 0, 6, 60);
+	Round round(streets(), sv::vetraio::kSolid, {std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns)}, kTuning, seed, 0, 6, 60);
+	round.furnish({std::begin(sv::vetraio::kBenches), std::end(sv::vetraio::kBenches)});
+	return round;
 }
 
 /// A player with one idea, on legs that are as fast as anybody's.
@@ -203,6 +205,12 @@ bool a_runner_startles_them() {
 	return check(runs > walks * 2.0 && runs > 25.0, "nobody minds a stranger who runs at them");
 }
 
+/// Whoever sits, or has just got up, stands where the streets have no room to walk.
+bool beside_a_bench(const Round& round, Vec3 at) {
+	const std::vector<sv::Seat>& seats = round.benches().seats();
+	return std::any_of(seats.begin(), seats.end(), [&](const sv::Seat& one) { return one.at.distance_to(at) < 1.3f; });
+}
+
 /// They stay in the streets, as do the people, and nobody is anybody's twin.
 bool they_keep_to_the_streets() {
 	bool good = true;
@@ -216,10 +224,10 @@ bool they_keep_to_the_streets() {
 		round.plays_itself = true;
 		for (int i = 0; i < 6000; ++i) {
 			round.tick({});
-			for (const sv::Figure& one : round.people()) street &= streets().open(one.at) || one.at.y > 0.5f;
+			for (const sv::Figure& one : round.people()) street &= streets().open(one.at) || one.at.y > 0.5f || beside_a_bench(round, one.at);
 			for (const sv::Player& p : round.players()) {
 				if (p.body.doing != Doing::Moves || round.now() == 0) continue;
-				good &= streets().open(p.body.at) || p.body.at.y > 0.5f;
+				good &= streets().open(p.body.at) || p.body.at.y > 0.5f || beside_a_bench(round, p.body.at);
 				++walked;
 				hidden += p.heat.blending ? 1 : 0;
 				if (round.now() < p.mind.flees_until || round.now() >= p.mind.hides_until) continue;

@@ -22,6 +22,9 @@ constexpr double kLosesThem = 1.2;
 constexpr float kTheSame = 3.5f;
 constexpr double kLooksAgain = 1.0;
 constexpr double kLastMinutes = 0.5;
+/// How often a free seat within so many metres tempts somebody, of every time they think.
+constexpr double kWouldSit = 0.03;
+constexpr float kNearABench = 14.0f;
 
 }  // namespace
 
@@ -47,6 +50,7 @@ bool StandIn::in_view(const Figure& one) const {
 bool StandIn::go(Vec3 to, double pace, const Shun* shun) {
 	mind_.wants = pace;
 	mind_.guest = {};
+	mind_.seat = -1;
 	std::vector<Vec3> way = round_.streets_.way(me_.body.at, to, shun);
 	const bool any = !way.empty();
 	mind_.feet.go(std::move(way));
@@ -59,7 +63,8 @@ void StandIn::step(double dt) {
 		if ((round_.clock_ + body.id) % ticks(kThinks) == 0) think();
 		const Vec3 before = body.at;
 		if (body.doing == Doing::Moves) walk(dt);
-		body.at = round_.streets_.step(before, body.at);
+		// A bench stands where the streets have no room to walk.
+		if (body.sitting == Sitting::None) body.at = round_.streets_.step(before, body.at);
 	} else {
 		mind_.guest = {};
 	}
@@ -71,6 +76,10 @@ void StandIn::step(double dt) {
 
 void StandIn::walk(double dt) {
 	const MovementTuning& m = round_.tuning_.movement;
+	if (me_.body.sitting == Sitting::Goes) {
+		return carry(me_.body, round_.crowd_.benches().seats()[std::size_t(me_.body.seat)].at, round_.tuning_.crowd.npc_speed_stroll, dt, m);
+	}
+	if (me_.body.sitting != Sitting::None) return;
 	if (!round_.crowd_.keeps(mind_.guest, round_.age_)) mind_.guest = {};
 	if (!mind_.guest.any()) return mind_.feet.step(me_.body, mind_.wants, dt, m);
 	const std::optional<Slot> slot = round_.crowd_.slot_of(mind_.guest);
@@ -137,6 +146,8 @@ bool StandIn::seeks_company(float most) {
 /// Nobody to hunt and nobody to fear: from company to company, as the street does.
 void StandIn::stroll() {
 	const int now = round_.clock_;
+	if (rests()) return;
+	if (!round_.crowd_.benches().seats().empty() && chance(kWouldSit) && makes_for_a_bench(kNearABench)) return;
 	if (mind_.guest.any() && now < mind_.leaves) return;
 	if (!mind_.guest.any() && now >= mind_.leaves && me_.heat.blending && walks_along(nullptr)) {
 		mind_.joins = false;

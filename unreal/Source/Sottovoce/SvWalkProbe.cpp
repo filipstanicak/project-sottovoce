@@ -60,6 +60,12 @@ void ASvWalkProbe::Read()
 			Strikes.Add(Asked.Num(), FCString::Atoi(*Words[1]));
 			Asked.Append({0.0, 0.0, 0.0, 0.0, 0.0});
 		}
+		if (Count == 2 && Words[0] == TEXT("bench"))
+		{
+			// `sit` presses the key; `before` and `behind` stand there of somebody who sits, and strike.
+			Pressed.Add(Asked.Num(), Words[1]);
+			Asked.Append({0.0, 0.0, 0.0, 0.0, 0.0});
+		}
 		if (Count == 2 && Words[0] == TEXT("perch"))
 		{
 			Leaps.Add(Asked.Num(), FCString::Atoi(*Words[1]));
@@ -216,9 +222,40 @@ sv::Command ASvWalkProbe::Ask(ASvPawn& Pawn)
 		Next += Numbers;
 		return Perch(Pawn, *Hud->Match(), *Presses != 0);
 	}
+	if (const FString* What = Pressed.Find(Next); What != nullptr && Round != nullptr)
+	{
+		Next += Numbers;
+		return AtABench(Pawn, *Hud->Match(), *What);
+	}
 	const double* N = &Asked[Next];
 	Next += Numbers;
 	return {N[0], N[1], N[2], N[3], int(N[4])};
+}
+
+sv::Command ASvWalkProbe::AtABench(ASvPawn& Pawn, ASvMatch& Match, const FString& What) const
+{
+	const sv::Round& Round = *Match.Round();
+	if (What == TEXT("sit"))
+	{
+		Match.Sit();
+		return {0.0, 0.0, Pawn.State().yaw + UE_DOUBLE_PI, 0.0, 0};
+	}
+	if (Round.player(sv::kYou).body.doing != sv::Doing::Moves)
+	{
+		return {};
+	}
+	for (const sv::Figure& One : Round.people())
+	{
+		if (One.sitting == sv::Sitting::Sits && One.doing == sv::Doing::Moves && One.face != sv::kFaces - 1)
+		{
+			const bool bBehind = What == TEXT("behind");
+			const sv::Vec3 Looks = {float(FMath::Sin(One.yaw)), 0.0f, float(FMath::Cos(One.yaw))};
+			Pawn.StandAt(One.at + Looks * (bBehind ? -1.3f : 1.1f));
+			Match.Kill();
+			return {0.0, 0.0, bBehind ? One.yaw : One.yaw + UE_DOUBLE_PI, 0.0, 0};
+		}
+	}
+	return {};
 }
 
 sv::Command ASvWalkProbe::Perch(ASvPawn& Pawn, ASvMatch& Match, bool bPress) const

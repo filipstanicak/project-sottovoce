@@ -19,10 +19,15 @@ constexpr Scene kAll[kScenes] = {
 	{0.80f, kFacing, 0.5f}, {0.56f, 0.0, 1.4f}, {0.42f, kFacing, 1.4f}, {0.46f, 0.0, 1.7f},   // giullare
 	{0.62f, kTau * 0.25, 0.0f},                                                               // whoever lies there
 	{0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.5f},                   // from above, in the same order
-	{0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.4f}};
+	{0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.4f},
+	{0.56f, kFacing, 0.0f}, {0.98f, kFacing, 0.0f}, {1.02f, kFacing, 0.0f},                   // before a bench, in the same order
+	{0.46f, kFacing, 0.0f}, {0.50f, kFacing, 0.0f}, {0.86f, kFacing, 0.0f},
+	{1.30f, 0.0, 0.0f}};                                                                      // and from behind it
 /// Metres by which both give way to a wall at a time, and at the most.
 constexpr float kGives = 0.25f;
 constexpr float kGivesMost = 2.0f;
+/// Metres behind the feet of somebody who sits: from there on one is behind the bench, and not beside it.
+constexpr float kEdgeOfIt = 0.86f;
 
 /// Seconds between two looks along a flight.
 constexpr double kLook = 0.04;
@@ -33,12 +38,24 @@ Vec3 ahead(double yaw) { return {float(std::sin(yaw)), 0.0f, float(std::cos(yaw)
 
 const Scene& scene(int number) { return kAll[std::clamp(number, 0, kScenes - 1)]; }
 
-Kind kind_of(int number) { return number >= kAbove ? Kind::Above : number == kDown ? Kind::Down : Kind(number % kKinds); }
+Kind kind_of(int number) {
+	if (number >= kBehind) return Kind::Behind;
+	return number >= kBench ? Kind::Bench : number >= kAbove ? Kind::Above : number == kDown ? Kind::Down : Kind(number % kKinds);
+}
 
-int face_of(int number) { return number >= kAbove ? number - kAbove : number == kDown ? -1 : number / kKinds; }
+int face_of(int number) {
+	if (number == kDown || number >= kBehind) return -1;
+	return number >= kBench ? number - kBench : number >= kAbove ? number - kAbove : number / kKinds;
+}
+
+bool on_a_bench(int number) { return number >= kBench; }
 
 int choose(int face, const Figure& striker, const Figure& struck, bool runs, bool lies) {
 	if (lies || face < 0 || face >= kPersonas) return kDown;
+	if (struck.sitting == Sitting::Sits) {
+		const Vec3 from = striker.at - struck.at;
+		return from.dot(ahead(struck.yaw)) < -kEdgeOfIt ? kBehind : kBench + face;
+	}
 	const Vec3 way = struck.at - striker.at;
 	const Vec3 looks = ahead(struck.yaw);
 	const bool from_behind = double(way.x) * looks.x + double(way.z) * looks.z > 0.0;
@@ -48,6 +65,12 @@ int choose(int face, const Figure& striker, const Figure& struck, bool runs, boo
 bool place(int number, Figure& striker, Figure& struck, const Streets& streets) {
 	const Scene& is = scene(number);
 	struck.steps_to = struck.at;
+	if (on_a_bench(number)) {
+		struck.turns_to = struck.yaw;
+		striker.turns_to = std::remainder(struck.yaw - is.looks, kTau);
+		striker.steps_to = struck.at - ahead(striker.turns_to) * is.apart;
+		return streets.open(striker.steps_to);
+	}
 	if (kind_of(number) == Kind::Down) {
 		// Whoever lies there stays as they lie, and is gone round.
 		struck.turns_to = struck.yaw;

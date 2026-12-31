@@ -360,6 +360,8 @@ All four crush suspicion to 0 over `TUN-BLEND-CRUSH-TIME` 1.2 s, cost
 | **Counterplay** | Static props are fixed level geometry: a hunter learns all of them. And a lone figure sitting on a bench with no NPCs nearby still accrues `TUN-SUSPICION-GAIN-OPEN`… **no** — the blend crush overrides accumulation entirely (see the formula in §3.3). Instead the counterplay is positional: a bench in an empty street is *visually* conspicuous even while mechanically anonymous, because a hunter scanning an empty street has only one thing to look at. |
 | **Why it exists** | Blending must be available where the crowd is not, or the map's quiet corners become unusable and the playable area shrinks. |
 
+*In the Unreal build this is built for benches since 2026-12-31 (ADR-0040): `E` or down on the pad's cross sits one down on the nearest free seat, the street sits there too, and stall counters are still to come.*
+
 #### 4.1.4 Concealment prop (hay cart, well, wardrobe)
 
 | Field | Specification |
@@ -1251,7 +1253,7 @@ hunter. Both are deliberately poor.
 
 ## 10. The stun system — `SYS-STUN`
 
-*In the Unreal build a kill is a scene of 2.6 s with the blade arriving after 1.1 s, and a child is never struck (ADR-0036). From 3 m up one strikes by leaping, up to `TUN-KILL-LEAP-RANGE` 8 m away (ADR-0039). Where this section says 1.4 s and 0.9 s it means the Godot build.*
+*In the Unreal build a kill is a scene of 2.6 s with the blade arriving after 1.1 s, and a child is never struck (ADR-0036). From 3 m up one strikes by leaping, up to `TUN-KILL-LEAP-RANGE` 8 m away (ADR-0039); on a bench one is struck where one sits, from before it or from behind (ADR-0040). Where this section says 1.4 s and 0.9 s it means the Godot build.*
 
 ### 10.1 Specification
 

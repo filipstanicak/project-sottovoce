@@ -25,7 +25,7 @@ inline constexpr double kPlungeRound = 6.0;
 inline constexpr double kPullShare = 0.60;
 
 enum class Act { None, Climb, TopOut, Vault, Air, Land, Hang, LeapUp, LeapLeft, LeapRight, WallRun, Plunge,
-	Kill, Stun, Die, Fall, Rise, Talk, Cough };
+	Kill, Stun, Die, Fall, Rise, Talk, Cough, SitDown, Sit, StandUp };
 
 struct Acting {
 	Act act = Act::None;

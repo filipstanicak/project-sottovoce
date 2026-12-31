@@ -92,6 +92,8 @@ struct FSvView
 	/// A blow would arrive, from a roof too; and whether it would without leaping, as a stun has to.
 	bool bKills = false;
 	bool bInReach = false;
+	/// Before a seat nobody has.
+	bool bMaySit = false;
 	/// Of the two tricks: 0 is ready, 1 just used, and the seconds left.
 	double Cooling[2] = {};
 	int32 ReadyIn[2] = {};
