@@ -31,6 +31,9 @@ struct Figure {
 	int victim = 0;
 	/// Which scene that is, for both of them the same (sv/duel.h).
 	int scene = 0;
+	/// Ticks before `since` that it began with a leap from above, and where from (ADR-0039).
+	int lead = 0;
+	Vec3 leaves;
 	/// Where a blow is struck from: one step up to the other.
 	Vec3 steps_to;
 	/// Whom the two of them look at: a hand on the shoulder turns the other one round.

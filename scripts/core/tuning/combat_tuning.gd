@@ -63,6 +63,13 @@ extends Resource
 ## TUN-KILL-SCENE-CONTACT
 @export_range(0.6, 1.4, 0.1) var kill_scene_contact: float = 1.1
 
+## The Unreal build only (ADR-0039). How far off, through the air, somebody may stand who is
+## leapt at from above. It counts from TUN-SCORE-FROMABOVE-HEIGHT on: whoever is that far below
+## can be leapt at, and every such leap earns that bonus. Nearer the ground TUN-KILL-RANGE holds.
+## Seen in the reference: about 8 m.
+## TUN-KILL-LEAP-RANGE
+@export_range(5.0, 10.0, 0.1) var kill_leap_range: float = 8.0
+
 ## Slightly longer than TUN-KILL-RANGE. Deliberate: the prey's reach must exceed the hunter's, so
 ## a hunter who closes to kill range has already entered stun range. Recklessness is punished by
 ## geometry before it is punished by scoring.

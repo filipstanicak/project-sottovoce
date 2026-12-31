@@ -31,20 +31,32 @@ RewoundWorld Round::world() const {
 	return seen;
 }
 
-bool Round::can_reach(int id, const Figure& one) const {
+bool Round::can_reach(int id, const Figure& one, bool leaping) const {
 	const Player& p = player(id);
 	const double eye = id == kYou ? p.look : p.body.yaw;
 	if (one.id == id || one.doing == Doing::Dies || one.doing == Doing::Away || one.face == kChild) return false;
-	return kill::in_reach(p.body.at, one.at, tuning_.combat) && kill::within_cone(p.body.at, eye, one.at, tuning_.combat) && sees(p.body.at, one.at);
+	if (!kill::within_cone(p.body.at, eye, one.at, tuning_.combat)) return false;
+	return (kill::in_reach(p.body.at, one.at, tuning_.combat) || (leaping && leaps_at(id, one))) && sees(p.body.at, one.at);
 }
 
-int Round::in_reach_of(int id) const {
+bool Round::leaps_at(int id, const Figure& one) const {
+	const Player& p = player(id);
+	if (double(p.body.at.y) - one.at.y < tuning_.scoring.fromabove_height || p.body.at.distance_to(one.at) > tuning_.combat.kill_leap_range) return false;
+	if (p.body.face >= kPersonas || figure::lies(one, age_, tuning_)) return false;
+	Figure striker = p.body;
+	Figure struck = one;
+	if (!duel::place(duel::kAbove + striker.face, striker, struck, streets_)) return false;
+	const double whole = double(duel::flight_ticks(striker.at, striker.steps_to, !p.airborne, tuning_)) / tuning_.net.server_tick;
+	return duel::clear(solids_, striker.at, striker.steps_to, whole);
+}
+
+int Round::in_reach_of(int id, bool leaping) const {
 	const Player& p = player(id);
 	int nearest = kNobody;
 	float least = sv::kInf;
 	const auto weigh = [&](const Figure& one) {
 		const float far = one.at.distance_to(p.body.at);
-		if (far >= least || !can_reach(id, one)) return;
+		if (far >= least || !can_reach(id, one, leaping)) return;
 		least = far;
 		nearest = one.id;
 	};
@@ -58,7 +70,7 @@ bool Round::stun_ready(int id) const { return free(id) && strikes_at(id) != kNob
 void Round::press_kill(int killer) {
 	Player& p = at(killer);
 	if (!free(killer) || clock_ < p.next_press || p.contract == kNobody) return;
-	const int aimed = strikes_at(killer);
+	const int aimed = strikes_at(killer, true);
 	if (aimed == kNobody) return;
 	if (aimed != p.contract && aimed < kFirstCivilian) {
 		// Another player: not the contract, and the street has seen the hand go up.
@@ -107,12 +119,19 @@ void Round::step_to(Figure& striker, Figure& struck) {
 	striker.steps_to = level && (far > kArmsLength || streets_.open(there)) ? there : striker.at;
 }
 
-void Round::set_the_scene(Player& p, Figure& dies) {
+int Round::set_the_scene(Player& p, Figure& dies) {
+	if (leaps_at(p.body.id, dies)) {
+		p.body.scene = dies.scene = duel::kAbove + p.body.face;
+		duel::place(p.body.scene, p.body, dies, streets_);
+		p.body.leaves = p.body.at;
+		return duel::flight_ticks(p.body.at, p.body.steps_to, !p.airborne, tuning_) - net_ticks(duel::kLands, tuning_);
+	}
 	const MovementTuning& m = tuning_.movement;
 	const bool runs = p.airborne || p.body.pace > (m.stroll + m.run) * 0.5;
 	const int scene = duel::choose(p.body.face, p.body, dies, runs, figure::lies(dies, age_, tuning_));
 	duel::place(scene, p.body, dies, streets_);
 	p.body.scene = dies.scene = scene;
+	return 0;
 }
 
 void Round::begin(int killer, int victim) {
@@ -120,12 +139,13 @@ void Round::begin(int killer, int victim) {
 	Figure* const dies = victim < kFirstCivilian ? &at(victim).body : crowd_.find(victim);
 	const KillFacts facts = victim < kFirstCivilian ? facts_of(killer, victim) : KillFacts{};
 	if (tuning_.secondface.break_on_kill) take_off(p);
-	Blow blow{facts, victim, clock_ + lands_after(tuning_)};
-	set_the_scene(p, *dies);
+	const int lead = set_the_scene(p, *dies);
+	const Blow blow{facts, victim, clock_ + lead + lands_after(tuning_)};
+	p.body.lead = dies->lead = lead;
 	p.body.pace = dies->pace = 0.0;
 	p.body.doing = Doing::Kills;
 	dies->doing = Doing::Dies;
-	p.body.since = dies->since = age_;
+	p.body.since = dies->since = age_ + lead;
 	dies->victim = killer;
 	p.body.victim = victim;
 	p.mind.feet.stop();
@@ -213,10 +233,12 @@ void Round::finish_deeds() {
 	const CombatTuning& c = tuning_.combat;
 	for (Player& p : players_) {
 		Figure& body = p.body;
-		// Whoever has hands is carried by the pawn, and only turned here.
 		const Vec3 stands = body.at;
 		if (body.doing != Doing::Moves) step_up(body, age_ - body.since, tuning_);
-		body.at = body.id == kYou && !plays_itself ? stands : streets_.step(stands, body.at);
+		// Whoever comes from above is carried by the throw. And whoever has hands by the pawn, and only turned here.
+		const bool flies = body.doing == Doing::Kills && duel::kind_of(body.scene) == duel::Kind::Above;
+		if (flies) body.at = duel::carried(body, age_, tuning_);
+		else body.at = body.id == kYou && !plays_itself ? stands : streets_.step(stands, body.at);
 		if ((body.doing == Doing::Kills && over(body, c.kill_scene_duration)) || (body.doing == Doing::Stuns && over(body, c.stun_anim_duration))
 			|| (body.doing == Doing::Stunned && over(body, c.stun_freeze))) {
 			body.doing = Doing::Moves;

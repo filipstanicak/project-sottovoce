@@ -1,10 +1,10 @@
 ---
 id: ADR-0036
 title: A kill is a scene of its own, and it happens in the street
-version: 1.1.0
+version: 1.2.0
 status: accepted
 owner: Lead Game Designer
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 depends_on: [ADR-0013, ADR-0024, ADR-0031, ADR-0033, ADR-0034, BIBLE-ANIMATION-SPEC, GDD-03-SOCIAL-STEALTH]
 supersedes: none
 ---
@@ -32,7 +32,7 @@ and the street goes on.
 
 1. **Every persona has four of its own**: calm from the front, calm from behind, at a run from the front, at a run
    from behind. One more is shared by all, for somebody who lies on the ground. Seventeen, in `sv::duel`, and
-   twenty-five since ADR-0037 brought two more personas.
+   twenty-five since ADR-0037 brought two more personas. Six more come from above: ADR-0039.
 2. **It happens in the world.** The two are brought to the distance and the way of looking the scene was made for, their
    clips run in step, and everybody in the street sees exactly that. They give way to a wall by up to 2 m, and meet
    on the lower ground of the two.
@@ -68,8 +68,8 @@ blade are the same as everybody's. The sword is gone from his hip while it is in
 - **A killer is held for 2.6 s instead of 1.4 s**, longer than `TUN-FEEL-MAX-COMMIT` allows anything else. It is a
   price on killing in the open, and one can no longer be stunned out of it (ADR-0013).
 - While it lasts, neither of the two sees what goes on behind them.
-- A kill from above plays the scene of a run. The reference has its own for that, for a bench and for a
-  hiding place.
+- A kill on a bench or out of a hiding place plays the scene of any other. The reference has its own for those. From above there is one
+  since ADR-0039.
 
 ### Neutral
 - The Godot build keeps its kill as it was: 1.4 s, contact at 0.9 s.

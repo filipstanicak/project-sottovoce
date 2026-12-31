@@ -15,14 +15,15 @@ struct FSvShot
 
 /// THE CAMERA OF A KILL, for the two it is between and for nobody else: close by, no higher than a
 /// chest, and slowly round to the face of whoever did it. What it looks at happens in the street as
-/// everybody there sees it (ADR-0036); here it is only looked at from nearer.
+/// everybody there sees it (ADR-0036); here it is only looked at from nearer. A leap from a roof is
+/// followed from behind and above, and then awaited from below, behind whoever it falls on (ADR-0039).
 class FSvFilm
 {
 public:
 	/// Once a frame. `Ahead` is the way the striker looks in the scene, `Seconds` how far into it, `Others` where everybody else stands.
-	FSvShot Update(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Seconds, const TArray<FVector>& Others, double Dt);
-	void End() { Side = 0; }
-	bool Runs() const { return Side != 0; }
+	FSvShot Update(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Seconds, const TArray<FVector>& Others, double Dt, bool bLeaps);
+	void End() { Side = 0; bAloft = false; }
+	bool Runs() const { return Side != 0 || bAloft; }
 	/// Once it is over, whoever is left there is looked at, and the other may go.
 	static bool Over(double Seconds);
 	/// Whether somebody at `Feet` would be all there is to see.
@@ -34,10 +35,16 @@ private:
 	void Choose(const UWorld& World, const FVector& Middle, const FVector& Ahead, const TArray<FVector>& Others);
 	/// Around `Middle`, `Seconds` in.
 	FVector Around(const FVector& Middle, const FVector& Ahead, int32 OnSide, double Seconds) const;
+	/// With whoever leaps, over their shoulder and down.
+	FSvShot Aloft(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Dt);
 	/// By how much the eye goes up to see over what is in between, in centimetres.
 	static double Rises(const UWorld& World, const FVector& Middle, const FVector& Eye);
 
 	int32 Side = 0;
+	bool bAloft = false;
+	/// It fell from above: seen from its front and from low down, instead of from the side.
+	bool bFell = false;
+	FVector EyeSpeed = FVector::ZeroVector;
 	double Floor = 0.0;
 	double Arm = 0.0;
 	double Reach = 200.0;

@@ -1,5 +1,7 @@
 #include "SvWalkProbe.h"
 
+#include <cmath>
+
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformMisc.h"
@@ -12,6 +14,7 @@
 #include "SvPawn.h"
 #include "SvPresses.h"
 #include "UnrealClient.h"
+#include "sv/vetraio.gen.h"
 
 namespace
 {
@@ -55,6 +58,11 @@ void ASvWalkProbe::Read()
 		{
 			// Behind this player, looking at their back, with the hand on the blade.
 			Strikes.Add(Asked.Num(), FCString::Atoi(*Words[1]));
+			Asked.Append({0.0, 0.0, 0.0, 0.0, 0.0});
+		}
+		if (Count == 2 && Words[0] == TEXT("perch"))
+		{
+			Leaps.Add(Asked.Num(), FCString::Atoi(*Words[1]));
 			Asked.Append({0.0, 0.0, 0.0, 0.0, 0.0});
 		}
 		if (Count != Numbers)
@@ -203,9 +211,52 @@ sv::Command ASvWalkProbe::Ask(ASvPawn& Pawn)
 		Next += Numbers;
 		return {0.0, 0.0, One.yaw, 0.0, 0};
 	}
+	if (const int32* Presses = Leaps.Find(Next); Presses != nullptr && Round != nullptr)
+	{
+		Next += Numbers;
+		return Perch(Pawn, *Hud->Match(), *Presses != 0);
+	}
 	const double* N = &Asked[Next];
 	Next += Numbers;
 	return {N[0], N[1], N[2], N[3], int(N[4])};
+}
+
+sv::Command ASvWalkProbe::Perch(ASvPawn& Pawn, ASvMatch& Match, bool bPress) const
+{
+	const sv::Round& Round = *Match.Round();
+	const sv::Player& You = Round.player(sv::kYou);
+	if (You.body.doing != sv::Doing::Moves || You.contract == sv::kNobody)
+	{
+		return {};
+	}
+	// One's contract if there is a roof near them, and otherwise whoever walks by below one.
+	std::vector<sv::Vec3> Below = {Round.player(You.contract).body.at};
+	for (const sv::Figure& One : Round.people())
+	{
+		Below.push_back(One.at);
+	}
+	sv::Vec3 At = Pawn.State().position;
+	sv::Vec3 Prey = Below.front();
+	const auto Fits = [&Prey](sv::Vec3 There) { return There.y - Prey.y > 3.1f && There.distance_to(Prey) < 7.6f && std::hypot(There.x - Prey.x, There.z - Prey.z) > 1.2f; };
+	for (size_t I = 0; I < Below.size() && !Fits(At); ++I)
+	{
+		Prey = Below[I];
+		for (const sv::Box& Roof : sv::vetraio::kSolid)
+		{
+			const sv::Vec3 Half = Roof.size * 0.5f;
+			const sv::Vec3 Edge = {FMath::Clamp(Prey.x, Roof.at.x - Half.x + 0.1f, Roof.at.x + Half.x - 0.1f), Roof.at.y + Half.y, FMath::Clamp(Prey.z, Roof.at.z - Half.z + 0.1f, Roof.at.z + Half.z - 0.1f)};
+			if (!Fits(At) && Fits(Edge) && !sv::covered(sv::vetraio::kSolid, Edge + sv::Vec3{0.0f, 1.0f, 0.0f}))
+			{
+				At = Edge;
+				Pawn.StandAt(At);
+			}
+		}
+	}
+	if (bPress)
+	{
+		Match.Kill();
+	}
+	return {0.0, 0.0, FMath::Atan2(double(Prey.x - At.x), double(Prey.z - At.z)), -0.6, 0};
 }
 
 void ASvWalkProbe::WalkAtOnce(ASvPawn& Pawn)

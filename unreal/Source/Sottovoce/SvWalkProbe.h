@@ -15,7 +15,8 @@
 ///
 ///     -SvHands                              presses real keys, turns a real mouse, says what came of it
 ///
-/// The commands are tools/walk_export.gd's: one line a step, and `stand x y z` before a walk. Not in a shipping build.
+/// The commands are tools/walk_export.gd's: one line a step, and `stand x y z` before a walk. In a match
+/// also `join N`, `strike N`, `perch 0` and `perch 1`. Not in a shipping build.
 UCLASS()
 class ASvWalkProbe : public AActor
 {
@@ -34,6 +35,8 @@ private:
 	sv::Command Ask(class ASvPawn& Pawn);
 	/// The way from a key to a step, which a scripted walk goes round.
 	void PressKeys(class APlayerController& Player, const class ASvPawn& Pawn);
+	/// The same from a roof.
+	sv::Command Perch(class ASvPawn& Pawn, class ASvMatch& Match, bool bPress) const;
 	void WalkAtOnce(class ASvPawn& Pawn);
 	/// Where the feet, the hips and the head were drawn, a line a frame.
 	void Watch(const class ASvPawn& Pawn, double DeltaSeconds);
@@ -43,6 +46,8 @@ private:
 	TMap<int32, FVector> Stands;
 	TMap<int32, int32> Joins;
 	TMap<int32, int32> Strikes;
+	/// On the edge of a roof over somebody, looking down: 0 only so, 1 with the hand on the blade.
+	TMap<int32, int32> Leaps;
 	int32 Next = 0;
 	int32 Pictures = 0;
 	double Seconds = 0.0;

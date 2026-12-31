@@ -1251,7 +1251,7 @@ hunter. Both are deliberately poor.
 
 ## 10. The stun system — `SYS-STUN`
 
-*In the Unreal build a kill is a scene of 2.6 s with the blade arriving after 1.1 s, and a child is never struck (ADR-0036). Where this section says 1.4 s and 0.9 s it means the Godot build.*
+*In the Unreal build a kill is a scene of 2.6 s with the blade arriving after 1.1 s, and a child is never struck (ADR-0036). From 3 m up one strikes by leaping, up to `TUN-KILL-LEAP-RANGE` 8 m away (ADR-0039). Where this section says 1.4 s and 0.9 s it means the Godot build.*
 
 ### 10.1 Specification
 

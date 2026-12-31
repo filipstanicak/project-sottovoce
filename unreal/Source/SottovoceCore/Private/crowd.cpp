@@ -53,6 +53,7 @@ double turn_to(double from, double to, double most) {
 
 void step_up(Figure& body, int since, const Tuning& t) {
 	const int whole = net_ticks(kStepsUp, t);
+	since += body.doing == Doing::Kills || body.doing == Doing::Dies ? body.lead : 0;
 	if (since < 0 || since >= whole) return;
 	const double part = 1.0 / double(whole - since);
 	body.at = body.at + (body.steps_to - body.at) * float(part);

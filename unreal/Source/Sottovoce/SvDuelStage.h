@@ -39,4 +39,6 @@ private:
 	int32 Waits = 0;
 	double Warm = 6.0;
 	double Seconds = 0.0;
+	/// Of a leap: seconds from the edge to the chest.
+	double Whole = 0.0;
 };

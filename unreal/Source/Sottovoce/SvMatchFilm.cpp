@@ -6,6 +6,7 @@
 #include "SvMatch.h"
 #include "SvPawn.h"
 #include "SvSpace.h"
+#include "sv/duel.h"
 #include "sv/figure.h"
 
 const USvFigure* ASvMatch::FigureOf(int32 Id) const
@@ -30,6 +31,10 @@ void ASvMatch::DrawKills(double Part, double DeltaSeconds)
 	{
 		USvFigure* Figure = One.body.id == sv::kYou ? &Pawn->Body() : Seen.FindChecked(One.body.id).Figure.Get();
 		const sv::figure::Acting Does = sv::figure::acting(One.body, Now->age() - 1 + Part, Rules);
+		if (One.body.id == sv::kYou && !Now->plays_itself)
+		{
+			Pawn->Seem(Does);
+		}
 		if (One.body.id != sv::kYou || Does.act == sv::figure::Act::Kill || Figure->Armed())
 		{
 			SvDuel::Play(*Figure, FigureOf(One.body.victim), Does, Rules.combat.kill_scene_duration);
@@ -67,7 +72,7 @@ void ASvMatch::Film(ASvPawn& Pawn, double Part, double DeltaSeconds)
 	const double Seconds = (Now->age() - 1 + Part - You.since) / Rules.net.server_tick;
 	const sv::Figure& Strikes = bDies ? Now->player(You.victim).body : You;
 	const FVector Ahead = SvSpace::FigureTurn(Strikes.turns_to).RotateVector(FVector::YAxisVector);
-	Pawn.Watch(Films.Update(*GetWorld(), bDies ? *Other : Pawn.Body(), bDies ? Pawn.Body() : *Other, Ahead, Seconds, Others, DeltaSeconds));
+	Pawn.Watch(Films.Update(*GetWorld(), bDies ? *Other : Pawn.Body(), bDies ? Pawn.Body() : *Other, Ahead, Seconds, Others, DeltaSeconds, sv::duel::kind_of(You.scene) == sv::duel::Kind::Above));
 	for (const auto& [Id, One] : Seen)
 	{
 		const FVector Feet = One.Figure->GetComponentLocation();

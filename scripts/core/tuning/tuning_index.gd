@@ -126,6 +126,7 @@ const FIELD := {
 	&"TUN-KILL-CORPSE-SPAWN-DELAY": ["combat", "kill_corpse_spawn_delay", "s"],
 	&"TUN-KILL-SCENE-DURATION": ["combat", "kill_scene_duration", "s"],
 	&"TUN-KILL-SCENE-CONTACT": ["combat", "kill_scene_contact", "s"],
+	&"TUN-KILL-LEAP-RANGE": ["combat", "kill_leap_range", "m"],
 	&"TUN-STUN-RANGE": ["combat", "stun_range", "m"],
 	&"TUN-STUN-FACING-CONE": ["combat", "stun_facing_cone", "deg"],
 	&"TUN-STUN-MIN-TIER": ["combat", "stun_min_tier", "pts"],

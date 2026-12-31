@@ -141,6 +141,12 @@ void ASvPawn::Step(const sv::Command& Asked)
 			Held.Seconds -= StepSeconds();
 		}
 		Now.yaw = Held.Looks.yaw;
+		if (Held.bFlies)
+		{
+			Now.velocity = {};
+			Last = Command;
+			return;
+		}
 	}
 	if (Now.faces_its_way)
 	{

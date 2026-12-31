@@ -212,7 +212,7 @@ void SSvHudView::Centre(FSvPaint& P) const
 			P.Line({At - FVector2D(Side.X * 13.0, 0.0), At, At - FVector2D(0.0, Side.Y * 13.0)}, SvColour::Paper, 2.5);
 		}
 	}
-	if (!View->bInReach)
+	if (!View->bInReach && !View->bKills)
 	{
 		return;
 	}
@@ -222,8 +222,15 @@ void SSvHudView::Centre(FSvPaint& P) const
 		P.Slate(X, 984.0, 188.0, 40.0, SvColour::Ink, Colour, 8.0);
 		P.Text(X + 94.0, 989.0, SvWords::Say(TEXT("ui.prompt.key"), {SvWords::Say(With), SvWords::Say(Says)}), 19.0, SvColour::Paper, ESvAlign::Middle);
 	};
-	Key(762.0, TEXT("ui.prompt.kill"), TEXT("ui.key.kill"), SvColour::Alarm);
-	Key(970.0, TEXT("ui.prompt.stun"), TEXT("ui.key.stun"), SvColour::Safe);
+	// From a roof one can only kill, and it stands in the middle then.
+	if (View->bKills)
+	{
+		Key(View->bInReach ? 762.0 : 866.0, TEXT("ui.prompt.kill"), TEXT("ui.key.kill"), SvColour::Alarm);
+	}
+	if (View->bInReach)
+	{
+		Key(970.0, TEXT("ui.prompt.stun"), TEXT("ui.key.stun"), SvColour::Safe);
+	}
 }
 
 /// The two tricks of the kit in their hexagons, filled again from below while they cool.
@@ -383,7 +390,7 @@ void SSvHudView::Marks(FSvPaint& P) const
 	if (View->MarkLock.IsSet())
 	{
 		// Red once a blow would reach them.
-		P.Clasp(P.FromWindow(View->MarkLock.GetValue()), View->bInReach ? SvColour::Alarm : SvColour::Brass, true);
+		P.Clasp(P.FromWindow(View->MarkLock.GetValue()), View->bInReach || View->bKills ? SvColour::Alarm : SvColour::Brass, true);
 	}
 	Mark(View->MarkHunter, SvColour::Alarm);
 }

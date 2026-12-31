@@ -12,6 +12,7 @@
 #include "SvNets.h"
 #include "SvPawn.h"
 #include "SvSpace.h"
+#include "sv/duel.h"
 #include "sv/figure.h"
 
 namespace
@@ -78,6 +79,10 @@ bool ASvMatch::DrawOne(const sv::Figure& One, double Part, double DeltaSeconds, 
 	const FVector Up(0.0, 0.0, 60.0);
 	const double Ground = GetWorld()->LineTraceSingleByChannel(Hit, Place + Up, Place - Up, SvWorldChannel) ? Hit.Location.Z : Place.Z;
 	Is.Ground = bNear ? FMath::Lerp(Is.Ground, Ground, 1.0 - FMath::Exp(-GroundHalf * DeltaSeconds)) : Ground;
+	if (sv::duel::flies(One, Now->age() - 1 + Part, Rules))
+	{
+		Is.Ground = Place.Z;
+	}
 	Place.Z = Is.Ground;
 	const bool bGoes = One.doing == sv::Doing::Moves;
 	Place = Is.Heft.After(Place, bGoes, DeltaSeconds);

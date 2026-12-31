@@ -501,6 +501,12 @@ is made to hold the other's joint and is placed on it again in the game (`FSvDue
 the one it was made on. Blades are in the hand only while they are needed. Cloth sinks with the hips of whoever falls.
 **A new persona needs its four before it can be played** (`SvClips.h` does not compile without them), and `-SvDuel=<folder>` shows them all.
 
+**From above there are six more (`skyfalls.py`, ADR-0039)**, one for each persona. The clip begins in the air and has its feet on the other's
+chest at 0.75 s (`sv::duel::kLands`); the way through the air is the rule's, and what of it is longer than that is drawn as a jump. Whoever is
+struck looks up at 0.3 s, throws up the arms and is on the ground at 1.09 s. `quick.py` finds a jump or a limb that is too fast in
+four seconds, without building a figure: run it before anything slower. **One's own figure is told its pose in every frame**
+(`ASvPawn::Seem`): until 2026-12-31 it was thirty times a second, and every blow of one's own stuttered.
+
 **Everybody blinks** (`FSvFace`, ADR-0038): shut in 0.07 s and open again in 0.13, every 1.8 to 6 s, now and then twice. A brow
 is knit over a blow, and the lids of whoever falls come down to three quarters. Player and civilian by the same rule.
 
