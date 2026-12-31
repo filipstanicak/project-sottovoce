@@ -90,6 +90,14 @@ sv::Local led(const Round& round) {
 	return you;
 }
 
+/// The hands of somebody who does nothing at all.
+sv::Local still(const Figure& me) {
+	sv::Local you;
+	you.at = me.at;
+	you.yaw = me.yaw;
+	return you;
+}
+
 /// Beside a free seat of a bench nobody is at.
 int stand_before_a_bench(Round& round) {
 	for (std::size_t i = 0; i < round.benches().seats().size(); ++i) {
@@ -262,7 +270,7 @@ bool nobody_strikes_sitting(bool blade) {
 		(blade ? you.kill : you.stun) = true;
 		round.tick(you);
 		if (me.doing != (blade ? Doing::Kills : Doing::Stuns)) continue;
-		if (!blade) round.tick({me.at, me.yaw});
+		if (!blade) round.tick(still(me));
 		return check(me.sitting == Sitting::None && me.seat < 0, "somebody strikes and keeps the seat");
 	}
 	return check(false, "nobody ever strikes from a bench");
@@ -286,9 +294,9 @@ bool a_dead_player_keeps_the_seat() {
 		if (now.doing != Doing::Dies || was.doing == Doing::Dies || !sv::duel::on_a_bench(now.scene)) continue;
 		++seen;
 		const int seat = was.seat;
-		for (int k = 0; k < 60; ++k) round.tick({now.at, now.yaw});
+		for (int k = 0; k < 60; ++k) round.tick(still(now));
 		good &= check(now.doing == Doing::Dies && now.seat == seat && !round.benches().free(seat), "a dead player's seat is given away");
-		while (now.doing == Doing::Dies) round.tick({now.at, now.yaw});
+		while (now.doing == Doing::Dies) round.tick(still(now));
 		good &= check(now.seat < 0 && now.sitting == Sitting::None, "one comes back sitting");
 	}
 	return good & check(seen > 0, "no player is ever struck on a bench");
