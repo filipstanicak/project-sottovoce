@@ -1,5 +1,6 @@
 // The scene a kill is: which one, where the two of them stand in it, and that it is the same
 // one for both of them. ADR-0036.
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -7,6 +8,8 @@
 #include "sv/duel.h"
 #include "sv/figure.h"
 #include "sv/round.h"
+#include "sv/score.h"
+#include "sv/ticks.h"
 #include "sv/vetraio.gen.h"
 
 namespace sv_test {
@@ -135,6 +138,137 @@ bool a_kill_is_one_scene() {
 	return good & check(kinds[0] > 0 && kinds[1] > 0 && kinds[2] + kinds[3] > 0, "hardly any way of it is ever seen");
 }
 
+/// A throw begins and ends where it is told, rises when somebody jumps, and goes through no wall.
+bool a_leap_is_a_throw() {
+	const Vec3 from = {0.0f, 6.0f, 0.0f};
+	const Vec3 to = {0.0f, 0.0f, 4.0f};
+	bool good = true;
+	for (const bool jumps : {true, false}) {
+		const double whole = double(sv::duel::flight_ticks(from, to, jumps, kTuning)) / kTuning.net.server_tick;
+		good &= check(sv::duel::flown(from, to, 0.0, whole).distance_to(from) < 0.001f && sv::duel::flown(from, to, whole, whole).distance_to(to) < 0.001f, "a leap ends somewhere else");
+		good &= check((sv::duel::flown(from, to, 0.1, whole).y > from.y) == jumps, "one jumps off, or lets go");
+		good &= check(whole >= sv::duel::kLands, "a leap is over before the scene has landed");
+	}
+	good &= check(sv::duel::flight_ticks({0.0f, 0.1f, 0.0f}, to, false, kTuning) == sv::net_ticks(sv::duel::kLands, kTuning), "a low leap is shorter than its scene");
+	const sv::Box wall[] = {{"wall", {0.0f, 3.0f, 2.0f}, {4.0f, 12.0f, 0.3f}}};
+	return good & check(sv::duel::clear({}, from, to, 1.3) && !sv::duel::clear(wall, from, to, 1.3), "one leaps through a wall");
+}
+
+/// The nearest edge of a roof from which somebody at `prey` can be leapt at.
+bool perch(Vec3 prey, Vec3& at) {
+	float least = 7.6f;
+	for (const sv::Box& roof : sv::vetraio::kSolid) {
+		const float top = roof.at.y + roof.size.y * 0.5f;
+		const float x = std::clamp(prey.x, roof.at.x - roof.size.x * 0.5f + 0.1f, roof.at.x + roof.size.x * 0.5f - 0.1f);
+		const float z = std::clamp(prey.z, roof.at.z - roof.size.z * 0.5f + 0.1f, roof.at.z + roof.size.z * 0.5f - 0.1f);
+		const Vec3 there = {x, top, z};
+		if (top - prey.y < 3.1f || there.distance_to(prey) >= least || std::hypot(x - prey.x, z - prey.z) < 1.2f || sv::covered(sv::vetraio::kSolid, there + Vec3{0.0f, 1.0f, 0.0f})) continue;
+		least = there.distance_to(prey);
+		at = there;
+	}
+	return least < 7.6f;
+}
+
+/// Follows one leap from the press to its end. Whoever plays is where the round carries them.
+bool falls_as_told(Round& round, sv::Local you, int prey) {
+	const auto struck = [&]() -> const Figure& {
+		if (prey <= 6) return round.player(prey).body;
+		return *std::find_if(round.people().begin(), round.people().end(), [&](const Figure& one) { return one.id == prey; });
+	};
+	bool good = true;
+	const Figure& me = round.player(sv::kYou).body;
+	good &= check(me.scene == sv::duel::kAbove + me.face && struck().scene == me.scene && struck().since == me.since, "it is not the scene from above for both");
+	const int lands = me.since + sv::net_ticks(sv::duel::kLands, kTuning);
+	while (round.player(sv::kYou).body.doing == Doing::Kills) {
+		const Vec3 was = round.player(sv::kYou).body.at;
+		you.at = was;
+		round.tick(you);
+		const Figure& now = round.player(sv::kYou).body;
+		if (now.doing != Doing::Kills) break;
+		good &= check(now.at.distance_to(was) < 0.55f, "somebody jumps through the air in one tick");
+		good &= check(!sv::covered(sv::vetraio::kSolid, now.at + Vec3{0.0f, 1.0f, 0.0f}), "one falls through a wall");
+		const auto a = sv::figure::acting(now, round.age(), kTuning);
+		const auto b = sv::figure::acting(struck(), round.age(), kTuning);
+		const bool begun = round.age() >= now.since;
+		good &= check((a.act == sv::figure::Act::Kill) == begun && (b.act == sv::figure::Act::Die) == begun, "the two of them begin apart");
+		good &= check(begun || a.act == sv::figure::Act::Air, "somebody in the air stands");
+		if (round.age() >= lands) good &= check(now.at.distance_to(now.steps_to) < 0.01f, "the feet are late on the chest");
+	}
+	return good;
+}
+
+/// Only from high enough, near enough, and with nothing in the way of the body.
+bool only_where_one_can_leap() {
+	Round round(streets(), sv::vetraio::kSolid, {std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns)}, kTuning, 45, 0, 6, 48);
+	sv::Rng rng(12);
+	sv::Local you;
+	bool good = true;
+	int leaps = 0;
+	for (int i = 0; i < 6000; ++i) {
+		const Figure prey = round.people()[std::size_t(i) % round.people().size()];
+		// Anywhere above, on a roof or not: the rule asks only where somebody is.
+		const double from = between(rng, -3.0f, 3.0f);
+		you.at = prey.at + Vec3{float(std::sin(from)), 0.0f, float(std::cos(from))} * between(rng, 1.0f, 8.0f) + Vec3{0.0f, between(rng, 1.0f, 8.0f), 0.0f};
+		you.look = you.yaw = std::remainder(from + sv::kTau * 0.5, sv::kTau);
+		round.tick(you);
+		const int struck = round.strikes_at(sv::kYou, true);
+		if (struck == sv::kNobody || struck == round.strikes_at(sv::kYou) || struck <= 6) continue;
+		const Figure& one = *std::find_if(round.people().begin(), round.people().end(), [&](const Figure& who) { return who.id == struck; });
+		++leaps;
+		good &= check(you.at.y - one.at.y >= 3.0f, "one leaps from a doorstep");
+		good &= check(you.at.distance_to(one.at) <= 8.0f, "one leaps across the whole square");
+		Figure striker = round.player(sv::kYou).body;
+		Figure falls = one;
+		good &= check(sv::duel::place(sv::duel::kAbove, striker, falls, streets()), "one leaps to where there is no room");
+		const double whole = double(sv::duel::flight_ticks(you.at, striker.steps_to, false, kTuning)) / kTuning.net.server_tick;
+		const double jumped = double(sv::duel::flight_ticks(you.at, striker.steps_to, true, kTuning)) / kTuning.net.server_tick;
+		const auto through = [&](double takes) {
+			bool any = false;
+			for (double at = 0.05; at < takes; at += 0.05) any |= sv::covered(sv::vetraio::kSolid, sv::duel::flown(you.at, striker.steps_to, at, takes) + Vec3{0.0f, 1.0f, 0.0f});
+			return any;
+		};
+		good &= check(!through(whole) || !through(jumped), "one leaps through a house");
+	}
+	return good & check(leaps > 200, "hardly anybody stands where one could leap at them");
+}
+
+/// From a roof one falls on whoever stands below, and that pays; and a stun has no such reach.
+bool one_kills_from_a_roof() {
+	int leapt = 0;
+	bool good = true;
+	bool paid = false;
+	for (const std::uint64_t seed : {41, 42, 43, 44}) {
+		Round round(streets(), sv::vetraio::kSolid, {std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns)}, kTuning, seed, 0, 6, 48);
+		sv::Local you;
+		you.at = round.player(sv::kYou).body.at;
+		for (int i = 0; i < 2400; ++i) {
+			const sv::Player& me = round.player(sv::kYou);
+			you.kill = false;
+			you.at = me.body.at;
+			Vec3 edge;
+			const int prey = me.contract;
+			const Vec3 there = prey == sv::kNobody ? Vec3{} : round.player(prey).body.at;
+			const bool may = prey != sv::kNobody && round.player(prey).body.doing == Doing::Moves && me.body.doing == Doing::Moves && perch(there, edge);
+			if (may) {
+				you.at = edge;
+				you.look = you.yaw = std::atan2(double(there.x) - edge.x, double(there.z) - edge.z);
+			}
+			round.tick(you);
+			if (!may || !round.kill_ready(sv::kYou) || round.strikes_at(sv::kYou, true) != prey) continue;
+			good &= check(round.strikes_at(sv::kYou) != prey, "a stun reaches from a roof");
+			you.kill = true;
+			round.tick(you);
+			you.kill = false;
+			if (round.player(sv::kYou).body.doing != Doing::Kills || round.player(sv::kYou).body.scene < sv::duel::kAbove) continue;
+			++leapt;
+			good &= falls_as_told(round, you, prey);
+			paid |= sv::score::count_of(round.log(), sv::kYou, sv::ScoreKind::FromAbove) > 0;
+		}
+	}
+	std::printf("duel: %d leaps from a roof\n", leapt);
+	return good & check(leapt >= 6, "hardly anybody can be leapt at") & check(paid, "a leap from a roof is not paid for as one");
+}
+
 /// Whoever strikes with nothing but a child in reach strikes nobody.
 bool a_child_is_passed_over() {
 	const sv::Streets& all = streets();
@@ -164,6 +298,9 @@ bool a_child_is_passed_over() {
 bool a_kill_is_a_scene() {
 	bool good = everybody_has_their_own();
 	good &= they_stand_as_it_was_made();
+	good &= a_leap_is_a_throw();
+	good &= only_where_one_can_leap();
+	good &= one_kills_from_a_roof();
 	good &= a_child_is_passed_over();
 	return good & a_kill_is_one_scene();
 }

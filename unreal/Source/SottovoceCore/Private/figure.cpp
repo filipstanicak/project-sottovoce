@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "sv/duel.h"
 #include "sv/leaps.h"
 #include "sv/ticks.h"
 #include "sv/traversal.h"
@@ -24,6 +25,9 @@ constexpr double kFalls = 1.1;
 constexpr double kGetsUp = 1.5;
 constexpr double kTalks = 5.0;
 constexpr double kCoughs = 1.9;
+
+/// Of the clip of a jump: its highest.
+constexpr double kTopOfIt = 0.5;
 
 /// How far through a round of it.
 double turned(double rounds) { return rounds - std::floor(rounds); }
@@ -141,7 +145,10 @@ Acting acting(const Figure& body, double now, const Tuning& t) {
 	};
 	const CombatTuning& c = t.combat;
 	switch (body.doing) {
-	case Doing::Kills: return played(Act::Kill, 0.0, c.kill_scene_duration);
+	case Doing::Kills:
+		// Off the edge first, and only then arms wide and down.
+		if (since < 0.0) return {Act::Air, kTopOfIt * (1.0 + since * t.net.server_tick / std::max(body.lead, 1)), body.yaw};
+		return played(Act::Kill, 0.0, c.kill_scene_duration);
 	case Doing::Stuns: return played(Act::Stun, 0.0, c.stun_anim_duration);
 	case Doing::Dies: return played(Act::Die, 0.0, c.kill_scene_duration);
 	case Doing::Stunned:

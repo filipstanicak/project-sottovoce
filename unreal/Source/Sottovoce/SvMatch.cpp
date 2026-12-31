@@ -17,6 +17,7 @@
 #include "SvNets.h"
 #include "SvSpace.h"
 #include "UObject/UObjectIterator.h"
+#include "sv/duel.h"
 #include "sv/figure.h"
 #include "sv/follow.h"
 #include "sv/ticks.h"
@@ -314,10 +315,17 @@ void ASvMatch::Told(ASvPawn& Pawn, const sv::Player& You, bool bWasDead)
 	How.bHeld = Body.doing != sv::Doing::Moves || bBefore;
 	How.Looks = sv::figure::acting(Body, Now->age(), Rules);
 	const bool bStrikes = Body.doing == sv::Doing::Kills || Body.doing == sv::Doing::Stuns || Body.doing == sv::Doing::Dies;
-	if (bStrikes && Now->age() - Body.since < sv::net_ticks(0.3, Rules))
+	const int32 Into = Now->age() - Body.since + (Body.doing == sv::Doing::Stuns ? 0 : Body.lead);
+	if (sv::duel::flies(Body, Now->age(), Rules))
+	{
+		How.bFlies = true;
+		How.To = sv::duel::carried(Body, Now->age() + 1, Rules);
+		How.Seconds = 1.0 / Rules.net.server_tick;
+	}
+	else if (bStrikes && Into < sv::net_ticks(0.3, Rules))
 	{
 		How.To = Body.steps_to;
-		How.Seconds = 0.3 - double(Now->age() - Body.since) / Rules.net.server_tick;
+		How.Seconds = 0.3 - double(Into) / Rules.net.server_tick;
 	}
 	Pawn.Hold(How);
 	Pawn.Lead(Now->led());

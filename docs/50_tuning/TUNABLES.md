@@ -315,6 +315,7 @@ The shape is the pulse curve's own (§4.2) — **flat over the long approach, st
 | `TUN-KILL-CORPSE-SPAWN-DELAY` | 0.9 | s | — | Point within the kill animation at which the corpse and its `SYS-CORPSE` information object appear. Aligned to the animation's contact frame. |
 | `TUN-KILL-SCENE-DURATION` | 2.6 | s | 2.0–3.0 | **The Unreal build only (ADR-0036); the Godot build keeps the two rows above.** How long both are held in the scene a kill is there. Measured on the reference: 2.1–2.9 s. |
 | `TUN-KILL-SCENE-CONTACT` | 1.1 | s | 0.6–1.4 | **The Unreal build only (ADR-0036).** When the blade arrives in every one of those scenes: the kill is told and paid then. The clips are made to it by `tools/blender/slayings.py`, so it moves only together with them. Measured on the reference: 0.6–1.1 s after the press. |
+| `TUN-KILL-LEAP-RANGE` | 8.0 | m | 5.0–10.0 | **The Unreal build only (ADR-0039).** How far off, through the air, somebody may stand who is leapt at from above. It counts from `TUN-SCORE-FROMABOVE-HEIGHT` on: whoever is that far below can be leapt at, and every such leap earns that bonus. Nearer the ground `TUN-KILL-RANGE` holds. Seen in the reference: about 8 m. |
 
 ---
 

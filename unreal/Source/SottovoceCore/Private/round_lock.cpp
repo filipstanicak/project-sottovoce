@@ -76,10 +76,10 @@ void Round::keep_lock(Player& p) {
 }
 
 /// Whoever has locked onto somebody strikes them or nobody.
-int Round::strikes_at(int id) const {
+int Round::strikes_at(int id, bool leaping) const {
 	const int locked = player(id).locked;
-	if (locked == kNobody) return in_reach_of(id);
-	return can_reach(id, *somebody(locked)) ? locked : kNobody;
+	if (locked == kNobody) return in_reach_of(id, leaping);
+	return can_reach(id, *somebody(locked), leaping) ? locked : kNobody;
 }
 
 }  // namespace sv

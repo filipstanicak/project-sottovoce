@@ -14,6 +14,8 @@ namespace {
 constexpr float kEyes = 1.55f;
 /// From one middle to the next, and how much of it is made up for in one tick.
 constexpr float kElbowRoom = 0.68f;
+/// Whoever is higher by that is on a roof or in the air, and in nobody's way.
+constexpr float kOverhead = 1.5f;
 constexpr float kGivesWay = 0.035f;
 /// Seconds. Whoever has walked into a company this lately has joined it; whoever only stood there
 /// while it came by has not.
@@ -118,7 +120,8 @@ void Round::keep_apart() {
 		for (std::size_t j = i + 1; j < all.size(); ++j) {
 			const Vec3 way = {all[j]->at.x - all[i]->at.x, 0.0f, all[j]->at.z - all[i]->at.z};
 			const float far = way.length();
-			if (far >= kElbowRoom || all[i]->doing == Doing::Dies || all[j]->doing == Doing::Dies) continue;
+			const bool above = std::abs(all[j]->at.y - all[i]->at.y) > kOverhead;
+			if (above || far >= kElbowRoom || all[i]->doing == Doing::Dies || all[j]->doing == Doing::Dies) continue;
 			const Vec3 aside = far > 0.01f ? way * (1.0f / far) : Vec3{1.0f, 0.0f, 0.0f};
 			const float much = std::min((kElbowRoom - far) * 0.5f, kGivesWay);
 			give_way(*all[i], aside * -much);

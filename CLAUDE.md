@@ -291,6 +291,9 @@ owner calls the beta — is [ROADMAP §8.3](docs/40_backlog/ROADMAP.md)**, measu
 
 ### Recent, newest first
 
+- **2026-12-31 — in Unreal one leaps from a roof at whoever stands below (ADR-0039).** From 3 m up and up to 8 m off, six scenes
+  (`skyfalls.py`, numbers 25–30); a stun has no such reach. `sv::duel::flown` is the way, `FSvFilm::Aloft` the view. One's own
+  figure had been posed thirty times a second in every kill: now in every frame. Next: benches, then hiding places.
 - **2026-12-30 — in Unreal ten figures wear a MetaHuman's head (ADR-0038).** Heads, skin, eyes and beards from the engine's
   presets, laid on our own plan of a head; the child keeps its own. In `sottovoce-content` alone, never here. `FSvFace` blinks.
   A new material on a face needs *used with morph targets*, or the whole face goes grey while it moves.
@@ -463,10 +466,11 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 | 25 | Scoring, HUD and menus as the reference | **Settled 2026-12-29**, ADR-0032, ADR-0033, Unreal only. Open: its ten-minute match with six to eight players against our eight minutes with four to six | after the first human playtest |
 | 26 | A lock instead of *Identified* | **Settled 2026-12-29**, ADR-0034, Unreal only. Open: braking slower in the rules too (`TUN-SPEED-DECEL` 24) | no: slow must stay always available (ADR-0012) |
 | 27 | Bots with believable ways | **Settled 2026-12-29**, ADR-0035, Unreal only. Open: roofs and climbing for them | after the first human playtest |
-| 28 | Kills as scenes, seen alike by everybody | **Settled 2026-12-30**, ADR-0036, Unreal only. Open: blood; own scenes from above, on a bench, out of a hiding place | from above first |
+| 28 | Kills as scenes, seen alike by everybody | **Settled 2026-12-30**, ADR-0036, Unreal only. Open: blood | — |
 | 29 | More personas, and more dangerous ones | **Settled 2026-12-30**, ADR-0037, Unreal only: Cerusico and Giullare. Open: ids for them once the network is built | — |
 | 30 | A new Pesatore, airs for all six, falls and rolls anew | **Settled 2026-12-30**, ADR-0037 and ADR-0036 amended, Unreal only | — |
 | 31 | MetaHuman heads for all figures | **Settled 2026-12-30**, ADR-0038, Unreal only. Open: Epic's service for finer skin, which wants the owner's sign-in | after a look at them in play |
+| 32 | Kill scenes of their own from above, on a bench, out of a hiding place | **From above settled 2026-12-31**, ADR-0039, Unreal only. Open: the value of `TUN-KILL-LEAP-RANGE` 8 m; bench and hiding place are next | keep 8 m until several humans have played |
 | 19 | The rules review | **Settled 2026-12-28, all as proposed**: ADR-0027; no balance target, and the kill-cam decided, after the first playtest with several humans; wordless voices for fillers; the reference machine is an RTX 2060; acceptance criteria live in the stories only | — |
 
 **Also open, unnumbered:** ADR-0023 C, the cloud's 6.0 s against the reference's ~4 s.
@@ -481,7 +485,7 @@ settled row stays, one line, so nobody re-opens it. The full reasoning is in the
 |---|---|
 | CI | 9 jobs, of which 7 are required check contexts on `main`: the two suite partitions, `test / architecture + unit` and `test / integration`, run as well and are summarised by the required aggregator `test`. A job that starts and ends in the same second with zero steps is a **billing refusal, not a crash** — trap 6. `.ci/run_gut.sh` refuses a suite that ran fewer scripts than exist on disk |
 | Tests | **66 arch + 259 unit + 34 integration scripts**, holding 268 + 2 137 + 248 tests and 1 929 + 38 481 + 717 assertions (measured 2026-12-28; integration 192.3 s here, 178 s in CI). **Eight are `pending` by design**, seven unit and one integration, each reporting a finding code cannot fix — among them upstream at 145 % and downstream at 112 % of budget, the crowd's wire cost, two spawn rules GDD-05 §2.7 is short of, and an NPC aimed into the void. The script counts are guarded by `test_claude_md_counts_are_current.gd`; the rest is a snapshot. The integration budget is 220 s, enforced in CI |
-| Tuning | **328** tunables in 14 resource classes; **39** cross-field invariants, all asserting. Eight IDs deprecated and never reused (TUNABLES §19); three neutralised at 0 with their IDs live: `TUN-SCORE-RECKLESS` (ADR-0013), `TUN-SUSPICION-GAIN-OPEN` (ADR-0020) and `TUN-STUN-MIN-TIER` (ADR-0022 A). `test_tunables_match_the_document.gd` holds the shipped profile to TUNABLES |
+| Tuning | **329** tunables in 14 resource classes; **39** cross-field invariants, all asserting. Eight IDs deprecated and never reused (TUNABLES §19); three neutralised at 0 with their IDs live: `TUN-SCORE-RECKLESS` (ADR-0013), `TUN-SUSPICION-GAIN-OPEN` (ADR-0020) and `TUN-STUN-MIN-TIER` (ADR-0022 A). `test_tunables_match_the_document.gd` holds the shipped profile to TUNABLES |
 | Autoloads | Eight. `Tuning` precomputes durations into two tick tables, 30 Hz and 60 Hz — trap 9 |
 | Strings | `data/strings/en.csv`, 232 keys, read by both builds |
 | Boot | Branches on `--server`; 8 CLI flags parsed in pure Core; 5 export presets. The server boots into `LOBBY` and **simulates nothing** below `TUN-LOBBY-MIN-PLAYERS` 4 — `--min-players` lowers it, and `sandbox.bat` passes 1 |

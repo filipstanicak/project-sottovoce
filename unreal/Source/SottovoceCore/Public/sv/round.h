@@ -123,10 +123,11 @@ public:
 	const Tuning& tuning() const { return tuning_; }
 	std::vector<score::Standing> standings() const;
 	int hunter_of(int id) const;
-	/// Whom a press would reach: anybody, because it may not say who is who (ADR-0025).
-	int in_reach_of(int id) const;
+	/// Whom a press would reach: anybody, because it may not say who is who (ADR-0025). `leaping`: from above too.
+	int in_reach_of(int id, bool leaping = false) const;
 	/// The one picked out if a blow reaches them; whoever is nearest if nobody is picked out.
-	int strikes_at(int id) const;
+	int strikes_at(int id, bool leaping = false) const;
+	bool kill_ready(int id) const { return free(id) && strikes_at(id, true) != kNobody; }
 	/// Whom a lock would take now.
 	int in_view_of(int id, const Local& you, bool aimed) const;
 	bool stun_ready(int id) const;
@@ -150,7 +151,9 @@ private:
 	void walk_along(const Local& you);
 	void hunt(Player& p);
 	void drain_chases();
-	bool can_reach(int id, const Figure& one) const;
+	bool can_reach(int id, const Figure& one, bool leaping) const;
+	/// Whether `one` stands far enough below to be leapt at, and what of it nothing is in the way of (ADR-0039).
+	bool leaps_at(int id, const Figure& one) const;
 	const Figure* somebody(int id) const;
 	void press_lock(int who, const Local& you);
 	void keep_lock(Player& p);
@@ -160,8 +163,8 @@ private:
 	KillFacts facts_of(int killer, int victim) const;
 	void land(int killer, Blow& blow);
 	void step_to(Figure& striker, Figure& struck);
-	/// Which of the scenes it is and where the two of them go for it.
-	void set_the_scene(Player& killer, Figure& dies);
+	/// Which of the scenes it is and where the two of them go for it. The ticks of air before it begins.
+	int set_the_scene(Player& killer, Figure& dies);
 	/// Nobody stands in anybody. The one with hands is given way to.
 	void keep_apart();
 	void land_on_a_civilian(int killer, int victim);

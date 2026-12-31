@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "sv/ticks.h"
+
 namespace sv::duel {
 namespace {
 
@@ -15,10 +17,15 @@ constexpr Scene kAll[kScenes] = {
 	{0.80f, kFacing, 0.5f}, {0.44f, 0.0, 0.5f}, {0.82f, kFacing, 1.5f}, {0.40f, 0.0, 1.7f},   // cantatrice
 	{0.76f, kFacing, 0.5f}, {0.46f, 0.0, 0.5f}, {0.42f, kFacing, 1.5f}, {0.50f, 0.0, 1.8f},   // cerusico
 	{0.80f, kFacing, 0.5f}, {0.56f, 0.0, 1.4f}, {0.42f, kFacing, 1.4f}, {0.46f, 0.0, 1.7f},   // giullare
-	{0.62f, kTau * 0.25, 0.0f}};
+	{0.62f, kTau * 0.25, 0.0f},                                                               // whoever lies there
+	{0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.5f},                   // from above, in the same order
+	{0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.4f}, {0.42f, kFacing, 1.4f}};
 /// Metres by which both give way to a wall at a time, and at the most.
 constexpr float kGives = 0.25f;
 constexpr float kGivesMost = 2.0f;
+
+/// Seconds between two looks along a flight.
+constexpr double kLook = 0.04;
 
 Vec3 ahead(double yaw) { return {float(std::sin(yaw)), 0.0f, float(std::cos(yaw))}; }
 
@@ -26,7 +33,9 @@ Vec3 ahead(double yaw) { return {float(std::sin(yaw)), 0.0f, float(std::cos(yaw)
 
 const Scene& scene(int number) { return kAll[std::clamp(number, 0, kScenes - 1)]; }
 
-Kind kind_of(int number) { return number == kDown ? Kind::Down : Kind(number % kKinds); }
+Kind kind_of(int number) { return number >= kAbove ? Kind::Above : number == kDown ? Kind::Down : Kind(number % kKinds); }
+
+int face_of(int number) { return number >= kAbove ? number - kAbove : number == kDown ? -1 : number / kKinds; }
 
 int choose(int face, const Figure& striker, const Figure& struck, bool runs, bool lies) {
 	if (lies || face < 0 || face >= kPersonas) return kDown;
@@ -36,7 +45,7 @@ int choose(int face, const Figure& striker, const Figure& struck, bool runs, boo
 	return face * kKinds + (runs ? 2 : 0) + (from_behind ? 1 : 0);
 }
 
-void place(int number, Figure& striker, Figure& struck, const Streets& streets) {
+bool place(int number, Figure& striker, Figure& struck, const Streets& streets) {
 	const Scene& is = scene(number);
 	struck.steps_to = struck.at;
 	if (kind_of(number) == Kind::Down) {
@@ -59,10 +68,47 @@ void place(int number, Figure& striker, Figure& struck, const Streets& streets) 
 		if (!room) continue;
 		struck.steps_to = falls;
 		striker.steps_to = stands;
-		return;
+		return true;
 	}
 	striker.steps_to = meets - way * is.apart;
 	if (!streets.open(striker.steps_to)) striker.steps_to = striker.at;
+	return false;
+}
+
+int flight_ticks(Vec3 from, Vec3 to, bool jumps, const Tuning& t) {
+	const double launch = jumps ? t.movement.gapjump_launch : 0.0;
+	const double drop = std::max(double(from.y) - to.y, 0.0);
+	const double takes = (launch + std::sqrt(launch * launch + 2.0 * kGravity * drop)) / kGravity;
+	return net_ticks(std::max(takes, kLands), t);
+}
+
+Vec3 flown(Vec3 from, Vec3 to, double gone, double whole) {
+	const double now = std::clamp(gone, 0.0, whole);
+	const double rises = (double(to.y) - from.y) / whole + 0.5 * kGravity * whole;
+	const Vec3 line = from + (to - from) * float(now / whole);
+	return {line.x, float(from.y + rises * now - 0.5 * kGravity * now * now), line.z};
+}
+
+Vec3 carried(const Figure& striker, double now, const Tuning& t) {
+	const double gone = (now - striker.since + striker.lead) / t.net.server_tick;
+	return flown(striker.leaves, striker.steps_to, gone, double(striker.lead + net_ticks(kLands, t)) / t.net.server_tick);
+}
+
+bool flies(const Figure& striker, double now, const Tuning& t) {
+	return striker.doing == Doing::Kills && kind_of(striker.scene) == Kind::Above && now - striker.since < net_ticks(kLands, t);
+}
+
+bool clear(Solids solids, Vec3 from, Vec3 to, double whole) {
+	Vec3 at = from;
+	for (double now = kLook; now < whole; now += kLook) {
+		const Vec3 next = flown(from, to, now, whole);
+		for (const float height : {0.4f, 1.0f, 1.7f}) {
+			const Vec3 up = {0.0f, height, 0.0f};
+			if (covered(solids, next + up) || cast_ray(solids, at + up, next + up)) return false;
+		}
+		at = next;
+	}
+	return true;
 }
 
 }  // namespace sv::duel

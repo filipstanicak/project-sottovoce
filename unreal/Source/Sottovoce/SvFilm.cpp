@@ -2,6 +2,7 @@
 
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "SvBody.h"
 #include "SvEase.h"
 #include "SvFigure.h"
@@ -37,6 +38,17 @@ namespace
 	constexpr double LegsCost = 1.5;         // A parapet that hides them from the waist down.
 	constexpr double Waist = 55.0;           // Centimetres above the ground.
 	constexpr double LensHas = 130.0;
+	constexpr double CutsAt = 0.40;          // Seconds into a scene from above: from the one who falls to the one below.
+	constexpr double FellFrom = 40.0;        // Degrees: nearly from where his face is coming to,
+	constexpr double FellHigh = 42.0;        // centimetres above the ground, and with both feet off it a good way to go.
+	constexpr double FellFar = 250.0;
+	constexpr double FellLens = 60.0;
+	constexpr double LensUntil = 1.15;       // Seconds in at which it is as narrow as ever.
+	constexpr double BehindHim = 200.0;      // Centimetres behind and over whoever leaps.
+	constexpr double OverHim = 150.0;
+	constexpr double BesideHim = 95.0;       // Or his own back would hide whom he falls on.
+	constexpr double AloftHalf = 0.09;
+	constexpr double CutsFrom = 700.0;       // Centimetres off, one does not fly there.
 	const FName Seen[] = {TEXT("Neck"), TEXT("Neck"), TEXT("Hips")};
 
 	/// The middle of what there is to see of the two.
@@ -74,9 +86,30 @@ namespace
 FVector FSvFilm::Around(const FVector& Middle, const FVector& Ahead, int32 OnSide, double Seconds) const
 {
 	const double Part = FMath::SmoothStep(0.0, 1.0, FMath::Min(Seconds / Lasts, 1.0));
-	const double Off = FMath::Lerp(From, To, Part) * OnSide;
+	const double Off = FMath::Lerp(bFell ? FellFrom : From, To, Part) * OnSide;
 	const FVector Way = Ahead.RotateAngleAxis(Off, FVector::ZAxisVector);
-	return FVector(Middle.X + Way.X * Reach, Middle.Y + Way.Y * Reach, Floor + FMath::Lerp(High, Low, Part));
+	return FVector(Middle.X + Way.X * Reach, Middle.Y + Way.Y * Reach, Floor + FMath::Lerp(bFell ? FellHigh : High, Low, Part));
+}
+
+FSvShot FSvFilm::Aloft(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Dt)
+{
+	const FVector Hips = Striker.Joint(TEXT("Hips"));
+	FVector Wants = Hips - Ahead * BehindHim + FVector(-Ahead.Y, Ahead.X, 0.0) * BesideHim + FVector(0.0, 0.0, OverHim);
+	Wants = Hips + (Wants - Hips) * Free(World, Hips, Wants);
+	const FVector Down = FMath::Lerp(Hips, Struck.Joint(TEXT("Neck")), 0.6);
+	if (!bAloft)
+	{
+		// Whoever leaps is taken along from where he looks already.
+		const APlayerController* Player = World.GetFirstPlayerController();
+		const FVector Has = Player != nullptr && Player->PlayerCameraManager != nullptr ? Player->PlayerCameraManager->GetCameraLocation() : Wants;
+		Eye = FVector::Dist(Has, Wants) < CutsFrom ? Has : Wants;
+		Looks = Down;
+		EyeSpeed = LooksSpeed = FVector::ZeroVector;
+		bAloft = true;
+	}
+	SvSpring::Follow(Eye, EyeSpeed, Wants, AloftHalf, Dt);
+	SvSpring::Follow(Looks, LooksSpeed, Down, AloftHalf, Dt);
+	return {Eye, Looks, FellLens};
 }
 
 bool FSvFilm::Over(double Seconds) { return Seconds > Lasts; }
@@ -126,9 +159,14 @@ void FSvFilm::Choose(const UWorld& World, const FVector& Middle, const FVector& 
 	}
 }
 
-FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Seconds, const TArray<FVector>& Others, double Dt)
+FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Seconds, const TArray<FVector>& Others, double Dt, bool bLeaps)
 {
-	const bool bOver = Over(Seconds) && Runs();
+	if (bLeaps && Seconds < CutsAt && Side == 0)
+	{
+		return Aloft(World, Striker, Struck, Ahead, Dt);
+	}
+	const bool bBegun = Side != 0;
+	const bool bOver = Over(Seconds) && bBegun;
 	if (bOver)
 	{
 		// It stays where it is and sinks its look to whoever is left there.
@@ -139,15 +177,16 @@ FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USv
 	// Whoever did it is never seen without his head.
 	const double Top = Striker.Joint(TEXT("Neck")).Z + Crown;
 	const double Opens = FMath::Tan(FMath::DegreesToRadians(Lens * 0.5));
-	Middle.Z = FMath::Max(Middle.Z, Top - Reach * (Runs() ? Arm : 1.0) * Opens);
-	if (!Runs())
+	Middle.Z = FMath::Max(Middle.Z, Top - Reach * (bBegun ? Arm : 1.0) * Opens);
+	if (!bBegun)
 	{
-		Floor = Striker.GetComponentLocation().Z;
+		bFell = bLeaps;
+		Floor = (bLeaps ? Struck : Striker).GetComponentLocation().Z;
 		Choose(World, Middle, Ahead, Others);
 		Looks = Middle;
 		LooksSpeed = FVector::ZeroVector;
 		Arm = 1.0;
-		Reach = Far;
+		Reach = bFell ? FellFar : Far;
 		Lift = Rises(World, Middle, Around(Middle, Ahead, Side, 0.0));
 		LiftSpeed = 0.0;
 	}
@@ -157,7 +196,7 @@ FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USv
 	Middle.Z = FMath::Lerp(Middle.Z, (Top + Lowest) * 0.5, Down);
 	SvSpring::Follow(Looks, LooksSpeed, Middle, LooksHalf, Dt);
 	const double Spread = FMath::Max(FVector::Dist2D(Striker.Joint(TEXT("Hips")), Struck.Joint(TEXT("Neck"))), FVector::Dist2D(Struck.Joint(TEXT("Foot0")), Struck.Joint(TEXT("Neck"))));
-	SvSpring::Follow(Reach, ReachSpeed, FMath::Max(Far + Farther * Spread, Down * Close * (Top - Lowest) * 0.5 / (Opens * HighForWide)), ReachHalf, Dt);
+	SvSpring::Follow(Reach, ReachSpeed, FMath::Max((bFell ? FellFar : Far) + Farther * Spread, Down * Close * (Top - Lowest) * 0.5 / (Opens * HighForWide)), ReachHalf, Dt);
 	FVector Wants = Around(Looks, Ahead, Side, Seconds);
 	SvSpring::Follow(Lift, LiftSpeed, Rises(World, Looks, Wants), LiftHalf, Dt);
 	Wants.Z += Lift;
@@ -165,7 +204,8 @@ FSvShot FSvFilm::Update(const UWorld& World, const USvFigure& Striker, const USv
 	const double Has = Free(World, Looks, Wants);
 	Arm = Has < Arm ? Has : FMath::Lerp(Arm, Has, 1.0 - FMath::Exp2(-Dt / ComesBackHalf));
 	Eye = Looks + (Wants - Looks) * FMath::Max(Arm, Nearest / Reach);
-	return {Eye, Looks, Lens};
+	const double Narrow = bFell ? FMath::SmoothStep(CutsAt, LensUntil, Seconds) : 1.0;
+	return {Eye, Looks, FMath::Lerp(FellLens, Lens, Narrow)};
 }
 
 bool FSvFilm::InTheWay(const FVector& Feet) const

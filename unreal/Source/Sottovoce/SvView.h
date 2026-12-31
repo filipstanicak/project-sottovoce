@@ -89,6 +89,8 @@ struct FSvView
 	double Beat = 1.0;
 	int32 Above = 0;
 	bool bSeen = false;
+	/// A blow would arrive, from a roof too; and whether it would without leaping, as a stun has to.
+	bool bKills = false;
 	bool bInReach = false;
 	/// Of the two tricks: 0 is ready, 1 just used, and the seconds left.
 	double Cooling[2] = {};

@@ -191,7 +191,7 @@ namespace
 			switch (Act)
 			{
 			case EAct::None: return INDEX_NONE;
-			case EAct::Kill: return Slay + (Scene == sv::duel::kDown ? sv::duel::kKinds : Scene % sv::duel::kKinds);
+			case EAct::Kill: return Slay + int32(sv::duel::kind_of(Scene));
 			case EAct::Die: return Slain + Scene;
 			default: return Climb + int32(Act) - 1;
 			}

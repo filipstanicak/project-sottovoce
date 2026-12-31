@@ -28,6 +28,11 @@ SvDuel::FBlade SvDuel::BladeOf(int32 Scene)
 	case 3: case 11: case 15: return {1, 0.70, 1.90};
 	case 13: return {1, 0.45, 2.15};     // The singer puts it back into her hair,
 	case 14: return {1, 0.30, 2.40};     // and once she shows it round.
+	case 25: return {1, 0.60, 1.90};     // From above: out in the air already, or there would be no time for it.
+	case 27: return {1, 0.06, 2.45, true};
+	case 28: return {1, 0.40, 1.74};
+	case 29: return {1, 0.50, 1.80};
+	case 30: return {1, 0.60, 1.62};
 	default: return Usual;
 	}
 }

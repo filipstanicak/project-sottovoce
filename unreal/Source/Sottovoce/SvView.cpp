@@ -65,6 +65,7 @@ void FSvReader::ReadYou(const sv::Round& Round)
 	Is.Tier = int32(You.tier);
 	Is.bHidden = You.heat.blending;
 	Is.bInReach = Round.stun_ready(kYou);
+	Is.bKills = Round.kill_ready(kYou);
 	for (int32 I = 0; I < 2; ++I)
 	{
 		Is.Cooling[I] = Round.cooling(kYou, sv::Trick(I));

@@ -50,8 +50,12 @@ public:
 		sv::figure::Acting Looks;
 		sv::Vec3 To;
 		double Seconds = 0.0;
+		/// Through the air: no ground, no wall and no weight, only the way it is told.
+		bool bFlies = false;
 	};
 	void Hold(const FHeld& How);
+	/// The same between two ticks, once a frame: told thirty times a second, one's own blow would stutter.
+	void Seem(const sv::figure::Acting& Does) { Held.Looks = Does; }
 	/// Looked at from there, until it is called with nothing.
 	void Watch(const std::optional<FSvShot>& From) { Shot = From; }
 	/// The place a company has for it, from the round. It is walked there while no hand is on the stick.

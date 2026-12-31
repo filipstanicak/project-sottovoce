@@ -240,6 +240,7 @@ block says what it used to get wrong.*
 | `kill_corpse_spawn_delay` | float | — | 0.9 |
 | `kill_scene_duration` | float | 2.0–3.0 | 2.6 |
 | `kill_scene_contact` | float | 0.6–1.4 | 1.1 |
+| `kill_leap_range` | float | 5.0–10.0 | 8.0 |
 | `stun_range` | float | 2.5–4 | 3 |
 | `stun_facing_cone` | float | 90–180 | 120 |
 | `stun_min_tier` | float | — | 0 |
