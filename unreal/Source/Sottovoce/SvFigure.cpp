@@ -8,6 +8,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "SvFigureAnim.h"
+#include "sv/duel.h"
 
 namespace
 {
@@ -17,6 +18,11 @@ namespace
 	/// The part of a movement in which the cloth sinks, or in getting up is lifted again.
 	struct FSinks { sv::figure::Act Act; double From; double To; };
 	constexpr FSinks Sinks[] = {{sv::figure::Act::Fall, 0.05, 0.40}, {sv::figure::Act::Rise, 0.60, 0.25}};
+	/// And in which a gown comes to lie over a lap, or leaves it again.
+	constexpr FSinks Laps[] = {{sv::figure::Act::SitDown, 0.35, 0.90}, {sv::figure::Act::Sit, -1.0, -0.5}, {sv::figure::Act::StandUp, 0.60, 0.10}};
+	/// Centimetres the hips are up when somebody struck on a bench does not sit there any more, and when they do.
+	constexpr double SitsNoMore = 80.0;
+	constexpr double SitsStill = 60.0;
 
 	/// Centimetres the hips are up when the cloth begins to sink, and when it lies.
 	constexpr double SinksFrom = 48.0;
@@ -153,40 +159,48 @@ void USvFigure::SetPace(double MetresPerSecond)
 }
 
 /// A gown has a second shape, sunk onto the legs. Without it a stiff one stands open like an
-/// umbrella over whoever lies in it. A figure without such cloth has no such shape.
-/// The importer drops the shapes' names. A face has eight of them and cloth has this one.
-void USvFigure::LetTheClothLie(sv::figure::Act Act, double Part)
+/// umbrella over whoever lies in it. The singer's has a third, for sitting. A figure without such
+/// cloth has no such shape, and a face has eight of its own.
+void USvFigure::LetTheClothLie(const sv::figure::Acting& Does)
 {
-	double Lies = 0.0;
-	for (const FSinks& One : Sinks)
+	const auto Part = [&Does](TConstArrayView<FSinks> All)
 	{
-		if (One.Act == Act)
+		double Is = 0.0;
+		for (const FSinks& One : All)
 		{
-			Lies = FMath::SmoothStep(0.0, 1.0, (Part - One.From) / (One.To - One.From));
+			Is = One.Act == Does.act ? FMath::SmoothStep(0.0, 1.0, (Does.part - One.From) / (One.To - One.From)) : Is;
 		}
-	}
-	if (Act == sv::figure::Act::Die)
+		return Is;
+	};
+	double Lies = Part(Sinks);
+	double Sits = Part(Laps);
+	if (Does.act == sv::figure::Act::Die)
 	{
 		// Every one of them falls at its own moment.
-		Lies = 1.0 - FMath::SmoothStep(SinksTo, SinksFrom, Joint(TEXT("Hips")).Z - GetComponentLocation().Z);
+		const double High = Joint(TEXT("Hips")).Z - GetComponentLocation().Z;
+		Lies = 1.0 - FMath::SmoothStep(SinksTo, SinksFrom, High);
+		Sits = sv::duel::on_a_bench(Does.scene) ? (1.0 - FMath::SmoothStep(SitsStill, SitsNoMore, High)) * (1.0 - Lies) : 0.0;
 	}
-	if (FMath::IsNearlyEqual(Lies, Lying, 0.001))
+	if (FMath::IsNearlyEqual(Lies, Lying, 0.001) && FMath::IsNearlyEqual(Sits, Sitting, 0.001))
 	{
 		return;
 	}
 	Lying = Lies;
+	Sitting = Sits;
 	for (USkeletalMeshComponent* One : Parts)
 	{
-		if (const auto& Shapes = One->GetSkeletalMeshAsset()->GetMorphTargets(); Shapes.Num() == 1)
+		const auto& Shapes = One->GetSkeletalMeshAsset()->GetMorphTargets();
+		for (int32 I = 0; I < Shapes.Num() && Shapes.Num() < 3; ++I)
 		{
-			One->SetMorphTarget(Shapes[0]->GetFName(), float(Lies));
+			// The importer drops the shapes' names, and this one was made after it.
+			One->SetMorphTarget(Shapes[I]->GetFName(), float(Shapes[I]->GetFName() == TEXT("Sits") ? Sits : Lies));
 		}
 	}
 }
 
 void USvFigure::SetAct(const sv::figure::Acting& Does)
 {
-	LetTheClothLie(Does.act, Does.part);
+	LetTheClothLie(Does);
 	Face.Update(GetWorld()->GetTimeSeconds(), Does, Parts);
 	const float Wide = Does.act == sv::figure::Act::Die || Does.act == sv::figure::Act::Kill ? Thrown : 1.0f;
 	if (!Parts.IsEmpty() && Parts[0]->BoundsScale != Wide)

@@ -80,7 +80,7 @@ bool they_stand_as_it_was_made() {
 		if (i % 3 == 1) striker.at.y += 1.6f;
 		if (i % 3 == 2) struck.at.y += 0.8f;
 		if (!streets().open(striker.at) || !streets().straight(striker.at, struck.at)) continue;
-		const int number = i % sv::duel::kScenes;
+		const int number = i % sv::duel::kBench;   // Those of a bench are test_benches.cpp's.
 		const sv::duel::Scene& is = sv::duel::scene(number);
 		sv::duel::place(number, striker, struck, streets());
 		const Vec3 way = struck.steps_to - striker.steps_to;

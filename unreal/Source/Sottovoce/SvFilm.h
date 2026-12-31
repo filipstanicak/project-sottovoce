@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "sv/duel.h"
 
 class USvFigure;
 
@@ -21,7 +22,7 @@ class FSvFilm
 {
 public:
 	/// Once a frame. `Ahead` is the way the striker looks in the scene, `Seconds` how far into it, `Others` where everybody else stands.
-	FSvShot Update(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Seconds, const TArray<FVector>& Others, double Dt, bool bLeaps);
+	FSvShot Update(const UWorld& World, const USvFigure& Striker, const USvFigure& Struck, const FVector& Ahead, double Seconds, const TArray<FVector>& Others, double Dt, sv::duel::Kind Kind);
 	void End() { Side = 0; bAloft = false; }
 	bool Runs() const { return Side != 0 || bAloft; }
 	/// Once it is over, whoever is left there is looked at, and the other may go.
@@ -44,6 +45,9 @@ private:
 	bool bAloft = false;
 	/// It fell from above: seen from its front and from low down, instead of from the side.
 	bool bFell = false;
+	/// Degrees off the way the striker looks, at first and at last.
+	double Begins = 0.0;
+	double Ends = 0.0;
 	FVector EyeSpeed = FVector::ZeroVector;
 	double Floor = 0.0;
 	double Arm = 0.0;

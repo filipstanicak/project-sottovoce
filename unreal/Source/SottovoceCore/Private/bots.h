@@ -27,6 +27,11 @@ private:
 	int ticks(double seconds) const;
 	double patience() const;
 
+	// bots_bench.cpp
+	bool makes_for_a_bench(float most);
+	bool rests();
+	bool gets_up();
+
 	// bots_hunt.cpp
 	void hunt();
 	void compare();

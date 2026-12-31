@@ -102,7 +102,7 @@ void SSvMenu::About(FSvPaint& P) const
 
 void SSvMenu::Controls(FSvPaint& P) const
 {
-	static const TCHAR* const Rows[] = {TEXT("walk"), TEXT("look"), TEXT("run"), TEXT("slow"), TEXT("climb"), TEXT("kill"), TEXT("stun"), TEXT("first"), TEXT("second"), TEXT("scan"), TEXT("scores"), TEXT("pause")};
+	static const TCHAR* const Rows[] = {TEXT("walk"), TEXT("look"), TEXT("run"), TEXT("slow"), TEXT("climb"), TEXT("kill"), TEXT("stun"), TEXT("first"), TEXT("second"), TEXT("sit"), TEXT("scan"), TEXT("scores"), TEXT("pause")};
 	double Y = 200.0;
 	P.Text(560.0, Y - 34.0, SvWords::Say(TEXT("menu.keyboard")), 18.0, SvColour::Quiet);
 	P.Text(1080.0, Y - 34.0, SvWords::Say(TEXT("menu.pad")), 18.0, SvColour::Quiet);

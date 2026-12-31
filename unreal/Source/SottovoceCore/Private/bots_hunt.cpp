@@ -31,6 +31,8 @@ constexpr double kWatchesLonger = 5.0;
 /// Metres.
 constexpr double kHurriesFrom = 34.0;
 constexpr double kWalksFrom = 13.0;
+/// How often the patient watch a place from a bench.
+constexpr double kWouldWaitSitting = 0.3;
 constexpr float kSearches = 16.0f;
 constexpr double kBeside = 1.2;
 constexpr float kShoulderToShoulder = 2.6f;
@@ -119,6 +121,7 @@ double StandIn::pace_for(double metres) {
 /// Where the Compass points, about as far as its cone lets one guess. Within its full ring it says
 /// nothing any more, and one looks into the companies near by.
 void StandIn::search() {
+	if (rests()) return;
 	const Tuning& t = round_.tuning_;
 	const Vec3 here = me_.body.at;
 	const Vec3 there = round_.player(me_.contract).body.at;
@@ -179,6 +182,7 @@ bool StandIn::looks_about() {
 
 /// Another company near by, or a corner of the place.
 void StandIn::search_near() {
+	if (!round_.crowd_.benches().seats().empty() && chance(kWouldWaitSitting * patience()) && makes_for_a_bench(kSearches)) return;
 	if (chance(0.25 + 0.75 * patience()) || mind_.joins) {
 		if (seeks_company(kSearches)) return;
 	}
@@ -192,6 +196,7 @@ void StandIn::search_near() {
 
 /// From behind and no faster than one has to. Whoever runs is run after.
 void StandIn::close_in(const Figure& one) {
+	if (gets_up()) return;
 	const Tuning& t = round_.tuning_;
 	const double metres = compass::distance_to(me_.body.at, one.at);
 	if (metres < kBeside) {

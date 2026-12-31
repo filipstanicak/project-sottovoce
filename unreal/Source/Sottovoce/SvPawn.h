@@ -59,7 +59,10 @@ public:
 	/// Looked at from there, until it is called with nothing.
 	void Watch(const std::optional<FSvShot>& From) { Shot = From; }
 	/// The place a company has for it, from the round. It is walked there while no hand is on the stick.
-	void Lead(const std::optional<sv::Slot>& Place) { Led = Place; LedFor = 0.0; }
+	/// `bInsists` when it was asked for: then the stick that was held already does not stop it.
+	void Lead(const std::optional<sv::Slot>& Place, bool bInsists) { Led = Place; LedFor = 0.0; bLedOn = bInsists; }
+	/// Whether a hand is on the stick, also while the body does not listen to it.
+	bool HandsOn() const { return bHandsOn; }
 	/// Where the player looks, as of this frame and not of the last step.
 	double LooksAt() const { return Looks; }
 	void Wear(const FString& Who);
@@ -97,6 +100,8 @@ private:
 	double Owed = 0.0;
 	std::optional<sv::Slot> Led;
 	double LedFor = 0.0;
+	bool bLedOn = false;
+	bool bHandsOn = false;
 	double Looks = 0.0;
 	double LooksUp = 0.0;
 	/// Where the figure is drawn, a little behind where the rule has it.

@@ -58,6 +58,10 @@ FSvFingers::FBent FSvFingers::Wants(const sv::figure::Acting& Does, double Pace,
 		return Fist;
 	case EAct::Talk:
 		return {9.0, 16.0};
+	case EAct::SitDown:
+	case EAct::Sit:
+	case EAct::StandUp:
+		return Hangs;
 	case EAct::Plunge:
 		return Spread;
 	case EAct::Die:

@@ -23,6 +23,9 @@ constexpr double kNearEnough = 0.05;
 constexpr double kCatchesUp = 1.6;
 /// A company comes to rest over this last stretch, instead of stopping dead.
 constexpr float kArrived = 0.6f;
+/// Metres before a bench that whoever leads a company to it comes to.
+constexpr float kBeforeABench = 1.2f;
+constexpr int kSitsLonger = 3;
 
 /// Metres behind, with a corner in between, and ticks between two looks for a way.
 constexpr double kLosesThem = 1.2;
@@ -116,14 +119,19 @@ Figure* Crowd::find(int id) {
 	return at < 0 || at >= int(people_.size()) ? nullptr : &people_[std::size_t(at)];
 }
 
-void Crowd::walk_on(Company& company) {
-	company.feet.go(streets_.way(company.lead.at, streets_.somewhere(rng_)));
+void Crowd::walk_on(Company& company, int tick) {
+	company.bench = -1;
+	company.bench = chooses_a_bench(company.lead.at);
+	const Vec3 to = company.bench >= 0 ? benches_.before(company.bench, kBeforeABench) : streets_.somewhere(rng_);
+	company.feet.go(streets_.way(company.lead.at, to));
 	company.stands_until = 0;
+	for (const int member : company.members) benches_.rise(people_[std::size_t(member)], tick);
 }
 
 /// Walking they go two and two, standing they face each other round a middle.
 Vec3 Crowd::place_of(const Company& company, int index) const {
 	if (company.members.size() == 1) return company.lead.at;
+	if (company.stands_until > 0 && company.bench >= 0) return place_before(company, index);
 	Vec3 place;
 	if (company.stands_until > 0) {
 		const double turn = company.lead.yaw + kTau * (index + 0.5) / double(company.members.size());
@@ -166,22 +174,26 @@ void Crowd::step(Company& company, int tick, double dt) {
 	const MovementTuning& m = tuning_.movement;
 	const bool flees = tick < company.flees_until;
 	const double pace = flees ? tuning_.crowd.npc_speed_flee : tuning_.crowd.npc_speed_stroll;
-	if (company.stands_until > 0 && tick >= company.stands_until) walk_on(company);
+	if (company.stands_until > 0 && tick >= company.stands_until) walk_on(company, tick);
 	if (company.stands_until == 0) {
 		company.feet.step(company.lead, pace, dt, m);
 		if (company.feet.there()) {
-			company.stands_until = tick + rng_.range(net_ticks(kStandsLeast, tuning_), net_ticks(kStandsMost, tuning_));
+			company.stands_until = tick + rng_.range(net_ticks(kStandsLeast, tuning_), net_ticks(kStandsMost, tuning_)) * (company.bench >= 0 ? kSitsLonger : 1);
 		}
 	}
+	const bool rests = company.bench >= 0 && company.stands_until > 0;
+	if (rests) sit_down(company, tick);
+	const Vec3 middle = rests ? benches_.before(company.bench, 0.0f) : company.lead.at;
 	for (std::size_t i = 0; i < company.members.size(); ++i) {
 		Figure& one = people_[std::size_t(company.members[i])];
 		const bool together = company.stands_until > 0 && company.members.size() > 1;
-		one.talks = together && one.pace < 0.1 && std::size_t(tick / net_ticks(kHasTheWord, tuning_)) % company.members.size() == i;
-		if (one.doing != Doing::Moves) continue;
+		one.talks = together && one.pace < 0.1 && one.sitting == Sitting::None && std::size_t(tick / net_ticks(kHasTheWord, tuning_)) % company.members.size() == i;
+		if (one.doing != Doing::Moves && one.doing != Doing::Dies) benches_.leave(one);
+		if (one.doing != Doing::Moves || sits(one, tick, dt)) continue;
 		const Vec3 place = place_of(company, int(i));
 		keep_up(one, place, company.lead.pace, pace, tick, dt);
 		if (together && one.pace < 0.1) {
-			const Vec3 in = company.lead.at - one.at;
+			const Vec3 in = middle - one.at;
 			one.yaw = turn_to(one.yaw, std::atan2(double(in.x), double(in.z)), 2.5 * dt);
 		}
 	}
@@ -251,7 +263,8 @@ std::optional<Slot> Crowd::slot_of(const Guest& guest) const {
 
 std::optional<Slot> Crowd::slot_of(const Guest& guest, Vec3 from) const {
 	std::optional<Slot> slot = slot_of(guest);
-	if (guest.any() && !slot) {
+	// Before a bench there is no circle: whoever stands among them stands well.
+	if (guest.any() && !slot && companies_[std::size_t(guest.company)].bench < 0) {
 		// They have stopped and turned to each other. Whoever is left outside their circle steps up to it.
 		const Company& company = companies_[std::size_t(guest.company)];
 		const Vec3 middle = company.lead.at;
@@ -279,6 +292,7 @@ void Crowd::bury(int tick, const std::vector<Vec3>& eyes) {
 			const Vec3 place = place_of(company, int(i));
 			const auto seen = [&](Vec3 eye) { return eye.distance_to(place) < kOutOfSight || eye.distance_to(one.at) < kOutOfSight; };
 			if (std::any_of(eyes.begin(), eyes.end(), seen)) continue;
+			benches_.leave(one);
 			one.at = place;
 			one.doing = Doing::Moves;
 			one.pace = 0.0;
@@ -298,6 +312,8 @@ void Crowd::startle(Vec3 at, int tick, double metres) {
 		}
 		company.feet.go(streets_.way(company.lead.at, best));
 		company.stands_until = 0;
+		company.bench = -1;
+		for (const int member : company.members) benches_.rise(people_[std::size_t(member)], tick);
 		company.flees_until = tick + net_ticks(kFlees, tuning_);
 	}
 }

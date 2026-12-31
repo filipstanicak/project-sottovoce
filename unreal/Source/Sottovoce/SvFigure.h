@@ -44,7 +44,7 @@ public:
 
 private:
 	void StandIn();
-	void LetTheClothLie(sv::figure::Act Act, double Part);
+	void LetTheClothLie(const sv::figure::Acting& Does);
 	void Forge(int32 InHand);
 	void Draw(bool bIs);
 	void PutAway();
@@ -65,6 +65,7 @@ private:
 	TArray<int32> Plain;
 	int32 Shown = 0;
 	double Lying = 0.0;
+	double Sitting = 0.0;
 	FSvVeil Veil;
 	FSvFace Face;
 };

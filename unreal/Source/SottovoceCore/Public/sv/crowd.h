@@ -7,44 +7,13 @@
 #include <vector>
 
 #include "sv/api.h"
+#include "sv/benches.h"
+#include "sv/crowd_figure.h"
 #include "sv/rng.h"
 #include "sv/streets.h"
 #include "sv/tuning.gen.h"
 
 namespace sv {
-
-/// What a body is busy with. Moves is walking, running and standing alike.
-enum class Doing { Moves, Kills, Stuns, Stunned, Dies, Away, Chokes };
-
-struct Figure {
-	int id = 0;
-	/// 0 to 5 are the personas, the rest the trades no player wears.
-	int face = 0;
-	bool player = false;
-	Vec3 at;
-	double yaw = 0.0;
-	double pace = 0.0;
-	Doing doing = Doing::Moves;
-	/// The tick it began.
-	int since = 0;
-	/// Who fell to it, or whom it fell to.
-	int victim = 0;
-	/// Which scene that is, for both of them the same (sv/duel.h).
-	int scene = 0;
-	/// Ticks before `since` that it began with a leap from above, and where from (ADR-0039).
-	int lead = 0;
-	Vec3 leaves;
-	/// Where a blow is struck from: one step up to the other.
-	Vec3 steps_to;
-	/// Whom the two of them look at: a hand on the shoulder turns the other one round.
-	double turns_to = 0.0;
-	/// Has the word while its company stands together. The others listen.
-	bool talks = false;
-};
-
-inline constexpr int kPersonas = 6;
-inline constexpr int kFaces = 11;
-inline constexpr int kFirstCivilian = 100;
 
 /// Somebody's own feet on a way through the streets.
 class SV_API Feet {
@@ -60,18 +29,10 @@ private:
 	std::size_t next_ = 0;
 };
 
-/// The way a body turns: the short one, `most` radians of it.
-SV_API double turn_to(double from, double to, double most);
 /// The one step and turn of whoever strikes or is struck, `since` ticks after it began.
 SV_API void step_up(Figure& body, int since, const Tuning& t);
 /// Turns a body towards `to` and carries it there, `pace` metres a second at the most.
 SV_API void carry(Figure& body, Vec3 to, double pace, double dt, const MovementTuning& m);
-
-/// A place in which whoever stands is hidden, on the ground.
-struct Net {
-	Vec3 at;
-	double radius = 0.0;
-};
 
 /// The place somebody walking along has among a company, and how it moves.
 struct Slot { Vec3 at; Vec3 velocity; };
@@ -85,6 +46,10 @@ struct Guest {
 class SV_API Crowd {
 public:
 	Crowd(const Streets& streets, Rng& rng, const Tuning& tuning, int people);
+	/// Seats to sit on. Without them nobody of the street ever sits, and nothing else is any different.
+	void furnish(std::vector<Bench> benches) { benches_.furnish(std::move(benches)); }
+	Benches& benches() { return benches_; }
+	const Benches& benches() const { return benches_; }
 	void step(int tick, double dt);
 	/// Whoever is within `metres` runs from it.
 	void startle(Vec3 at, int tick, double metres);
@@ -112,11 +77,19 @@ private:
 		Feet feet;
 		int stands_until = 0;
 		int flees_until = 0;
+		/// The bench it is on the way to, or at.
+		int bench = -1;
 	};
-	void walk_on(Company& company);
+	void walk_on(Company& company, int tick);
 	void step(Company& company, int tick, double dt);
 	void keep_up(Figure& one, Vec3 place, double led, double pace, int tick, double dt);
 	Vec3 place_of(const Company& company, int index) const;
+	// crowd_benches.cpp
+	int chooses_a_bench(Vec3 from);
+	void sit_down(Company& company, int tick);
+	/// False where there is nothing of it to do, and it stands or walks as the others do.
+	bool sits(Figure& one, int tick, double dt);
+	Vec3 place_before(const Company& company, int index) const;
 
 	const Streets& streets_;
 	Rng& rng_;
@@ -125,6 +98,7 @@ private:
 	std::vector<Company> companies_;
 	/// Ways of those who have lost their company round a corner.
 	std::map<int, Feet> detours_;
+	Benches benches_;
 };
 
 }  // namespace sv

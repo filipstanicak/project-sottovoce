@@ -160,6 +160,7 @@ Otherwise a log line is sufficient.
 | 2026-12-30 | ADR-0037 | **Amended: the Pesatore is a lean swordsman, and every persona stands and talks in their own way — owner decision 30.** Black jerkin, half a cape, a plumed beret and a rapier; two of his four kills are the sword's, at 1.46 m and 1.96 m (ADR-0036). Name, id and hue kept, no tunable changed, the Godot build as it was. Unreal only. |
 | 2026-12-30 | ADR-0038 | **Accepted: ten figures wear a MetaHuman's head under our own hats — owner decision 31.** Head, skin, eyes, lashes, beards and brows from the engine's presets, made on this machine; body, clothes, skeleton and clips stay ours. The child keeps its own head. Everybody blinks. Kept in the private repository alone. No tunable changed. Unreal only. |
 | 2026-12-31 | ADR-0039 | **Accepted: a kill from above is a leap — owner decision 32.** From 3 m up, at somebody up to 8 m off, with nothing in the way; six scenes, one for each persona; a stun has no such reach. `TUN-KILL-LEAP-RANGE` is new, Unreal only, read off the reference and not measured to the decimetre. Amends ADR-0036. |
+| 2026-12-31 | ADR-0040 | **Accepted: one sits down on a bench — owner decision 32.** A press sits one down on the nearest free seat and hides one there, alone or not; the street and the stand-ins sit by the same rule; seven scenes for whoever is struck there. Unreal only, no new tunable. Amends ADR-0035 and ADR-0036. |
 
 ---
 
@@ -206,6 +207,7 @@ Otherwise a log line is sufficient.
 | [ADR-0037](adr/ADR-0037-six-who-look-the-part.md) | Six personas, and each of them looks like somebody to be afraid of — owner decision 29 | Accepted | — | 2026-12-30 |
 | [ADR-0038](adr/ADR-0038-heads-from-metahuman.md) | Ten figures wear a MetaHuman's head, under our own hats — owner decision 31 | Accepted | — | 2026-12-30 |
 | [ADR-0039](adr/ADR-0039-a-kill-from-above-is-a-leap.md) | A kill from above is a leap — owner decision 32 | Accepted | — | 2026-12-31 |
+| [ADR-0040](adr/ADR-0040-one-sits-down-on-a-bench.md) | One sits down on a bench — owner decision 32 | Accepted | — | 2026-12-31 |
 
 **Three rows were missing from this table until 2026-08-26** — ADR-0012, ADR-0013 and ADR-0014
 existed as files and as §1 log lines while this index stopped at ADR-0011. Nothing was wrong

@@ -26,7 +26,7 @@ public:
 	void SetBowed(bool bIs) { bBowed = bIs; }
 	void SetHands(const sv::figure::Hands& InHands) { Hands = InHands; }
 
-	static constexpr int32 ClipCount = 63;
+	static constexpr int32 ClipCount = 75;
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UAnimSequence>> Clips;
 	double Pace = 0.0;

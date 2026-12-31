@@ -28,6 +28,8 @@ struct Mind {
 	/// The company one is on the way to, where it was last seen.
 	Vec3 company;
 	bool joins = false;
+	/// The seat one is on the way to, or -1.
+	int seat = -1;
 
 	/// THE HUNT. Whose, since when, and how much each figure seen looks like the one in the portrait.
 	int hunts = 0;

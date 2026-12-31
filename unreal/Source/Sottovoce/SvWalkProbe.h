@@ -36,6 +36,7 @@ private:
 	/// The way from a key to a step, which a scripted walk goes round.
 	void PressKeys(class APlayerController& Player, const class ASvPawn& Pawn);
 	/// The same from a roof.
+	sv::Command AtABench(class ASvPawn& Pawn, class ASvMatch& Match, const FString& What) const;
 	sv::Command Perch(class ASvPawn& Pawn, class ASvMatch& Match, bool bPress) const;
 	void WalkAtOnce(class ASvPawn& Pawn);
 	/// Where the feet, the hips and the head were drawn, a line a frame.
@@ -48,6 +49,7 @@ private:
 	TMap<int32, int32> Strikes;
 	/// On the edge of a roof over somebody, looking down: 0 only so, 1 with the hand on the blade.
 	TMap<int32, int32> Leaps;
+	TMap<int32, FString> Pressed;
 	int32 Next = 0;
 	int32 Pictures = 0;
 	double Seconds = 0.0;

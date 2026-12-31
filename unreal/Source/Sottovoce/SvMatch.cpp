@@ -138,6 +138,7 @@ void ASvMatch::Begin(int32 Face, uint64 Seed)
 	}
 	const std::vector<sv::Vec3> Spawns(std::begin(sv::vetraio::kSpawns), std::end(sv::vetraio::kSpawns));
 	Now = MakeUnique<sv::Round>(*Streets, sv::vetraio::kSolid, Spawns, Rules, Seed, Face, Players, People);
+	Now->furnish({std::begin(sv::vetraio::kBenches), std::end(sv::vetraio::kBenches)});
 	Pales->AddOrUpdateBlendable(LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Fx/M_Hidden.M_Hidden")));
 #if WITH_EDITOR
 	// Not first made when first seen: until it is, the engine shows something green instead.
@@ -193,7 +194,7 @@ void ASvMatch::End()
 	Was.Reset();
 	Now.Reset();
 	Owed = 0.0;
-	bKill = bStun = false;
+	bKill = bStun = bSit = false;
 	Lock = sv::Lock::None;
 	Aims = 0.0;
 }
@@ -227,6 +228,7 @@ void ASvMatch::Tick(float DeltaSeconds)
 	// A press between two ticks is kept for the next one.
 	bKill |= Player->WasInputKeyJustPressed(EKeys::LeftMouseButton) || Player->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left);
 	bStun |= Player->WasInputKeyJustPressed(EKeys::RightMouseButton) || Player->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top);
+	bSit |= Player->WasInputKeyJustPressed(EKeys::E) || Player->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down);
 	bTrick[0] |= Player->WasInputKeyJustPressed(EKeys::Q) || Player->WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder);
 	bTrick[1] |= Player->WasInputKeyJustPressed(EKeys::F) || Player->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder);
 	// Pressed and let go it takes whoever is in sight, held it aims.
@@ -273,9 +275,10 @@ void ASvMatch::TickOnce(ASvPawn& Pawn)
 	You.speed = FMath::Sqrt(FMath::Square(double(Body.velocity.x)) + FMath::Square(double(Body.velocity.z)));
 	You.state = Body.state;
 	You.grounded = Body.grounded;
-	You.hands_on = sv::follow::hands_on(Pawn.LastCommand());
+	You.hands_on = Pawn.HandsOn();
 	You.kill = bKill;
 	You.stun = bStun;
+	You.sit = bSit;
 	You.lock = Lock;
 	Lock = sv::Lock::None;
 	LookOut(You);
@@ -290,7 +293,7 @@ void ASvMatch::TickOnce(ASvPawn& Pawn)
 	You.trick[0] = bTrick[0];
 	You.trick[1] = bTrick[1];
 	bTrick[0] = bTrick[1] = false;
-	bKill = bStun = false;
+	bKill = bStun = bSit = false;
 	const bool bWasDead = Now->player(sv::kYou).body.doing == sv::Doing::Dies;
 	const size_t Known = Now->events().size();
 	Now->tick(You);
@@ -312,7 +315,8 @@ void ASvMatch::Told(ASvPawn& Pawn, const sv::Player& You, bool bWasDead)
 	}
 	ASvPawn::FHeld How;
 	const bool bBefore = Now->phase() == sv::Phase::Warmup || Now->phase() == sv::Phase::Results;
-	How.bHeld = Body.doing != sv::Doing::Moves || bBefore;
+	const bool bSits = Body.sitting != sv::Sitting::None && Body.sitting != sv::Sitting::Goes;
+	How.bHeld = Body.doing != sv::Doing::Moves || bBefore || bSits;
 	How.Looks = sv::figure::acting(Body, Now->age(), Rules);
 	const bool bStrikes = Body.doing == sv::Doing::Kills || Body.doing == sv::Doing::Stuns || Body.doing == sv::Doing::Dies;
 	const int32 Into = Now->age() - Body.since + (Body.doing == sv::Doing::Stuns ? 0 : Body.lead);
@@ -322,13 +326,18 @@ void ASvMatch::Told(ASvPawn& Pawn, const sv::Player& You, bool bWasDead)
 		How.To = sv::duel::carried(Body, Now->age() + 1, Rules);
 		How.Seconds = 1.0 / Rules.net.server_tick;
 	}
+	else if (bSits)
+	{
+		How.To = Body.at;
+		How.Seconds = 1.0 / Rules.net.server_tick;
+	}
 	else if (bStrikes && Into < sv::net_ticks(0.3, Rules))
 	{
 		How.To = Body.steps_to;
 		How.Seconds = 0.3 - double(Into) / Rules.net.server_tick;
 	}
 	Pawn.Hold(How);
-	Pawn.Lead(Now->led());
+	Pawn.Lead(Now->led(), Body.sitting == sv::Sitting::Goes);
 	Pawn.Wear(Folder(Body.face));
 }
 

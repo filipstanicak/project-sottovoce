@@ -18,6 +18,7 @@ ui.source.rooftop,on a roof
 ui.source.alone,alone
 ui.prompt.kill,Kill
 ui.prompt.stun,Stun
+ui.prompt.sit,Sit down
 ui.slot.empty,Empty
 ui.slot.cooling,Cooling
 menu.host,Host
@@ -151,6 +152,7 @@ ui.notice.stunned,You were stunned.
 ui.prompt.key,{0}  {1}
 ui.key.kill,LMB
 ui.key.stun,RMB
+ui.key.sit,E
 ui.feed.kill,{0} killed {1}
 ui.feed.stun,{0} stunned {1}
 ui.death.by,Killed by
@@ -214,6 +216,9 @@ ui.control.kill.pad,X
 ui.control.stun.name,Stun
 ui.control.stun.keys,Right mouse button
 ui.control.stun.pad,Y
+ui.control.sit.name,Sit down · get up
+ui.control.sit.keys,E · any step
+ui.control.sit.pad,D-pad down · any step
 ui.control.scan.name,Lock onto somebody · aim
 ui.control.scan.keys,R or middle mouse · hold and let go
 ui.control.scan.pad,Press the right stick · hold and let go

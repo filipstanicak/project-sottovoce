@@ -18,7 +18,8 @@ namespace
 		{sv::figure::Act::None, 2.0, 0.0}, {sv::figure::Act::None, 2.0, 1.4}, {sv::figure::Act::None, 1.5, 4.5}, {sv::figure::Act::None, 1.5, 6.2},
 		{sv::figure::Act::Talk, 3.0, 0.0}, {sv::figure::Act::Stun, 1.0, 0.0},
 		{sv::figure::Act::Fall, 1.2, 0.0}, {sv::figure::Act::Rise, 1.2, 0.0}, {sv::figure::Act::Cough, 1.9, 0.0}, {sv::figure::Act::Climb, 1.2, 0.0},
-		{sv::figure::Act::Vault, 0.8, 0.0}, {sv::figure::Act::Hang, 1.0, 0.0}};
+		{sv::figure::Act::Vault, 0.8, 0.0}, {sv::figure::Act::Hang, 1.0, 0.0},
+		{sv::figure::Act::SitDown, 1.0, 0.0}, {sv::figure::Act::Sit, 3.0, 0.0}, {sv::figure::Act::StandUp, 0.8, 0.0}};
 	constexpr int32 Each = 6;
 	constexpr double Apart = 128.0;
 	constexpr double Warm = 6.0;   // Seconds in which the meshes and shaders come.
